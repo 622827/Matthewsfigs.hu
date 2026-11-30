@@ -216,6 +216,12 @@ h2{font-size:clamp(30px,4vw,44px);color:var(--green)}
 .box3d.flat .back{background:var(--art) center/contain no-repeat;filter:none;transform:rotateY(180deg)}
 .box3d.noimg{visibility:hidden}
 .box3d.still{transform:none}
+/* hover lift, same as the minifigures (translate is separate from the JS-set transform) */
+.box3d{transition:translate .3s cubic-bezier(.22,1,.36,1)}
+.stage:not(.stage--fig){transition:filter .3s}
+.item:hover .box3d{translate:0 -16px}
+.item:hover .stage:not(.stage--fig){filter:drop-shadow(0 10px 8px rgba(0,0,0,.25))}
+@media (prefers-reduced-motion:reduce){.box3d,.stage{transition:none}}
 .box3d.still .back{display:none}
 @media (max-width:560px){ .stage{transform:scale(.8)} }
 
