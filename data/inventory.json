@@ -1,9 +1,9 @@
 {
- "updated": "2026-11-29T10:54:30+00:00",
+ "updated": "2026-11-30T01:16:12+00:00",
  "store": "MatthewHorseman",
  "currency": "HUF",
  "bl_currency": "EUR",
- "total_lots": 719,
+ "total_lots": 717,
  "parts_lots": 526,
  "parts_qty": 4083,
  "items": [
@@ -14,7 +14,7 @@
    "name": "Rebel Combat Frigate",
    "color": null,
    "cond": "N",
-   "qty": 2,
+   "qty": 1,
    "price": 221480,
    "note": "Nice condition.",
    "img": "https://img.bricklink.com/ItemImage/SN/0/75158-1.png",
@@ -50,20 +50,6 @@
    "eur": 216.99
   },
   {
-   "id": 564798717,
-   "type": "SET",
-   "no": "75337-1",
-   "name": "AT-TE Walker",
-   "color": null,
-   "cond": "N",
-   "qty": 1,
-   "price": 58980,
-   "note": "MISB",
-   "img": "https://img.bricklink.com/ItemImage/SN/0/75337-1.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564798717",
-   "eur": 160.9
-  },
-  {
    "id": 564799171,
    "type": "SET",
    "no": "75389-1",
@@ -75,7 +61,7 @@
    "note": "MISB",
    "img": "https://img.bricklink.com/ItemImage/SN/0/75389-1.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564799171",
-   "eur": 149.99
+   "eur": 160.99
   },
   {
    "id": 564798883,
@@ -168,7 +154,7 @@
    "name": "TIE Bomber",
    "color": null,
    "cond": "N",
-   "qty": 2,
+   "qty": 1,
    "price": 20480,
    "note": "Sealed, box is 10/8",
    "img": "https://img.bricklink.com/ItemImage/SN/0/75347-1.png",
@@ -356,20 +342,6 @@
    "img": "https://img.bricklink.com/ItemImage/SN/0/75436-1.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564799400",
    "eur": 9.99
-  },
-  {
-   "id": 549960610,
-   "type": "SET",
-   "no": "L0002237-1",
-   "name": "Galactic Marine paper bag",
-   "color": null,
-   "cond": "N",
-   "qty": 1,
-   "price": 3480,
-   "note": "",
-   "img": "https://img.bricklink.com/ItemImage/SN/0/L0002237-1.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=549960610",
-   "eur": 8.99
   },
   {
    "id": 547560625,
@@ -580,6 +552,36 @@
    "img": "https://img.bricklink.com/ItemImage/SN/0/911953-1.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=537542453",
    "eur": 3.99
+  },
+  {
+   "id": 564798717,
+   "type": "SET",
+   "no": "75337-1",
+   "name": "AT-TE Walker",
+   "color": null,
+   "cond": "N",
+   "qty": 0,
+   "price": 58980,
+   "note": "MISB",
+   "img": "https://img.bricklink.com/ItemImage/SN/0/75337-1.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564798717",
+   "eur": 160.9,
+   "preorder": true
+  },
+  {
+   "id": 549960610,
+   "type": "SET",
+   "no": "L0002237-1",
+   "name": "Galactic Marine paper bag",
+   "color": null,
+   "cond": "N",
+   "qty": 0,
+   "price": 3480,
+   "note": "",
+   "img": "https://img.bricklink.com/ItemImage/SN/0/L0002237-1.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=549960610",
+   "eur": 8.99,
+   "preorder": true
   },
   {
    "id": 565587289,
