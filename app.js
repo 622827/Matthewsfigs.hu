@@ -136,6 +136,7 @@
 
   // All boxes turn in step: their angle comes from one shared clock.
   const SPIN_MS = 9000;
+  const SPIN_BOXES = false;   // false: boxes stand still in the angled pose (like the figures); true: bring the turning (and hover/tap stop) back
   const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const now = () => document.timeline ? document.timeline.currentTime : performance.now();
   const angleAt = t => ((t % SPIN_MS) / SPIN_MS) * 360;
@@ -155,7 +156,7 @@
       if (img) img.addEventListener("error", () => box.classList.add("noimg"));
       if (box.classList.contains("still")) return;                // poly / paper bags: plain picture
       const pose = poseOf(box);
-      if (reduced || !box.animate) { box.style.transform = rot(pose, -15); return; }
+      if (!SPIN_BOXES || reduced || !box.animate) { box.style.transform = rot(pose, -15); return; }
 
       const spin = box.animate([{ transform: rot(0) }, { transform: rot(360) }], { duration: SPIN_MS, iterations: Infinity });
       spin.startTime = 0;
