@@ -1,9 +1,9 @@
 {
- "updated": "2026-11-30T01:16:12+00:00",
+ "updated": "2026-11-30T23:37:13+00:00",
  "store": "MatthewHorseman",
  "currency": "HUF",
  "bl_currency": "EUR",
- "total_lots": 717,
+ "total_lots": 723,
  "parts_lots": 526,
  "parts_qty": 4083,
  "items": [
@@ -668,6 +668,20 @@
    "eur": 44.99
   },
   {
+   "id": 573007837,
+   "type": "MINIFIG",
+   "no": "sw0515",
+   "name": "General Grievous - Bent Legs, White Armor",
+   "color": null,
+   "cond": "U",
+   "qty": 1,
+   "price": 16480,
+   "note": "Excellent condition.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0515.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573007837",
+   "eur": 44.99
+  },
+  {
    "id": 564318429,
    "type": "MINIFIG",
    "no": "sw0961",
@@ -694,6 +708,20 @@
    "img": "https://img.bricklink.com/ItemImage/MN/0/sh0176.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=566911894",
    "eur": 40.99
+  },
+  {
+   "id": 573007264,
+   "type": "MINIFIG",
+   "no": "sw0904",
+   "name": "Captain Phasma (Pointed Mouth Pattern)",
+   "color": null,
+   "cond": "U",
+   "qty": 1,
+   "price": 14480,
+   "note": "Mint condition.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0904.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573007264",
+   "eur": 39.99
   },
   {
    "id": 566188490,
@@ -1002,6 +1030,20 @@
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw1393.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=538926423",
    "eur": 14.99
+  },
+  {
+   "id": 573008106,
+   "type": "MINIFIG",
+   "no": "sw0308",
+   "name": "Saesee Tiin - Dark Brown Robe, White Arms, Large Eyes",
+   "color": null,
+   "cond": "U",
+   "qty": 1,
+   "price": 4980,
+   "note": "Excellent condition.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0308.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573008106",
+   "eur": 13.99
   },
   {
    "id": 559724242,
@@ -2166,18 +2208,18 @@
    "eur": 3.9
   },
   {
-   "id": 554255482,
+   "id": 573007887,
    "type": "MINIFIG",
    "no": "sw0252",
    "name": "Hoth Rebel - Light Nougat Head, White Visor Snow Goggles",
    "color": null,
    "cond": "U",
-   "qty": 2,
+   "qty": 3,
    "price": 1480,
-   "note": "10/10",
+   "note": "",
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0252.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=554255482",
-   "eur": 3.99
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573007887",
+   "eur": 3.49
   },
   {
    "id": 557795529,
@@ -2318,6 +2360,20 @@
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0713.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=559723262",
    "eur": 4.49
+  },
+  {
+   "id": 573004272,
+   "type": "MINIFIG",
+   "no": "sw1074",
+   "name": "Tusken Raider - Dark Tan Head with Spikes, Diagonal Belt, Printed Legs",
+   "color": null,
+   "cond": "U",
+   "qty": 1,
+   "price": 1480,
+   "note": "Excellent condition.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1074.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573004272",
+   "eur": 3.99
   },
   {
    "id": 539317810,
@@ -2502,6 +2558,20 @@
    "eur": 2.99
   },
   {
+   "id": 573004204,
+   "type": "MINIFIG",
+   "no": "sw0217",
+   "name": "Astromech Droid, R2-D2, Light Bluish Gray Head",
+   "color": null,
+   "cond": "U",
+   "qty": 1,
+   "price": 980,
+   "note": "Mint condition.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0217.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573004204",
+   "eur": 2.99
+  },
+  {
    "id": 547704603,
    "type": "MINIFIG",
    "no": "min010",
@@ -2527,6 +2597,20 @@
    "note": "10/10",
    "img": "https://img.bricklink.com/ItemImage/MN/0/min012.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=547704392",
+   "eur": 2.99
+  },
+  {
+   "id": 573008173,
+   "type": "MINIFIG",
+   "no": "sw0655",
+   "name": "Unkar's Thug",
+   "color": null,
+   "cond": "U",
+   "qty": 1,
+   "price": 980,
+   "note": "",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0655.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573008173",
    "eur": 2.99
   },
   {
@@ -2739,21 +2823,6 @@
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0480.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=559724866",
    "eur": 49.99,
-   "preorder": true
-  },
-  {
-   "id": 566188065,
-   "type": "MINIFIG",
-   "no": "sw0904",
-   "name": "Captain Phasma (Pointed Mouth Pattern)",
-   "color": null,
-   "cond": "U",
-   "qty": 0,
-   "price": 15480,
-   "note": "Excellent condition.",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0904.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=566188065",
-   "eur": 42.9,
    "preorder": true
   },
   {

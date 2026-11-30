@@ -1,6 +1,6 @@
 {
  "_info": "BrickLink katalógusadatok (scripts/catalog_details.py). Tényadatok, a termékoldal adattáblázatához.",
- "updated": "2026-11-30T01:16:24+00:00",
+ "updated": "2026-11-30T23:37:16+00:00",
  "items": {
   "10066-1": {
    "type": "SET",
@@ -27300,6 +27300,25 @@
     }
    ]
   },
+  "sw0308": {
+   "type": "MINIFIG",
+   "name": "Saesee Tiin - Dark Brown Robe, White Arms, Large Eyes",
+   "year": 2011,
+   "category": "Star Wars",
+   "weight_g": 4.16,
+   "dims_cm": null,
+   "fetched": "2026-11-30",
+   "sets": [
+    {
+     "no": "7931-1",
+     "name": "T-6 Jedi Shuttle"
+    },
+    {
+     "no": "9498-1",
+     "name": "Saesee Tiin's Jedi Starfighter"
+    }
+   ]
+  },
   "sw0309": {
    "type": "MINIFIG",
    "name": "Shaak Ti",
@@ -27775,6 +27794,29 @@
     {
      "no": "75023-23",
      "name": "Advent Calendar 2013, Star Wars (Day 22) - Young Boba Fett"
+    }
+   ]
+  },
+  "sw0515": {
+   "type": "MINIFIG",
+   "name": "General Grievous - Bent Legs, White Armor",
+   "year": 2014,
+   "category": "Star Wars",
+   "weight_g": 3.4,
+   "dims_cm": null,
+   "fetched": "2026-11-30",
+   "sets": [
+    {
+     "no": "75040-1",
+     "name": "General Grievous' Wheel Bike"
+    },
+    {
+     "no": "75199-1",
+     "name": "General Grievous' Combat Speeder"
+    },
+    {
+     "no": "75286-1",
+     "name": "General Grievous's Starfighter"
     }
    ]
   },
@@ -28281,6 +28323,25 @@
     }
    ]
   },
+  "sw0655": {
+   "type": "MINIFIG",
+   "name": "Unkar's Thug",
+   "year": 2015,
+   "category": "Star Wars",
+   "weight_g": 3.8,
+   "dims_cm": null,
+   "fetched": "2026-11-30",
+   "sets": [
+    {
+     "no": "75099-1",
+     "name": "Rey's Speeder"
+    },
+    {
+     "no": "75184-11",
+     "name": "Advent Calendar 2017, Star Wars (Day 10) - Unkar's Thug"
+    }
+   ]
+  },
   "sw0691": {
    "type": "MINIFIG",
    "name": "Imperial Jet Pack Trooper (Jumptrooper)",
@@ -28604,6 +28665,37 @@
     {
      "no": "75283-1",
      "name": "Armored Assault Tank (AAT)"
+    }
+   ]
+  },
+  "sw1074": {
+   "type": "MINIFIG",
+   "name": "Tusken Raider - Dark Tan Head with Spikes, Diagonal Belt, Printed Legs",
+   "year": 2020,
+   "category": "Star Wars",
+   "weight_g": 3.6,
+   "dims_cm": null,
+   "fetched": "2026-11-30",
+   "sets": [
+    {
+     "no": "75265-1",
+     "name": "T-16 Skyhopper vs Bantha Microfighters"
+    },
+    {
+     "no": "75270-1",
+     "name": "Obi-Wan's Hut"
+    },
+    {
+     "no": "75299-1",
+     "name": "Trouble on Tatooine"
+    },
+    {
+     "no": "75307-9",
+     "name": "Advent Calendar 2021, Star Wars (Day  8) - Tusken Raider"
+    },
+    {
+     "no": "912283-1",
+     "name": "Tusken Raider foil pack"
     }
    ]
   },
@@ -30810,6 +30902,7 @@
   "sw0512": 1,
   "sw0513": 2,
   "sw0514": 1,
+  "sw0515": 3,
   "sw0518": 3,
   "sw0519": 2,
   "sw0521": 2,
@@ -30887,6 +30980,7 @@
   "sw0650": 1,
   "sw0651": 1,
   "sw0652": 1,
+  "sw0655": 2,
   "sw0661": 9,
   "sw0673": 1,
   "sw0674": 1,
