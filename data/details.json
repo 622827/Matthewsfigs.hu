@@ -1,6 +1,6 @@
 {
  "_info": "BrickLink katalógusadatok (scripts/catalog_details.py). Tényadatok, a termékoldal adattáblázatához.",
- "updated": "2026-11-30T23:37:16+00:00",
+ "updated": "2026-12-01T15:49:14+00:00",
  "items": {
   "10066-1": {
    "type": "SET",
@@ -8756,6 +8756,43 @@
    "desc_en": "Hit the targets with the Battle on Saleucami battle pack with the new firing blasters!\nBattle the Droid Army on planet Saleucami with this exciting LEGO® Star Wars™ Battle on Saleucami battle pack. Fire the BARC speeder’s powerful new spring-loaded shooter, and knock down the Droids! Includes a BARC Trooper™ with blaster, 2 Battle Droids™ and 2 Super Battle Droids™.• Includes a BARC Trooper™ with blaster, 2 Battle Droids™ and 2 Super Battle Droids™\n• Features speeder with new spring-loaded shooter, STAP and a Droid defense station\n• Load the powerful new spring-loaded shooter from either end and blast the Droids\n• Speeder measures over 1” (4cm) high, 5” (13cm) long and 2” (6cm) wide\n• STAP measures over 3” (9cm) high, 2” (6cm) wide and 1” (5cm) deep\n• Droid defense station measures over 2” (6cm) high, 4” (11cm) wide and 1” (5cm) deep\n• Combine with 75035 Kashyyyk Troopers™ and 75036 Utapau Troopers™ battle packs for even bigger battles",
    "subtheme": "Episode III"
   },
+  "75040-1": {
+   "type": "SET",
+   "name": "General Grievous' Wheel Bike",
+   "year": 2014,
+   "category": "Star Wars",
+   "weight_g": 292.0,
+   "dims_cm": [
+    26.0,
+    19.0,
+    4.5
+   ],
+   "fetched": "2026-12-01",
+   "pieces": 261,
+   "minifigs": [
+    {
+     "no": "sw0515",
+     "name": "General Grievous - Bent Legs, White Armor",
+     "qty": 1,
+     "sets": 3
+    },
+    {
+     "no": "sw0535",
+     "name": "Obi-Wan Kenobi (Dark Tan Printed Legs)",
+     "qty": 1,
+     "sets": 1
+    }
+   ],
+   "ucs": false,
+   "versions": [],
+   "desc_en": "Stop General Grievous’ Wheel Bike™ before he gets away!\nBeneath the planet surface of Utapau™, Obi-Wan Kenobi™ is in hot pursuit of General Grievous™ on his all-terrain Wheel Bike™ with cool details like a real turning wheel, double laser cannons and flick missile. When the terrain gets tough, extend the fold-out clawed legs and ride the steepest slopes. Can Obi-Wan catch his Separatist rival and bring him to justice? Includes Obi-Wan Kenobi minifigure and General Grievous figure with assorted weapons.• Includes Obi-Wan Kenobi™ minifigure and General Grievous™ figure with assorted weapons\n• Features real turning wheel, fold-out clawed legs, double laser cannons, flick missile and a control seat\n• Weapons include a electrostaff, blaster pistol and 4 Lightsabers\n• Spin the wheel and speed away\n• Load up the flick missile and fire\n• Fold out the legs for climbing the steepest slopes\n• Catch General Grievous™ and bring him to justice\n• Recreate exciting scenes from Star Wars: Episode III Revenge of the Sith\n• Measures over 5” (14cm) high, 6” (16cm) long and 4” (11cm) wide",
+   "subtheme": "Episode III",
+   "figs_value_huf": 19873,
+   "gallery": [
+    "https://img.bricklink.com/ItemImage/ON/0/75040-1.png",
+    "https://img.bricklink.com/ItemImage/SN/0/75040-1.png"
+   ]
+  },
   "75042-1": {
    "type": "SET",
    "name": "Droid Gunship",
@@ -10421,6 +10458,60 @@
    "desc_en": "Hunt for Jedi in Darth Maul’s Sith Infiltrator!\nTrack down the Jedi in the advanced LEGO® Star Wars Sith Infiltrator. Given to him by his master Darth Sidious, Darth Maul’s personal starship has everything needed to carry out the Dark Lord’s bidding, including retractable landing gear, folding wings, opening cockpit with space for a minifigure and 2 front or rear-loading spring-loaded shooters. After you’ve released the Droid probes and located the enemy, jump on the detachable Sith Speeder to intercept. With the power of the Sith on your side, you are more than a match for any Jedi Master! Includes 4 minifigures with assorted weapons: Darth Maul, Qui-Gon Jinn, young Anakin Skywalker and Watto, plus R2-D2.\n• Includes 4 minifigures with assorted weapons: Darth Maul, Qui-Gon Jinn, young Anakin Skywalker and Watto, plus R2-D2\n• Features retractable landing gear, folding wings, opening cockpit with space for a minifigure, 2 front or rear-loading spring-loaded shooters, Droid probes with release function and a detachable Sith Speeder\n• Weapons include Darth Maul’s double-bladed Lightsaber and Qui-Gon’s Lightsaber\n• Also includes an electrobinoculars element\n• Release the Droid probes to track downthe Jedi\n• Load the spring-loaded shooters from the front or back\n• Jump on the Sith Speeder and chase down the enemy\n• Recreate amazing Lightsaber battles from the Star Wars movies!\n• As seen in Star Wars: Episode I The Phantom Menace\n• Sith Infiltrator (with wings open) measures over 5” (15cm) high, 14” (38cm) long and 11” (29cm) wide",
    "subtheme": "Episode I"
   },
+  "75099-1": {
+   "type": "SET",
+   "name": "Rey's Speeder",
+   "year": 2015,
+   "category": "Star Wars",
+   "weight_g": 232.0,
+   "dims_cm": [
+    26.2,
+    14.0,
+    4.8
+   ],
+   "fetched": "2026-12-01",
+   "pieces": 199,
+   "minifigs": [
+    {
+     "no": "sw0655",
+     "name": "Unkar's Thug",
+     "qty": 1,
+     "sets": 2
+    },
+    {
+     "no": "sw0677",
+     "name": "Rey - Dark Tan Tied Robe",
+     "qty": 1,
+     "sets": 6
+    }
+   ],
+   "ucs": false,
+   "versions": [
+    {
+     "no": "75099-1",
+     "name": "Rey's Speeder",
+     "year": 2015,
+     "pieces": 193,
+     "img": "https://cdn.rebrickable.com/media/sets/75099-1.jpg",
+     "figs": 2
+    },
+    {
+     "no": "911727-1",
+     "name": "Rey's Speeder",
+     "year": 2017,
+     "pieces": 35,
+     "img": "https://cdn.rebrickable.com/media/sets/911727-1.jpg",
+     "figs": 0
+    }
+   ],
+   "desc_en": "Speed into action on Rey's Speeder!\nHover into action on Rey's Speeder! This cool landspeeder has everything Rey needs for scouting the surface of a desert planet, including dual stud shooters, opening storage hatch and side-mounted bag, blaster, buzzsaw and electrobinoculars. There’s also a detachable sled with space for a minifigure when Rey must make a quick escape down the desert dunes! Recreate your own fantastic scenes from Star Wars: The Force Awakens. Includes 2 minifigures: Rey and Unkar’s Thug with a crowbar.\n• Includes 2 minifigures: Rey and Unkar’s Thug with a crowbar\n• Rotate the engine to open the storage hatch\n• Grab the side-mounted accessories\n• Unhitch the sled and get ready for an adrenalin-filled sandsurf!\n• Recreate fantastic scenes from Star Wars: The Force Awakens\n• The perfect addition to any LEGO® Star Wars collection\n• Measures over 3” (9cm) high, 5” (14cm) long and 1” (5cm) wide",
+   "subtheme": "Episode VII",
+   "figs_value_huf": 2605,
+   "gallery": [
+    "https://img.bricklink.com/ItemImage/ON/0/75099-1.png",
+    "https://img.bricklink.com/ItemImage/SN/0/75099-1.png"
+   ]
+  },
   "75105-1": {
    "type": "SET",
    "name": "Millennium Falcon",
@@ -11930,6 +12021,32 @@
    "desc_en": "Recreate Anakin’s transformation into evil Darth Vader with this LEGO® brick recreation of the medical bay scene from Star Wars: Revenge of the Sith. This detailed set features a table with space for Anakin that lowers and flips to reveal Vader, Emperor Palpatine’s greatest creation. You can also slide his iconic helmet into position and, like he did in the movie, pretend to use the power of the Force to send the buildable droid and Lightsaber rack flying! This multi-function set includes 3 minifigures and 2 buildable medical droid figures.\n• Includes 3 minifigures: Emperor Palpatine, Anakin Skywalker and Darth Vader, plus 2 buildable medical droid figures.\n• Features a double-sided, raising table to attach Anakin and Vader, helmet applicator, Lightsaber rack and Force explode function.\n• Also includes 2 Lightsabers and medical tool elements.\n• Lower Anakin on the table, twist the handle and raise evil Lord Vader!\n• Push the applicator to place Vader’s iconic helmet into position.\n• Activate Vader’s Force powers to send things flying!\n• Measures over 3” (10cm) high, 6” (17cm) wide and 8” (22cm) deep.",
    "subtheme": "Episode III"
   },
+  "75184-11": {
+   "type": "SET",
+   "name": "Advent Calendar 2017, Star Wars (Day 10) - Unkar's Thug",
+   "year": 2017,
+   "category": "Holiday & Event",
+   "weight_g": 4.9,
+   "dims_cm": null,
+   "fetched": "2026-12-01",
+   "pieces": 1,
+   "minifigs": [
+    {
+     "no": "sw0655",
+     "name": "Unkar's Thug",
+     "qty": 1,
+     "sets": 2
+    }
+   ],
+   "ucs": false,
+   "versions": [],
+   "desc_en": "",
+   "subtheme": "",
+   "figs_value_huf": 1103,
+   "gallery": [
+    "https://img.bricklink.com/ItemImage/SN/0/75184-11.png"
+   ]
+  },
   "75192-1": {
    "type": "SET",
    "name": "Millennium Falcon - UCS {2nd edition}",
@@ -12099,6 +12216,43 @@
    ],
    "desc_en": "Play out LEGO® Star Wars adventures with the Tatooine Battle Pack. This fun set features 2 Jawa minifigures plus a service vehicle with stud shooters and an articulated crane for picking up the included astromech droid. This LEGO Star Wars toy also includes a Tusken Raider minifigure, to keep any desert commander busy!\n• Includes 3 minifigures: 2 Jawas and a Tusken Raider, plus an astromech droid.\n• Features a service vehicle with 2 stud shooters and an articulated crane to pick up the included astromech droid.\n• Weapons include 2 stud blasters for the Jawas and the Tusken Raider's gaffi stick.\n• Recreate your own desert-planet scenes from Star Wars: A New Hope.\n• This LEGO® Star Wars toy is suitable for ages 6-12.\n• Service vehicle measures over 2” (7cm) high, 3” (9cm) long and 2” (7cm) wide.",
    "subtheme": "Episode IV"
+  },
+  "75199-1": {
+   "type": "SET",
+   "name": "General Grievous' Combat Speeder",
+   "year": 2018,
+   "category": "Star Wars",
+   "weight_g": 280.0,
+   "dims_cm": [
+    26.2,
+    19.1,
+    4.6
+   ],
+   "fetched": "2026-12-01",
+   "pieces": 153,
+   "minifigs": [
+    {
+     "no": "sw0515",
+     "name": "General Grievous - Bent Legs, White Armor",
+     "qty": 1,
+     "sets": 3
+    },
+    {
+     "no": "sw0889",
+     "name": "Mace Windu (Dark Tan Legs)",
+     "qty": 1,
+     "sets": 1
+    }
+   ],
+   "ucs": false,
+   "versions": [],
+   "desc_en": "Set out on high-speed LEGO® Star Wars adventures against Jedi Master Mace Windu, with General Grievous’ Combat Speeder. Featuring spring-loaded shooters, sleek design and storage underneath for the General’s 4 Lightsabers, this fast speeder from the highly successful Star Wars: The Clone Wars animated TV series is the perfect way to immerse any Star Wars fan in Sith vs. Jedi dueling action. This LEGO Star Wars toy includes a Mace Windu minifigure and General Grievous figure.\n• Includes a Mace Windu minifigure and General Grievous figure.\n• Features 2 spring-loaded shooters, space for General Grievous to steer, and clips underneath to store the General’s 4 Lightsabers.\n• Weapons include Mace Windu’s purple Lightsaber and General Grievous' 4 Lightsabers.\n• Recreate your own action-packed Star Wars: The Clone Wars adventures.\n• This LEGO® Star Wars toy is suitable for ages 7-12.\n• Measures over 2” (7cm) high, 9” (25cm) long and 5” (14cm) wide.",
+   "subtheme": "The Clone Wars",
+   "figs_value_huf": 19932,
+   "gallery": [
+    "https://img.bricklink.com/ItemImage/ON/0/75199-1.png",
+    "https://img.bricklink.com/ItemImage/SN/0/75199-1.png"
+   ]
   },
   "75201-1": {
    "type": "SET",
@@ -13372,6 +13526,43 @@
    "desc_en": "• Includes 3 LEGO® Star Wars™ minifigures: a Kashyyyk Trooper, Wookiee Warrior and bonus 20th anniversary Darth Vader on a detachable display stand, plus a Battle Droid LEGO figure.\n• Features an AT-RT Clone Scout Walker, Dwarf Spider Droid and a trench section with a non-firing gun.\n• AT-RT features posable legs, turning turret, a seat on top for a minifigure and a stud shooter at the front.\n• Dwarf Spider Droid features posable legs, movable antenna and a stud shooter.\n• Weapons include the Battle Droid’s blaster, Kashyyyk Trooper’s blaster, Wookiee warrior’s rifle and Darth Vader’s red Lightsaber.\n• This LEGO® Star Wars™ construction toy is a reinterpretation of the 7250 Clone Scout Walker from 2005 and makes a great LEGO Star Wars collectible construction toy for builders of any age.\n• The Battle Droid's head decoration is new for April 2019.\n• Darth Vader minifigure is a faithful reproduction of the original minifigure from 1999 and includes a 20th anniversary logo.\n• Connect the LEGO® Star Wars™ 20th anniversary minifigure display stands for the perfect collector’s item.\n• Recreate epic battles from the Star Wars™ saga or make up your own creative play action!\n• AT-RT LEGO® Star Wars™ vehicle with antenna measures over 8” (21cm) high, 5” (14cm) long and 2” (7cm) wide.\n• Dwarf Spider Droid kids building toy measures over 3” (8cm) high, 2” (7cm) long and 2” (7cm) wide.",
    "subtheme": "Episode III"
   },
+  "75265-1": {
+   "type": "SET",
+   "name": "T-16 Skyhopper vs Bantha Microfighters",
+   "year": 2020,
+   "category": "Star Wars",
+   "weight_g": 198.0,
+   "dims_cm": [
+    26.2,
+    14.1,
+    4.8
+   ],
+   "fetched": "2026-12-01",
+   "pieces": 206,
+   "minifigs": [
+    {
+     "no": "sw1073",
+     "name": "T-16 Skyhopper Pilot - Detailed Belts",
+     "qty": 1,
+     "sets": 1
+    },
+    {
+     "no": "sw1074",
+     "name": "Tusken Raider - Dark Tan Head with Spikes, Diagonal Belt, Printed Legs",
+     "qty": 1,
+     "sets": 5
+    }
+   ],
+   "ucs": false,
+   "versions": [],
+   "desc_en": "Give young kids an exciting introduction to the LEGO® Star Wars™ universe with this T-16 Skyhopper vs Bantha Microfighters (75265) starship toy building set. The Bantha and stud-shooting Skyhopper building toys, inspired by Star Wars: A New Hope, are easy to build so the battle play starts fast. Great for solo or group play, children can team up with the Skyhopper pilot or Tusken Raider buildable toy minifigure riding the Bantha into battle.Instructions PLUS!Instructions PLUS offer a digital, interactive guide to building this popular, collectible Star Wars construction toy. Available in the free LEGO Life app, they have zoom and rotate viewing tools to help even younger children build the LEGO brick models. Cool!Top gifts!The LEGO Group has been recreating iconic starships, vehicles, locations and characters from the legendary Star Wars universe since 1999. LEGO Star Wars is now its most successful theme with top birthday, Christmas and surprise gifts for kids and adults.• Young kids will love role-playing duels and creating their own exciting stories with this LEGO® Star Wars™ Microfighters starship toy building set (75265), featuring quick-to-build T-16 Skyhopper and Bantha models.\n• The T-16 Skyhopper has 2 stud-shooters and a seat for the pilot minifigure, and the posable Star Wars™ Bantha figure has a saddle for the Tusken Raider minifigure and a Bantha stick holder to inspire action play.\n• Great for solo or social play with friends, this collectible building toy has plenty of LEGO® building bricks to spark fans’ imaginations and build creatively with other LEGO Star Wars™ sets.\n• With 2 easy-to-build models, this 198-piece starship construction playset makes a great birthday gift, Christmas present or special-occasion surprise for kids aged 6+ to introduce them to LEGO® Star Wars™ sets.\n• The Bantha measures over 1” (5cm) high, 4” (12cm) long and 1” (4cm) wide and the T-16 Skyhopper measures over 2” (7cm) high, 3” (8cm) long and 3” (8cm) wide – a nice size to fit in a child’s bag for play on the go.\n• No batteries required! This popular LEGO® Star Wars™ buildable toy starship is powered by kids’ imaginations, so they can use the Skyhopper, buildable Bantha figure, pilot and Tusken Raider for unlimited adventures.\n• Help even younger children build independently with Instructions PLUS, available in the free LEGO® Life app, which allow them to view a virtual version of the construction models while they build them. Awesome!\n• LEGO® Star Wars™ buildable toys are fantastic for kids (and adult fans) to recreate scenes from the saga, make up their own stories or just build and display the collectible construction models.\n• No need to use the Force to connect or pull apart LEGO® building bricks! Ever since 1958, they have met the highest industry standards to ensure they fit together with ease.\n• LEGO® bricks and pieces are tested to the max to make sure that every building set meets the highest safety standards on planet Earth (and in galaxies far, far away!).",
+   "subtheme": "Microfighters",
+   "figs_value_huf": 3356,
+   "gallery": [
+    "https://img.bricklink.com/ItemImage/ON/0/75265-1.png",
+    "https://img.bricklink.com/ItemImage/SN/0/75265-1.png"
+   ]
+  },
   "75270-1": {
    "type": "SET",
    "name": "Obi-Wan's Hut",
@@ -13689,6 +13880,49 @@
     "lots": 57,
     "at": "2026-11-30"
    }
+  },
+  "75286-1": {
+   "type": "SET",
+   "name": "General Grievous's Starfighter",
+   "year": 2020,
+   "category": "Star Wars",
+   "weight_g": 756.0,
+   "dims_cm": [
+    38.1,
+    26.67,
+    6.98
+   ],
+   "fetched": "2026-12-01",
+   "pieces": 481,
+   "minifigs": [
+    {
+     "no": "sw0515",
+     "name": "General Grievous - Bent Legs, White Armor",
+     "qty": 1,
+     "sets": 3
+    },
+    {
+     "no": "sw1082",
+     "name": "Obi-Wan Kenobi (Dirt Stains)",
+     "qty": 1,
+     "sets": 2
+    },
+    {
+     "no": "sw1100",
+     "name": "Clone Airborne Trooper, 212th Attack Battalion (Phase 2) - White Arms, Dirt Stains, Dark Bluish Gray Cloth Kama, Nougat Head",
+     "qty": 1,
+     "sets": 1
+    }
+   ],
+   "ucs": false,
+   "versions": [],
+   "desc_en": "Open up a galaxy of creative play adventures with this awesome LEGO® Star Wars™ spacecraft building toy for kids: General Grievous’s Starfighter (75286)! Fans will love the authentic, play-inspiring features such as the opening cockpit, spring-loaded shooters and retractable landing gear.\nGeneral Grievous vs. Obi-Wan\nThis building set comes with 3 LEGO® minifigures – General Grievous, Obi-Wan Kenobi and an Airborne Clone Trooper with weapons for youngsters to role-play classic action battles from Star Wars: Revenge of the Sith or create their own original stories. A super gift idea for any young Star Wars fan, this building kit is great for solo or group play and makes a fine addition to any LEGO collection.\nStar Wars action in LEGO style!\nThe LEGO Group has been creating brick-built versions of iconic Star Wars starfighters, vehicles, locations and characters since 1999. It's become a hugely successful theme with a fantastic variety of fun construction toys to thrill fans of all ages.\n• Kids can stage epic General Grievous vs. Obi-Wan Kenobi battles with this construction playset featuring General Grievous’s Starfighter (75286) from Star Wars: Revenge of the Sith.\n• This awesome building toy for kids includes 3 LEGO® Star Wars™ minifigures – General Grievous, Obi-Wan Kenobi with a Lightsaber, and an Airborne Clone Trooper with a blaster – to role-play fun, creative stories.\n• General Grievous's Starfighter features an opening LEGO® minifigure cockpit, 2 spring-loaded shooters and retractable landing gear to spark fans’ imaginations as they play solo or share the fun with friends.\n• There are lots of ways to play with this 487-piece set, making it a great birthday present or holiday gift for boys and girls aged 9+ to introduce them to LEGO® Star Wars™ building toys or expand their collection.\n• This construction model measures over 3” (8cm) high, 11.5” (30cm) long and 6.5” (17cm) wide. Fans can also fly it in the LEGO® Star Wars: The Skywalker Saga video game.\n• No batteries required! This popular LEGO® Star Wars™ spacecraft building toy is powered by kids’ imaginations, so they can use the starfighter and LEGO minifigures to play out the best galactic adventures.\n• Thinking of buying this spacecraft building kit for a Star Wars™ fan who is new to LEGO® sets? No worries. It comes with illustrated, step-by-step instructions so they can build independently and feel Jedi-level awesome!\n• There are LEGO® Star Wars™ sets to delight fans of any age, whether they want to recreate classic action from the saga, role-play their own stories or simply build and display the spectacular construction models.\n• Ever since 1958, LEGO® bricks have met the highest industry standards, which ensures they are consistent and connect and pull apart easily every time – no need to use the Force!\n• LEGO® bricks and pieces are tested in almost every way imaginable so you can be sure that this Star Wars: Revenge of the Sith building set meets the highest safety standards here on planet Earth – and in galaxies far, far away!",
+   "subtheme": "Episode III",
+   "figs_value_huf": 41780,
+   "gallery": [
+    "https://img.bricklink.com/ItemImage/ON/0/75286-1.png",
+    "https://img.bricklink.com/ItemImage/SN/0/75286-1.png"
+   ]
   },
   "75288-1": {
    "type": "SET",
@@ -14151,6 +14385,36 @@
    ],
    "desc_en": "Children will love teaming up with The Mandalorian and a Tusken Raider for desert missions with this LEGO® Star Wars™ Trouble on Tatooine set (75299). It features The Mandalorian’s speeder bike with a LEGO minifigure seat and saddlebag for the Child to sit in, plus a buildable Tusken hut and a new-for-January-2021, missile-shooting ballista for the Tusken Raider.\nRole play action\nThis awesome kids’ building toy includes The Mandalorian and Tusken Raider LEGO minifigures, a LEGO figure of the Child (affectionately known as Baby Yoda), plus cool weapons to inspire hours of roleplay fun. A great gift idea for young Star Wars: The Mandalorian fans, it comes with clear instructions so even LEGO first-timers can enjoy the building experience.\nGalaxy of delights\nSince 1999, the LEGO Group has been recreating iconic starships, vehicles, locations and characters from the Star Wars universe. LEGO Star Wars has become its most successful theme with a huge variety of sets to excite fans of all ages.\n• Kids can recreate scenes from Star Wars: The Mandalorian Season 2 and play out their own speeder-bike-riding, missile-shooting battle stories with this Trouble on Tatooine (75299) building toy.\n• Includes The Mandalorian and Tusken Raider LEGO® minifigures, each with weapons for roleplay battles, plus a LEGO figure of the Child (the popular character affectionately known as Baby Yoda).\n• The speeder has a LEGO® minifigure seat and saddlebag for the Child to sit in. The set also features a buildable Tusken hut hideout and spring-loaded, missile-shooting ballista for the Tusken Raider.\n• Great for solo building and play or for sharing the fun with friends, this awesome construction toy makes the best birthday present, holiday gift or surprise treat for creative kids aged 7 and up.\n• The speeder measures over 1.5 in. (3 cm) high, 5 in. (13 cm) long and 1.5 in. (3 cm) wide, and this complete set combines brilliantly with other LEGO® Star Wars™ buildable playsets for creative play.\n• Thinking of buying this 277-piece set for a newcomer to LEGO® building? No worries. It comes with easy-to-follow illustrated instructions so they can build with confidence.\n• There are LEGO® Star Wars™ sets to thrill fans of all ages, whether they want to recreate famous scenes, roleplay their own stories or just build and display the authentic construction models.\n• LEGO® components meet the highest industry standards to ensure they are consistent and compatible for a simple, strong connection every time – it’s been that way since 1958.\n• LEGO® bricks and pieces are tested to the max to make sure they meet stringent safety standards.",
    "subtheme": "The Mandalorian"
+  },
+  "75307-9": {
+   "type": "SET",
+   "name": "Advent Calendar 2021, Star Wars (Day  8) - Tusken Raider",
+   "year": 2021,
+   "category": "Holiday & Event",
+   "weight_g": 4.0,
+   "dims_cm": [
+    9.1,
+    9.0,
+    1.2
+   ],
+   "fetched": "2026-12-01",
+   "pieces": null,
+   "minifigs": [
+    {
+     "no": "sw1074",
+     "name": "Tusken Raider - Dark Tan Head with Spikes, Diagonal Belt, Printed Legs",
+     "qty": 1,
+     "sets": 5
+    }
+   ],
+   "ucs": false,
+   "versions": [],
+   "desc_en": "",
+   "subtheme": "",
+   "figs_value_huf": 1575,
+   "gallery": [
+    "https://img.bricklink.com/ItemImage/SN/0/75307-9.png"
+   ]
   },
   "75308-1": {
    "type": "SET",
@@ -23057,6 +23321,36 @@
    "desc_en": "",
    "subtheme": "Magazine Gift"
   },
+  "912283-1": {
+   "type": "SET",
+   "name": "Tusken Raider foil pack",
+   "year": 2022,
+   "category": "Star Wars",
+   "weight_g": 7.4,
+   "dims_cm": [
+    12.0,
+    15.0,
+    1.0
+   ],
+   "fetched": "2026-12-01",
+   "pieces": 4,
+   "minifigs": [
+    {
+     "no": "sw1074",
+     "name": "Tusken Raider - Dark Tan Head with Spikes, Diagonal Belt, Printed Legs",
+     "qty": 1,
+     "sets": 5
+    }
+   ],
+   "ucs": false,
+   "versions": [],
+   "desc_en": "",
+   "subtheme": "Magazine Gift",
+   "figs_value_huf": 1575,
+   "gallery": [
+    "https://img.bricklink.com/ItemImage/ON/0/912283-1.png"
+   ]
+  },
   "912284-1": {
    "bs_id": 33782,
    "photos": [
@@ -30917,6 +31211,7 @@
   "sw0530": 2,
   "sw0532": 20,
   "sw0533": 2,
+  "sw0535": 1,
   "sw0540": 1,
   "sw0541": 1,
   "sw0544": 1,
@@ -31043,6 +31338,7 @@
   "sw0841": 2,
   "sw0878": 1,
   "sw0879": 1,
+  "sw0889": 1,
   "sw0893": 2,
   "sw0895": 1,
   "sw0896": 2,
@@ -31106,13 +31402,16 @@
   "sw1068": 1,
   "sw1070": 1,
   "sw1071": 1,
+  "sw1073": 1,
   "sw1074": 5,
+  "sw1082": 2,
   "sw1084": 1,
   "sw1085": 6,
   "sw1093": 1,
   "sw1094": 2,
   "sw1096": 2,
   "sw1097": 1,
+  "sw1100": 1,
   "sw1101": 1,
   "sw1102": 1,
   "sw1103": 1,
@@ -34383,6 +34682,11 @@
    "cond": "N",
    "at": "2026-11-02"
   },
+  "sw0515": {
+   "eur": 42.07,
+   "cond": "N",
+   "at": "2026-12-01"
+  },
   "sw0518": {
    "eur": 15.36,
    "cond": "N",
@@ -34452,6 +34756,11 @@
    "eur": 10.36,
    "cond": "N",
    "at": "2026-11-02"
+  },
+  "sw0535": {
+   "eur": 12.18,
+   "cond": "N",
+   "at": "2026-12-01"
   },
   "sw0540": {
    "eur": 46.05,
@@ -34768,6 +35077,11 @@
    "cond": "N",
    "at": "2026-11-02"
   },
+  "sw0655": {
+   "eur": 3.01,
+   "cond": "N",
+   "at": "2026-12-01"
+  },
   "sw0661": {
    "eur": 3.54,
    "cond": "N",
@@ -35077,6 +35391,11 @@
    "eur": 20.27,
    "cond": "N",
    "at": "2026-11-02"
+  },
+  "sw0889": {
+   "eur": 12.34,
+   "cond": "N",
+   "at": "2026-12-01"
   },
   "sw0893": {
    "eur": 4.39,
@@ -35393,10 +35712,20 @@
    "cond": "N",
    "at": "2026-11-02"
   },
+  "sw1073": {
+   "eur": 4.86,
+   "cond": "N",
+   "at": "2026-12-01"
+  },
   "sw1074": {
    "eur": 4.3,
    "cond": "N",
    "at": "2026-11-02"
+  },
+  "sw1082": {
+   "eur": 10.05,
+   "cond": "N",
+   "at": "2026-12-01"
   },
   "sw1084": {
    "eur": 5.0,
@@ -35427,6 +35756,11 @@
    "eur": 8.19,
    "cond": "N",
    "at": "2026-11-01"
+  },
+  "sw1100": {
+   "eur": 61.93,
+   "cond": "N",
+   "at": "2026-12-01"
   },
   "sw1101": {
    "eur": 18.88,
