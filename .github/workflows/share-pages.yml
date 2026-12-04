@@ -1,0 +1,43 @@
+name: Megosztási linkek előnézete
+
+# t/<szám> oldalak és assets/og előnézeti képek (scripts/share_pages.py).
+# A félórás készletszinkron is lefuttatja; ez akkor indul, ha a script vagy a képek forrása változik,
+# illetve kézzel az Actions fülön.
+
+concurrency:
+  group: inventory-sync
+  cancel-in-progress: false
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/share_pages.py
+      - .github/workflows/share-pages.yml
+      - assets/boxes/**
+      - assets/figs/**
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  share:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Oldalak és képek
+        run: |
+          pip install --quiet pillow
+          python scripts/share_pages.py
+      - name: Változás mentése
+        run: |
+          git config user.name "inventory-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add t assets/og
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Link-előnézetek frissítése $(date -u +%F' '%H:%M)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done; exit 1
