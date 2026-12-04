@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-04T08:58:58+00:00",
+ "updated": "2026-12-04T17:51:33+00:00",
  "store": "MatthewHorseman",
  "currency": "HUF",
  "bl_currency": "EUR",
- "total_lots": 722,
- "parts_lots": 523,
- "parts_qty": 4078,
+ "total_lots": 727,
+ "parts_lots": 524,
+ "parts_qty": 4079,
  "items": [
   {
    "id": 565498056,
@@ -176,18 +176,18 @@
    "eur": 49.9
   },
   {
-   "id": 553634319,
+   "id": 573705424,
    "type": "SET",
    "no": "75280-1",
    "name": "501st Legion Clone Troopers",
    "color": null,
    "cond": "N",
    "qty": 17,
-   "price": 15980,
+   "price": 16480,
    "note": "MISB",
    "img": "https://img.bricklink.com/ItemImage/SN/0/75280-1.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=553634319",
-   "eur": 43.9
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573705424",
+   "eur": 44.9
   },
   {
    "id": 566194317,
@@ -669,17 +669,17 @@
    "eur": 44.99
   },
   {
-   "id": 573007837,
+   "id": 573705917,
    "type": "MINIFIG",
    "no": "sw0515",
    "name": "General Grievous - Bent Legs, White Armor",
    "color": null,
    "cond": "U",
-   "qty": 1,
+   "qty": 2,
    "price": 16480,
    "note": "Excellent condition.",
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0515.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573007837",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573705917",
    "eur": 44.99
   },
   {
@@ -1691,6 +1691,20 @@
    "eur": 6.9
   },
   {
+   "id": 573705505,
+   "type": "MINIFIG",
+   "no": "sw0482",
+   "name": "Battle Droid Commander - Dark Orange with Dot, Angled Arm and Straight Arm",
+   "color": null,
+   "cond": "U",
+   "qty": 1,
+   "price": 2480,
+   "note": "Mint condition, comes with blaster.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0482.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573705505",
+   "eur": 6.99
+  },
+  {
    "id": 554552289,
    "type": "MINIFIG",
    "no": "sw0514",
@@ -1971,6 +1985,20 @@
    "eur": 4.9
   },
   {
+   "id": 573706009,
+   "type": "MINIFIG",
+   "no": "sw0446",
+   "name": "Yoda - Clone Wars, White Hair, Torso with Back Print",
+   "color": null,
+   "cond": "U",
+   "qty": 1,
+   "price": 1980,
+   "note": "Mint condition.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0446.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573706009",
+   "eur": 5.99
+  },
+  {
    "id": 554256033,
    "type": "MINIFIG",
    "no": "sw0544",
@@ -2011,6 +2039,20 @@
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0581.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564029832",
    "eur": 4.9
+  },
+  {
+   "id": 573705953,
+   "type": "MINIFIG",
+   "no": "sw0620",
+   "name": "Tusken Raider - Dark Tan Head with Spikes, Crossed Belts, Printed Legs",
+   "color": null,
+   "cond": "U",
+   "qty": 1,
+   "price": 1980,
+   "note": "Mint condition.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0620.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573705953",
+   "eur": 4.99
   },
   {
    "id": 547704480,
@@ -2349,6 +2391,20 @@
    "eur": 4.0
   },
   {
+   "id": 573705739,
+   "type": "MINIFIG",
+   "no": "sw0532",
+   "name": "Chewbacca - Dark Brown, Medium Nougat Fur",
+   "color": null,
+   "cond": "U",
+   "qty": 1,
+   "price": 1480,
+   "note": "",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0532.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573705739",
+   "eur": 3.99
+  },
+  {
    "id": 566913019,
    "type": "MINIFIG",
    "no": "sh0177",
@@ -2593,7 +2649,7 @@
    "name": "Astromech Droid, R2-D2, Light Bluish Gray Head",
    "color": null,
    "cond": "U",
-   "qty": 1,
+   "qty": 2,
    "price": 980,
    "note": "Mint condition.",
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0217.png",
@@ -2649,7 +2705,7 @@
    "name": "Astromech Droid, R2-D2 - Flat Silver Head, Lavender Dots and Small Receptor",
    "color": null,
    "cond": "U",
-   "qty": 1,
+   "qty": 2,
    "price": 980,
    "note": "",
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0527a.png",
@@ -2724,7 +2780,7 @@
    "note": "10/6, no marks only fading.",
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0217.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=566912406",
-   "eur": 0.9
+   "eur": 0.99
   },
   {
    "id": 553321342,
@@ -3002,36 +3058,6 @@
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=543105947",
    "preorder": true,
    "eur": 6.99
-  },
-  {
-   "id": 564209499,
-   "type": "MINIFIG",
-   "no": "sw0620",
-   "name": "Tusken Raider - Dark Tan Head with Spikes, Crossed Belts, Printed Legs",
-   "color": null,
-   "cond": "U",
-   "qty": 0,
-   "price": 1980,
-   "note": "",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0620.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564209499",
-   "eur": 5.99,
-   "preorder": true
-  },
-  {
-   "id": 559049047,
-   "type": "MINIFIG",
-   "no": "sw0532",
-   "name": "Chewbacca - Dark Brown, Medium Nougat Fur",
-   "color": null,
-   "cond": "U",
-   "qty": 0,
-   "price": 980,
-   "note": "Excellent condition, comes with crossbow.",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0532.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=559049047",
-   "eur": 2.99,
-   "preorder": true
   },
   {
    "id": 545420520,
