@@ -215,14 +215,18 @@ def nofig_sets(sess, force=False, only=None):
     names = {i["no"]: i["name"].lower() for i in json.loads(INV.read_text())["items"]}
     bag = lambda n: any(b in names.get(n, "") for b in ("foil pack", "paper bag", "polybag"))   # the minifigure IS the product
     want = sorted(n for n in inv if (det.get(n) or {}).get("minifigs") and not bag(n))
-    todo = [n for n in want if (only and n in only) or (not only and (force or n not in index))]
+    # hand-checked pictures ("checked": true – the minifigures removed by hand, Claude, 2026-12-04) are never redone automatically
+    locked = lambda n: bool((index.get(n) or {}).get("checked"))
+    todo = [n for n in want if not locked(n) and ((only and n in only) or (not only and (force or n not in index)))]
     for no in todo:
         im = build_only(sess, no)
         if im is None:
             index[no] = None
             continue
         im.save(NOFIG / f"{no}.webp", "WEBP", quality=86, method=6)
-        index[no] = {"r": round(im.width / im.height, 4)}
+        # automatic cut-outs can keep minifigures that sit IN the model (battle packs, cockpits): the site shows
+        # a note under them until somebody checks the picture and sets "checked": true
+        index[no] = {"r": round(im.width / im.height, 4), "checked": False}
     idx_path.write_text(json.dumps(index, indent=1, sort_keys=True))
     if todo:
         print(f"Szett figurák nélkül: {len(todo)} kép.")

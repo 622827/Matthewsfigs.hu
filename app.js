@@ -429,6 +429,8 @@
   // another release of one of our sets (from the "all releases" table): its own page, to be sourced on request
   // ---------- the whole set ↔ minifigure web (data/graph.json, scripts/catalog_graph.py) ----------
   let GRAPH = { sets: {}, figs: {} }, FIG_IN = null;
+  let SHARE = null;
+  let NOFIG = {};     // assets/nofig/index.json: set-only pictures; "checked": true = minifigures removed and checked by hand   // t/index.json: products that have a shareable /t/<no> page (scripts/share_pages.py)
   const figImgUrl = no => String(no).startsWith("fig-") ? `https://cdn.rebrickable.com/media/sets/${encodeURIComponent(no)}.jpg`
                                                         : `https://img.bricklink.com/ItemImage/MN/0/${encodeURIComponent(no)}.png`;
   const figIn = no => {        // minifigure -> sets it comes in (inverted once)
@@ -529,6 +531,12 @@
         <p><a class="btn btn--gold" href="szettek.html">${hu ? "Szettek" : "Sets"}</a> <a class="btn btn--line" href="figurak.html">${hu ? "Figurák" : "Minifigures"}</a></p></div>`;
       return;
     }
+    // show the shareable link in the address bar: /t/<no> carries this product's own picture and name
+    // in the link preview (Messenger, Facebook…), so whatever gets copied from here previews right
+    if (SHARE && SHARE.has(no) && history.replaceState) {
+      const q = new URLSearchParams(location.search); q.delete("no");
+      try { history.replaceState(history.state, "", "/t/" + encodeURIComponent(no) + (q.toString() ? "?" + q : "") + location.hash); } catch (e) {}
+    }
     const set = i.type === "SET", sn = shortNo(i), labels = labelsOf(i);
     document.title = `${sn} ${i.name} – Matthew's Fig Supply Co.`;
     const back = set ? "szettek.html" : "figurak.html";
@@ -593,7 +601,8 @@
     const setOnly = showNoFig ? `<div class="pd-setonly">
         <span class="pd-setonly__kicker">${hu ? "Minifigurák nélkül" : "Without the minifigures"}</span>
         <b class="pd-setonly__name">${esc(sn)} ${esc(i.name)} – ${hu ? "csak a szett" : "set only"}</b>
-        <img src="assets/nofig/${encodeURIComponent(i.no)}.webp?v=2" data-fallback="https://img.bricklink.com/ItemImage/SN/0/${encodeURIComponent(i.no)}.png" alt="${esc(i.name)} – ${hu ? "a megépített szett" : "the built set"}" loading="lazy">
+        <img src="assets/nofig/${encodeURIComponent(i.no)}.webp?v=3" data-fallback="https://img.bricklink.com/ItemImage/SN/0/${encodeURIComponent(i.no)}.png" alt="${esc(i.name)} – ${hu ? "a megépített szett" : "the built set"}" loading="lazy">
+        ${(NOFIG[i.no] || {}).checked ? "" : `<p class="pd-setonly__pic">${hu ? "A képen látható minifigurák nem részei a csomagnak." : "The minifigures in the picture are not included."}</p>`}
         <span class="pd-setonly__price"><b>${money(noFig)}</b><s>${money(i.price)}</s><em>${hu ? "−" + money(i.price - noFig) : "save " + money(i.price - noFig)}</em></span>
         <a class="pd-fig__btn pd-setonly__btn" href="${esc(noFigLink)}" target="_blank" rel="noopener">${hu ? "Csak a szettet kérem" : "Just the set, please"}</a>
         <p class="pd-setonly__note">${hu
@@ -948,10 +957,14 @@
     PAGE_KIND === "product" ? fetch("data/details.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({})) : null,
     fetch("data/autolabels.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({})),
     PAGE_KIND === "product" ? fetch("data/desc_hu.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({})) : null,
-    PAGE_KIND === "product" ? fetch("data/graph.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({})) : null
+    PAGE_KIND === "product" ? fetch("data/graph.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({})) : null,
+    PAGE_KIND === "product" ? fetch("t/index.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).catch(() => []) : null,
+    PAGE_KIND === "product" ? fetch("assets/nofig/index.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({})) : null
   ])
-    .then(([d, boxes, labels, figs, , details, auto, deschu, graph]) => {
+    .then(([d, boxes, labels, figs, , details, auto, deschu, graph, share, nofig]) => {
+      NOFIG = nofig || {};
       DESC_HU = deschu || {};
+      SHARE = new Set(Array.isArray(share) ? share : []);
       GRAPH = { sets: (graph && graph.sets) || {}, figs: (graph && graph.figs) || {}, alias: (graph && graph.alias) || {} };
       // a Rebrickable minifigure page that has a BrickLink number by now: go to the BrickLink one (it may be in our stock)
       if (PAGE_KIND === "product") { const q = new URLSearchParams(location.search), n = q.get("no"); if (n && GRAPH.alias[n]) { q.set("no", GRAPH.alias[n]); location.replace("termek.html?" + q); return; } }

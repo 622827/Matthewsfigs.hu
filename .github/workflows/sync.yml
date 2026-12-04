@@ -50,10 +50,16 @@ jobs:
         run: |
           pip install --quiet pillow
           python scripts/photo_dedup.py
+      - name: Megosztási linkek előnézete (t/<szám> oldalak + képek)
+        continue-on-error: true
+        run: |
+          pip install --quiet pillow
+          python scripts/share_pages.py
       - name: Változás mentése
         run: |
           git config user.name "inventory-bot"
           git config user.email "actions@users.noreply.github.com"
+          git add t assets/og 2>/dev/null || true
           git add data/inventory.json data/prices_huf.json data/details.json data/autolabels.json data/graph.json data/graph_map.json data/graph_check.json data/imgalt.json 2>/dev/null || git add data/inventory.json data/prices_huf.json
           git diff --cached --quiet && exit 0
           git commit -q -m "Készlet frissítése $(date -u +%F' '%H:%M)"
