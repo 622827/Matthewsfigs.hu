@@ -1,6 +1,6 @@
 {
  "_info": "BrickLink katalógusadatok (scripts/catalog_details.py). Tényadatok, a termékoldal adattáblázatához.",
- "updated": "2026-12-03T16:27:14+00:00",
+ "updated": "2026-12-04T08:59:06+00:00",
  "items": {
   "10066-1": {
    "type": "SET",
@@ -66,7 +66,7 @@
      "figs": 1
     }
    ],
-   "figs_value_huf": 1898,
+   "figs_value_huf": 1839,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/10066-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/10066-1.png"
@@ -580,7 +580,7 @@
      "figs": 17
     }
    ],
-   "figs_value_huf": 33087,
+   "figs_value_huf": 33255,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/10217-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/10217-1.png"
@@ -818,7 +818,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 25735,
+   "figs_value_huf": 25676,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/1382-1.png"
    ],
@@ -854,7 +854,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 6524,
+   "figs_value_huf": 6466,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/1383-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/1383-1.png"
@@ -903,7 +903,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 9264,
+   "figs_value_huf": 9206,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/1411-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/1411-1.png"
@@ -958,7 +958,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 5220,
+   "figs_value_huf": 5235,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/1782-1.png"
    ],
@@ -3569,7 +3569,7 @@
      "figs": 5
     }
    ],
-   "figs_value_huf": 13811,
+   "figs_value_huf": 13752,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/2879-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/2879-1.png"
@@ -4035,7 +4035,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 1898,
+   "figs_value_huf": 1839,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/4072-1.png"
    ],
@@ -4379,7 +4379,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 3795,
+   "figs_value_huf": 3678,
    "gallery": [
     "https://img.bricklink.com/ItemImage/SN/0/45110-1.png"
    ],
@@ -4483,7 +4483,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 1898,
+   "figs_value_huf": 1839,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/5000644-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/5000644-1.png"
@@ -4613,7 +4613,7 @@
      "figs": 1
     }
    ],
-   "figs_value_huf": 1898,
+   "figs_value_huf": 1839,
    "gallery": [
     "https://img.bricklink.com/ItemImage/SN/0/5383-1.png"
    ],
@@ -4667,7 +4667,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 13811,
+   "figs_value_huf": 13752,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/5909-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/5909-1.png"
@@ -4710,7 +4710,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 24691,
+   "figs_value_huf": 24632,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/5936-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/5936-1.png"
@@ -4782,7 +4782,7 @@
      "figs": 5
     }
    ],
-   "figs_value_huf": 13811,
+   "figs_value_huf": 13752,
    "gallery": [
     "https://img.bricklink.com/ItemImage/SN/0/5948-1.png"
    ],
@@ -4848,7 +4848,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 49850,
+   "figs_value_huf": 49792,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/5976-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/5976-1.png"
@@ -4915,7 +4915,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 52367,
+   "figs_value_huf": 52250,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/5986-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/5986-1.png"
@@ -4988,7 +4988,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 32080,
+   "figs_value_huf": 31904,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/5988-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/5988-1.png"
@@ -5021,7 +5021,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 3682,
+   "figs_value_huf": 3674,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/6036-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/6036-1.png"
@@ -5076,7 +5076,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 66394,
+   "figs_value_huf": 65646,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/6046-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/6046-1.png"
@@ -5131,7 +5131,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 15690,
+   "figs_value_huf": 15657,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/6078-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/6078-1.png"
@@ -5198,7 +5198,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 105737,
+   "figs_value_huf": 105642,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/6079-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/6079-1.png"
@@ -5259,7 +5259,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 20514,
+   "figs_value_huf": 20181,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/6087-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/6087-1.png"
@@ -5332,7 +5332,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 49352,
+   "figs_value_huf": 49158,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/6090-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/6090-1.png"
@@ -5422,7 +5422,7 @@
      "figs": 8
     }
    ],
-   "figs_value_huf": 41740,
+   "figs_value_huf": 41773,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/6091-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/6091-1.png"
@@ -5495,7 +5495,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 31120,
+   "figs_value_huf": 30076,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/6097-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/6097-1.png"
@@ -5585,7 +5585,7 @@
      "figs": 8
     }
    ],
-   "figs_value_huf": 41740,
+   "figs_value_huf": 41773,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/6098-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/6098-1.png"
@@ -5868,7 +5868,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 6784,
+   "figs_value_huf": 6726,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/6254-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/6254-1.png"
@@ -5930,7 +5930,7 @@
      "figs": 4
     }
    ],
-   "figs_value_huf": 13873,
+   "figs_value_huf": 13814,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/6296-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/6296-1.png"
@@ -5979,7 +5979,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 10246,
+   "figs_value_huf": 10188,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/6494-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/6494-1.png"
@@ -6034,7 +6034,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 9217,
+   "figs_value_huf": 9158,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/6560-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/6560-1.png"
@@ -6606,7 +6606,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 75548,
+   "figs_value_huf": 81040,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/7079-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/7079-1.png"
@@ -6698,7 +6698,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 8279,
+   "figs_value_huf": 8294,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/7091-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/7091-1.png"
@@ -6747,7 +6747,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 14672,
+   "figs_value_huf": 14415,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/7092-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/7092-1.png"
@@ -6796,7 +6796,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 27006,
+   "figs_value_huf": 27445,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/7093-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/7093-1.png"
@@ -6875,7 +6875,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 42340,
+   "figs_value_huf": 44996,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/7094-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/7094-1.png"
@@ -18716,7 +18716,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 9184,
+   "figs_value_huf": 9125,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/7569-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/7569-1.png"
@@ -20296,7 +20296,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 87864,
+   "figs_value_huf": 87806,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/79014-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/79014-1.png"
@@ -20582,7 +20582,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 1898,
+   "figs_value_huf": 1839,
    "gallery": [
     "https://img.bricklink.com/ItemImage/SN/0/7952-11.png"
    ],
@@ -21182,7 +21182,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 2143,
+   "figs_value_huf": 2125,
    "gallery": [
     "https://img.bricklink.com/ItemImage/SN/0/7979-7.png"
    ],
@@ -22484,7 +22484,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 91000,
+   "figs_value_huf": 91802,
    "gallery": [
     "https://img.bricklink.com/ItemImage/SN/0/852001-1.png"
    ],
@@ -22538,7 +22538,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 20617,
+   "figs_value_huf": 23214,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/852272-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/852272-1.png"
@@ -22731,7 +22731,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 204302,
+   "figs_value_huf": 206907,
    "gallery": [
     "https://img.bricklink.com/ItemImage/SN/0/852293-1.png"
    ],
@@ -22803,7 +22803,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 36882,
+   "figs_value_huf": 36823,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/8781-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/8781-1.png"
@@ -22894,7 +22894,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 33303,
+   "figs_value_huf": 33244,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/8813-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/8813-1.png"
@@ -22955,7 +22955,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 32054,
+   "figs_value_huf": 31995,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/8823-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/8823-1.png"
@@ -23010,7 +23010,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 24654,
+   "figs_value_huf": 24595,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/8876-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/8876-1.png"
@@ -23985,7 +23985,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 9488,
+   "figs_value_huf": 9195,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/9332-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/9332-1.png"
@@ -24052,7 +24052,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 47703,
+   "figs_value_huf": 47586,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/9376-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/9376-1.png"
@@ -24117,7 +24117,7 @@
     "https://img.bricklink.com/ItemImage/ON/0/9468-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/9468-1.png"
    ],
-   "figs_value_huf": 26409,
+   "figs_value_huf": 26350,
    "desc_en": "Enter Vampyre's castle and rescue the world from eternal darkness!\nIt's time for the final showdown with the Vampyre! He has gathered all 6 moonstones at his castle and is about to cloak the world in darkness forever so that his followers can roam free for the rest of eternity! Will our heroes Dr. Rodney Rathbone and Jack McHammer survive the castle's hidden spikes and traps to disable the moonstone device? Or will the Vampyre's bride and the manbats throw them into the castle dungeon? You decide! Includes 6 minifigures: Rodney Rathbone, Jack McHammer, the Vampyre, the Vampyre's bride and 2 manbats.\n• Includes 6 minifigures: Rodney Rathbone, Jack McHammer, the Vampyre, the Vampyre's bride and 2 manbats\n• Features the Vampyre's Castle with the moonstone device, shooting spiders, hidden spikes, trapdoor, stairs, secret entrances, coffin, organ and dungeon\n• Hero car includes a net launcher\n• 4 weapons included\n• Watch out for the spiders!\n• Dodge the hidden traps!\n• Defeat the Vampyre and his nightmarish helpers!\n• Measures over 18” (45cm) high, 11” (28cm) wide and 10” (26cm) deep\n• Hero car measures over 1” (5cm) high, 2” (6cm) wide and 6” (16cm) long",
    "subtheme": ""
   },
@@ -24184,7 +24184,7 @@
     "https://img.bricklink.com/ItemImage/ON/0/9473-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/9473-1.png"
    ],
-   "figs_value_huf": 91539,
+   "figs_value_huf": 91421,
    "desc_en": "Battle the Cave Troll in The Mines of Moria!\nOn their epic journey across the lands of Middle-earth, the heroic Fellowship of the Ring travels through the abandoned Mines of Moria. Pursued by the evil Moria orcs and a giant Cave Troll, Pippin, Boromir, Gimli and Legolas make a stand in Balin's Tomb. Can the heroes hold back the evil horde and make it out of the mine unhurt? Includes 6 minifigures: Pippin, Boromir, Gimli, Legolas and 2 Moria orcs. Set features giant cave troll and 2 skeletons.\n• Includes 6 minifigures: Pippin, Boromir, Gimli, Legolas and 2 Moria orcs\n• Features giant cave troll and 2 skeletons\n• Weapons include chain, club, bow, double-bladed axe, single-bladed axe, small hobbit sword, shield and Boromir's sword\n• The Mines of Moria features well, wall and gate, and several weapons\n• Wall features hidden room with treasure, opening doors and falling wall elements\n• Topple the walls!\n• Defeat the cave troll!\n• Drop the skeleton into the well!\n• Flick open the tomb!\n• Wall and gate measure11\" (27cm) high and 5\" (12cm) wide\n• Tomb measures 3\" (7cm) long\n• Well measures 3\" (7cm) long\n• Cave troll stands 4\" (9cm) tall",
    "subtheme": "The Fellowship of the Ring"
   },
@@ -24989,7 +24989,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 1898,
+   "figs_value_huf": 1839,
    "gallery": [
     "https://img.bricklink.com/ItemImage/SN/0/970089-1.png"
    ],
@@ -25015,7 +25015,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 18976,
+   "figs_value_huf": 18390,
    "gallery": [
     "https://img.bricklink.com/ItemImage/SN/0/970661-1.png"
    ],
@@ -25041,7 +25041,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 1898,
+   "figs_value_huf": 1839,
    "gallery": [
     "https://img.bricklink.com/ItemImage/SN/0/970672-1.png"
    ],
@@ -25099,7 +25099,7 @@
     "https://img.bricklink.com/ItemImage/ON/0/9725-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/9725-1.png"
    ],
-   "figs_value_huf": 5114,
+   "figs_value_huf": 5055,
    "desc_en": "This set includes bricks and building instructions for 4 different models. Each model is controlled via the RCX programmable brick using ROBOLAB software (software and RCX not included). The models are based on real-life applications in an amusement-park setting, including a bumper car, merry-go-round, tour bus and haunted house ride. Ideally, one Amusement Park Set for every 3-4 students.",
    "subtheme": ""
   },
@@ -25132,7 +25132,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 3436,
+   "figs_value_huf": 3378,
    "gallery": [
     "https://img.bricklink.com/ItemImage/SN/0/9725-2.png"
    ],
@@ -25158,7 +25158,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 1898,
+   "figs_value_huf": 1839,
    "gallery": [
     "https://img.bricklink.com/ItemImage/SN/0/9914-1.png"
    ],
@@ -27673,6 +27673,25 @@
     }
    ]
   },
+  "sw0320": {
+   "type": "MINIFIG",
+   "name": "Geonosian - Dark Tan",
+   "year": 2011,
+   "category": "Star Wars",
+   "weight_g": 3.3,
+   "dims_cm": null,
+   "fetched": "2026-12-04",
+   "sets": [
+    {
+     "no": "75023-16",
+     "name": "Advent Calendar 2013, Star Wars (Day 15) - Geonosian Warrior"
+    },
+    {
+     "no": "7959-1",
+     "name": "Geonosian Starfighter"
+    }
+   ]
+  },
   "sw0337": {
    "type": "MINIFIG",
    "name": "Princess Leia - White Dress, Simple Belt, Large Eyelashes",
@@ -28262,6 +28281,25 @@
     {
      "no": "912057-1",
      "name": "R2-D2 + MSE-6 foil pack"
+    }
+   ]
+  },
+  "sw0528": {
+   "type": "MINIFIG",
+   "name": "Clone Trooper Commander Gree, 41st Elite Corps (Phase 2) - Kashyyyk Camouflage, Scowl",
+   "year": 2014,
+   "category": "Star Wars",
+   "weight_g": 3.9,
+   "dims_cm": null,
+   "fetched": "2026-12-04",
+   "sets": [
+    {
+     "no": "75043-1",
+     "name": "AT-AP"
+    },
+    {
+     "no": "75151-1",
+     "name": "Clone Turbo Tank"
     }
    ]
   },
@@ -31845,12 +31883,12 @@
   "cas046": {
    "eur": 18.09,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas060": {
-   "eur": 40.27,
+   "eur": 39.55,
    "cond": "U",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas060a": {
    "eur": 9.04,
@@ -31858,49 +31896,49 @@
    "at": "2026-11-03"
   },
   "cas061": {
-   "eur": 5.83,
+   "eur": 5.99,
    "cond": "U",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas063": {
-   "eur": 13.07,
+   "eur": 13.14,
    "cond": "U",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas064": {
-   "eur": 4.87,
+   "eur": 5.01,
    "cond": "U",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas065": {
-   "eur": 5.49,
+   "eur": 5.37,
    "cond": "U",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas066": {
    "eur": 9.62,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas067": {
-   "eur": 6.42,
+   "eur": 6.36,
    "cond": "U",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas153": {
-   "eur": 4.17,
+   "eur": 4.21,
    "cond": "U",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas158": {
-   "eur": 4.55,
+   "eur": 4.62,
    "cond": "U",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas160": {
    "eur": 8.19,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas215": {
    "eur": 8.86,
@@ -31910,32 +31948,32 @@
   "cas239": {
    "eur": 13.4,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas243": {
    "eur": 10.2,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas244": {
-   "eur": 11.0,
+   "eur": 10.25,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas245": {
-   "eur": 5.3,
+   "eur": 5.2,
    "cond": "U",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas247": {
-   "eur": 8.9,
+   "eur": 9.15,
    "cond": "U",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas250": {
-   "eur": 7.64,
-   "cond": "N",
-   "at": "2026-11-02"
+   "eur": 5.82,
+   "cond": "U",
+   "at": "2026-12-04"
   },
   "cas256": {
    "eur": 9.01,
@@ -31988,14 +32026,14 @@
    "at": "2026-11-03"
   },
   "cas285": {
-   "eur": 54.06,
+   "eur": 52.02,
    "cond": "U",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas286": {
    "eur": 106.55,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas290": {
    "eur": 17.63,
@@ -32073,24 +32111,24 @@
    "at": "2026-11-03"
   },
   "cas326": {
-   "eur": 37.85,
+   "eur": 39.38,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas327": {
-   "eur": 5.85,
+   "eur": 5.8,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas328": {
    "eur": 5.0,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas329": {
    "eur": 4.69,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas330": {
    "eur": 15.51,
@@ -32098,89 +32136,89 @@
    "at": "2026-11-03"
   },
   "cas331": {
-   "eur": 16.13,
+   "eur": 21.96,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas332": {
-   "eur": 29.87,
+   "eur": 31.26,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas333": {
-   "eur": 13.65,
+   "eur": 13.32,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas334": {
    "eur": 12.22,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas336": {
    "eur": 6.29,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas337": {
    "eur": 8.54,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas338": {
-   "eur": 4.78,
+   "eur": 4.87,
    "cond": "U",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas339": {
    "eur": 7.28,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas340": {
    "eur": 17.16,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas341": {
-   "eur": 7.66,
+   "eur": 7.01,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas343": {
    "eur": 5.53,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas344": {
    "eur": 9.0,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas346": {
    "eur": 32.14,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas347": {
    "eur": 10.83,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas348": {
    "eur": 8.28,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas349": {
    "eur": 12.3,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas350": {
-   "eur": 19.35,
+   "eur": 19.43,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas351": {
    "eur": 11.37,
@@ -32215,12 +32253,12 @@
   "cas360": {
    "eur": 6.93,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas361": {
    "eur": 12.92,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas368": {
    "eur": 11.35,
@@ -32233,9 +32271,9 @@
    "at": "2026-11-03"
   },
   "cas378": {
-   "eur": 13.79,
+   "eur": 15.1,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas384": {
    "eur": 10.31,
@@ -32328,24 +32366,24 @@
    "at": "2026-11-03"
   },
   "cas403a": {
-   "eur": 12.58,
+   "eur": 11.4,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas415": {
-   "eur": 144.41,
+   "eur": 158.37,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas416": {
-   "eur": 16.08,
+   "eur": 17.03,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "cas417": {
    "eur": 8.52,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "colsh10": {
    "eur": 42.21,
@@ -32355,52 +32393,52 @@
   "div007": {
    "eur": 3.42,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "div008": {
    "eur": 4.95,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "div010": {
    "eur": 5.06,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "div012": {
-   "eur": 1.46,
+   "eur": 1.65,
    "cond": "U",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "div014": {
    "eur": 1.5,
    "cond": "U",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "div016": {
    "eur": 2.35,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "div019": {
    "eur": 3.4,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "div020": {
-   "eur": 1.16,
+   "eur": 1.17,
    "cond": "U",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "gen001": {
-   "eur": 5.18,
+   "eur": 5.02,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "gen002": {
-   "eur": 15.4,
+   "eur": 15.66,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "gen012": {
    "eur": 14.53,
@@ -32413,19 +32451,19 @@
    "at": "2026-11-03"
   },
   "hp087": {
-   "eur": 3.61,
+   "eur": 4.66,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "hp091": {
-   "eur": 6.73,
+   "eur": 6.46,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "hp104": {
-   "eur": 5.66,
+   "eur": 5.5,
    "cond": "N",
-   "at": "2026-11-02"
+   "at": "2026-12-04"
   },
   "hp111": {
    "eur": 6.06,

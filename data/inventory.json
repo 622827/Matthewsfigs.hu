@@ -1,11 +1,11 @@
 {
- "updated": "2026-11-30T23:37:13+00:00",
+ "updated": "2026-12-04T08:58:58+00:00",
  "store": "MatthewHorseman",
  "currency": "HUF",
  "bl_currency": "EUR",
- "total_lots": 723,
- "parts_lots": 526,
- "parts_qty": 4083,
+ "total_lots": 722,
+ "parts_lots": 523,
+ "parts_qty": 4078,
  "items": [
   {
    "id": 565498056,
@@ -76,20 +76,6 @@
    "img": "https://img.bricklink.com/ItemImage/SN/0/75435-1.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564798883",
    "eur": 137.99
-  },
-  {
-   "id": 564209277,
-   "type": "SET",
-   "no": "75283-1",
-   "name": "Armored Assault Tank (AAT)",
-   "color": null,
-   "cond": "N",
-   "qty": 1,
-   "price": 30480,
-   "note": "",
-   "img": "https://img.bricklink.com/ItemImage/SN/0/75283-1.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564209277",
-   "eur": 83.9
   },
   {
    "id": 564799132,
@@ -569,6 +555,21 @@
    "preorder": true
   },
   {
+   "id": 564209277,
+   "type": "SET",
+   "no": "75283-1",
+   "name": "Armored Assault Tank (AAT)",
+   "color": null,
+   "cond": "N",
+   "qty": 0,
+   "price": 30480,
+   "note": "",
+   "img": "https://img.bricklink.com/ItemImage/SN/0/75283-1.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564209277",
+   "eur": 83.9,
+   "preorder": true
+  },
+  {
    "id": 549960610,
    "type": "SET",
    "no": "L0002237-1",
@@ -708,6 +709,20 @@
    "img": "https://img.bricklink.com/ItemImage/MN/0/sh0176.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=566911894",
    "eur": 40.99
+  },
+  {
+   "id": 573695195,
+   "type": "MINIFIG",
+   "no": "sw0528",
+   "name": "Clone Trooper Commander Gree, 41st Elite Corps (Phase 2) - Kashyyyk Camouflage, Scowl",
+   "color": null,
+   "cond": "U",
+   "qty": 1,
+   "price": 14480,
+   "note": "Excellent condition.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0528.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573695195",
+   "eur": 39.9
   },
   {
    "id": 573007264,
@@ -1318,7 +1333,7 @@
    "name": "Clone Trooper, Horn Company (Phase 1) - Sand Green and Lime Markings, Large Eyes",
    "color": null,
    "cond": "U",
-   "qty": 4,
+   "qty": 5,
    "price": 3480,
    "note": "Comes with blaster.",
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0298.png",
@@ -1632,6 +1647,20 @@
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0299.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564169003",
    "eur": 6.99
+  },
+  {
+   "id": 573695921,
+   "type": "MINIFIG",
+   "no": "sw0320",
+   "name": "Geonosian - Dark Tan",
+   "color": null,
+   "cond": "U",
+   "qty": 1,
+   "price": 2480,
+   "note": "Excellent condition.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0320.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573695921",
+   "eur": 6.9
   },
   {
    "id": 554552591,
@@ -2765,6 +2794,20 @@
    "note": "",
    "img": "https://img.bricklink.com/ItemImage/MN/0/min057.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564205933",
+   "eur": 1.99
+  },
+  {
+   "id": 573695897,
+   "type": "MINIFIG",
+   "no": "sw1320",
+   "name": "Battle Droid - Tan, Angled Arms, Light Bluish Gray Clip on Back",
+   "color": null,
+   "cond": "U",
+   "qty": 16,
+   "price": 480,
+   "note": "",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1320.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573695897",
    "eur": 1.99
   },
   {
