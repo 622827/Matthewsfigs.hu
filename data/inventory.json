@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-05T17:53:38+00:00",
+ "updated": "2026-12-05T23:57:30+00:00",
  "store": "MatthewHorseman",
  "currency": "HUF",
  "bl_currency": "EUR",
- "total_lots": 727,
- "parts_lots": 524,
- "parts_qty": 4079,
+ "total_lots": 726,
+ "parts_lots": 523,
+ "parts_qty": 4077,
  "items": [
   {
    "id": 565498056,
