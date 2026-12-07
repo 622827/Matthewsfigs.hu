@@ -1,6 +1,6 @@
 {
  "_info": "BrickLink katalógusadatok (scripts/catalog_details.py). Tényadatok, a termékoldal adattáblázatához.",
- "updated": "2026-12-07T04:09:05+00:00",
+ "updated": "2026-12-07T16:05:14+00:00",
  "items": {
   "10066-1": {
    "type": "SET",
@@ -22810,7 +22810,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 204903,
+   "figs_value_huf": 206306,
    "gallery": [
     "https://img.bricklink.com/ItemImage/SN/0/852293-1.png"
    ],
@@ -32458,19 +32458,19 @@
    "at": "2026-12-07"
   },
   "cas398": {
-   "eur": 11.95,
+   "eur": 12.06,
    "cond": "U",
-   "at": "2026-11-03"
+   "at": "2026-12-07"
   },
   "cas399": {
-   "eur": 12.84,
+   "eur": 13.4,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-07"
   },
   "cas400": {
-   "eur": 14.17,
+   "eur": 16.77,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-07"
   },
   "cas401": {
    "eur": 14.07,
