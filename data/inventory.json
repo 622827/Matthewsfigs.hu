@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-05T23:57:30+00:00",
+ "updated": "2026-12-07T04:08:53+00:00",
  "store": "MatthewHorseman",
  "currency": "HUF",
  "bl_currency": "EUR",
- "total_lots": 726,
+ "total_lots": 722,
  "parts_lots": 523,
  "parts_qty": 4077,
  "items": [
@@ -1117,20 +1117,6 @@
    "eur": 13.99
   },
   {
-   "id": 539317474,
-   "type": "MINIFIG",
-   "no": "sw0645",
-   "name": "Endor Rebel Trooper - Olive Green",
-   "color": null,
-   "cond": "U",
-   "qty": 1,
-   "price": 4980,
-   "note": "Excellent condition.",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0645.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=539317474",
-   "eur": 13.99
-  },
-  {
    "id": 547560773,
    "type": "MINIFIG",
    "no": "sw0911",
@@ -1607,20 +1593,6 @@
    "eur": 7.49
   },
   {
-   "id": 562251627,
-   "type": "MINIFIG",
-   "no": "sw0242",
-   "name": "Nute Gunray - Dark Red Outfit, Dark Bluish Gray Headgear",
-   "color": null,
-   "cond": "N",
-   "qty": 1,
-   "price": 2480,
-   "note": "",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0242.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=562251627",
-   "eur": 6.9
-  },
-  {
    "id": 554252171,
    "type": "MINIFIG",
    "no": "sw0119",
@@ -1647,20 +1619,6 @@
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0299.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564169003",
    "eur": 6.99
-  },
-  {
-   "id": 573695921,
-   "type": "MINIFIG",
-   "no": "sw0320",
-   "name": "Geonosian - Dark Tan",
-   "color": null,
-   "cond": "U",
-   "qty": 1,
-   "price": 2480,
-   "note": "Excellent condition.",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0320.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573695921",
-   "eur": 6.9
   },
   {
    "id": 554552591,
@@ -2089,7 +2047,7 @@
    "name": "Imperial Jet Pack Trooper (Jumptrooper)",
    "color": null,
    "cond": "U",
-   "qty": 4,
+   "qty": 3,
    "price": 1980,
    "note": "Excellent condition.",
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0691.png",
@@ -2517,20 +2475,6 @@
    "eur": 3.99
   },
   {
-   "id": 538926441,
-   "type": "MINIFIG",
-   "no": "sw1285",
-   "name": "Rebel Fleet Trooper - Male, Vest with Pockets, Black Neck, Reddish Brown Eyebrows",
-   "color": null,
-   "cond": "N",
-   "qty": 1,
-   "price": 1480,
-   "note": "10/10 Never assembled, comes with blaster",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1285.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=538926441",
-   "eur": 3.79
-  },
-  {
    "id": 562974843,
    "type": "MINIFIG",
    "no": "sw1319",
@@ -2940,6 +2884,21 @@
    "preorder": true
   },
   {
+   "id": 539317474,
+   "type": "MINIFIG",
+   "no": "sw0645",
+   "name": "Endor Rebel Trooper - Olive Green",
+   "color": null,
+   "cond": "U",
+   "qty": 0,
+   "price": 4980,
+   "note": "Excellent condition.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0645.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=539317474",
+   "eur": 13.99,
+   "preorder": true
+  },
+  {
    "id": 564169079,
    "type": "MINIFIG",
    "no": "sw0226",
@@ -3015,6 +2974,36 @@
    "preorder": true
   },
   {
+   "id": 562251627,
+   "type": "MINIFIG",
+   "no": "sw0242",
+   "name": "Nute Gunray - Dark Red Outfit, Dark Bluish Gray Headgear",
+   "color": null,
+   "cond": "N",
+   "qty": 0,
+   "price": 2480,
+   "note": "",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0242.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=562251627",
+   "eur": 6.9,
+   "preorder": true
+  },
+  {
+   "id": 573695921,
+   "type": "MINIFIG",
+   "no": "sw0320",
+   "name": "Geonosian - Dark Tan",
+   "color": null,
+   "cond": "U",
+   "qty": 0,
+   "price": 2480,
+   "note": "Excellent condition.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0320.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573695921",
+   "eur": 6.9,
+   "preorder": true
+  },
+  {
    "id": 563662385,
    "type": "MINIFIG",
    "no": "sw0467",
@@ -3058,6 +3047,21 @@
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=543105947",
    "preorder": true,
    "eur": 6.99
+  },
+  {
+   "id": 538926441,
+   "type": "MINIFIG",
+   "no": "sw1285",
+   "name": "Rebel Fleet Trooper - Male, Vest with Pockets, Black Neck, Reddish Brown Eyebrows",
+   "color": null,
+   "cond": "N",
+   "qty": 0,
+   "price": 1480,
+   "note": "10/10 Never assembled, comes with blaster",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1285.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=538926441",
+   "eur": 3.79,
+   "preorder": true
   },
   {
    "id": 545420520,
