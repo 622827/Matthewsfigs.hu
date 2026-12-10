@@ -1,6 +1,6 @@
 {
  "_info": "BrickLink katalógusadatok (scripts/catalog_details.py). Tényadatok, a termékoldal adattáblázatához.",
- "updated": "2026-12-09T14:40:08+00:00",
+ "updated": "2026-12-10T05:37:27+00:00",
  "items": {
   "10066-1": {
    "type": "SET",
@@ -15966,7 +15966,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 24834,
+   "figs_value_huf": 24658,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/75354-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/75354-1.png"
@@ -16200,7 +16200,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 11250,
+   "figs_value_huf": 11664,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/75362-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/75362-1.png"
@@ -16431,7 +16431,7 @@
    ],
    "ucs": true,
    "versions": [],
-   "figs_value_huf": 18306,
+   "figs_value_huf": 18782,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/75367-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/75367-1.png"
@@ -16684,7 +16684,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 4480,
+   "figs_value_huf": 4491,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/75373-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/75373-1.png"
@@ -16727,7 +16727,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 5700,
+   "figs_value_huf": 5799,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/75378-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/75378-1.png"
@@ -17004,7 +17004,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 12858,
+   "figs_value_huf": 12902,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/75387-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/75387-1.png"
@@ -17219,7 +17219,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 18031,
+   "figs_value_huf": 18360,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/75393-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/75393-1.png"
@@ -17327,7 +17327,7 @@
      "figs": 7
     }
    ],
-   "figs_value_huf": 28218,
+   "figs_value_huf": 27951,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/75394-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/75394-1.png"
@@ -17448,7 +17448,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 17119,
+   "figs_value_huf": 17207,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/75396-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/75396-1.png"
@@ -17689,7 +17689,7 @@
      "figs": 4
     }
    ],
-   "figs_value_huf": 9609,
+   "figs_value_huf": 9440,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/75402-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/75402-1.png"
@@ -17757,7 +17757,7 @@
    ],
    "ucs": true,
    "versions": [],
-   "figs_value_huf": 19045,
+   "figs_value_huf": 18892,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/75409-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/75409-1.png"
@@ -17800,7 +17800,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 6121,
+   "figs_value_huf": 6118,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/75410-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/75410-1.png"
@@ -17849,7 +17849,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 27090,
+   "figs_value_huf": 27837,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/75413-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/75413-1.png"
@@ -18142,7 +18142,7 @@
     "https://img.bricklink.com/ItemImage/ON/0/75419-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/75419-1.png"
    ],
-   "figs_value_huf": 223487,
+   "figs_value_huf": 221824,
    "desc_en": "Channel the dark side of the Force for a monumental creative challenge with this LEGO® Star Wars™ building kit (75419). This Ultimate Collector Series version of the Death Star from the classic Star Wars saga is the biggest LEGO Star Wars set of all (at launch) and is very displayable on a small surface due to its compact foundation.\nIt is packed with details and Easter eggs to delight every fan. There’s the crushing trash compactor where the Rebel heroes were trapped; Princess Leia’s holding cell; the hangar control room that Luke Skywalker and Han Solo infiltrated disguised as Stormtroopers; the tractor beam control unit that Obi-Wan Kenobi deactivated; Emperor Palpatine’s throne room; the hangar bay with the Imperial Shuttle; the Death Star’s Superlaser; and much more.\nA spectacular LEGO Star Wars gift for creative adults, this collectible building set includes 38 (yes, 38!) LEGO minifigures/figures with iconic accessories to recreate memorable scenes. Set contains 9,023-pieces.\n• LEGO® Star Wars™ diorama building kit – Build the biggest (at launch) LEGO Star Wars set: the Ultimate Collector Series version of the Death Star, as seen in Star Wars: A New Hope™\n• 38 characters – 36 LEGO® Star Wars™ minifigures, including LukeSkywalker (Jedi and Stormtrooper versions), Han Solo (2 versions), Princess Leia, Chewbacca and Darth Vader, plus 2 LEGO droid figures\n• Authentic details – The trash chute and crushing trash compactor, functional elevator, Emperor Palpatine’s throne room and Imperial Shuttle, tractor beam control unit, Superlaser and much more\n• Recreate classic scenes – From Luke and Leia swinging to safety from the retractable bridge to the Darth Vader vs. Obi-Wan Kenobi Lightsaber™ duel, relive every iconic moment inside the Death Star\n• LEGO® Star Wars™ gift for creative adults – Treat yourself or gift this spectacular buildable model to another adult Star Wars fan, advanced LEGO builder or collector of LEGO Star Wars UCS sets\n• Immerse yourself – Enjoy every step of this complex build with the LEGO® Builder app; you can view a 3D digital version of the construction model as you build, track your progress and save sets\n• LEGO® Star Wars™ collectible sets for adults – From a galaxy far, far away to your living room, LEGO Star Wars sets for adults are designed for people who enjoy mindful, creative activities to relax\n• Dimensions – The LEGO® Star Wars™ Death Star buildable model in this 9,023-piece set measures over 27.5 in. (70 cm) high, 31 in. (79 cm) wide and 10.5 in. (27 cm) deep",
    "subtheme": "Ultimate Collector Series"
   },
@@ -18372,7 +18372,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 10572,
+   "figs_value_huf": 10609,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/75432-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/75432-1.png"
@@ -18432,7 +18432,7 @@
      "figs": 0
     }
    ],
-   "figs_value_huf": 11342,
+   "figs_value_huf": 11433,
    "gallery": [
     "https://img.bricklink.com/ItemImage/ON/0/75433-1.png",
     "https://img.bricklink.com/ItemImage/SN/0/75433-1.png"
@@ -25267,7 +25267,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 3161,
+   "figs_value_huf": 3110,
    "gallery": [
     "https://img.bricklink.com/ItemImage/SN/0/L0002231-1.png"
    ],
@@ -25297,7 +25297,7 @@
    ],
    "ucs": false,
    "versions": [],
-   "figs_value_huf": 2550,
+   "figs_value_huf": 2480,
    "gallery": [
     "https://img.bricklink.com/ItemImage/SN/0/L0002233-1.png"
    ],
@@ -36428,24 +36428,24 @@
    "at": "2026-12-06"
   },
   "sw1301": {
-   "eur": 14.42,
+   "eur": 15.47,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1302": {
-   "eur": 5.53,
+   "eur": 5.61,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1303": {
    "eur": 11.02,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1304": {
-   "eur": 31.16,
+   "eur": 30.94,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1305": {
    "eur": 4.06,
@@ -36453,9 +36453,9 @@
    "at": "2026-12-02"
   },
   "sw1306": {
-   "eur": 17.49,
+   "eur": 17.23,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1314": {
    "eur": 1.81,
@@ -36468,9 +36468,9 @@
    "at": "2026-12-02"
   },
   "sw1316": {
-   "eur": 43.33,
+   "eur": 44.63,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1317": {
    "eur": 5.58,
@@ -36513,14 +36513,14 @@
    "at": "2026-12-03"
   },
   "sw1328": {
-   "eur": 2.35,
+   "eur": 2.4,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1329": {
-   "eur": 12.09,
+   "eur": 12.16,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1332": {
    "eur": 3.35,
@@ -36543,14 +36543,14 @@
    "at": "2026-12-03"
   },
   "sw1336": {
-   "eur": 5.18,
+   "eur": 5.37,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1337": {
-   "eur": 3.82,
+   "eur": 3.86,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1338": {
    "eur": 3.42,
@@ -36563,34 +36563,34 @@
    "at": "2026-12-03"
   },
   "sw1345": {
-   "eur": 2.97,
+   "eur": 2.98,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1346": {
-   "eur": 3.17,
+   "eur": 3.18,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1359": {
-   "eur": 9.15,
+   "eur": 9.2,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1360": {
-   "eur": 7.14,
+   "eur": 7.22,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1361": {
-   "eur": 7.28,
+   "eur": 7.48,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1362": {
-   "eur": 20.92,
+   "eur": 21.49,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1363": {
    "eur": 31.95,
@@ -36623,49 +36623,49 @@
    "at": "2026-12-03"
   },
   "sw1369": {
-   "eur": 6.31,
+   "eur": 6.37,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1370": {
-   "eur": 6.2,
+   "eur": 6.36,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1371": {
-   "eur": 3.32,
+   "eur": 3.27,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1372": {
-   "eur": 20.85,
+   "eur": 20.92,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1373": {
-   "eur": 7.1,
+   "eur": 7.16,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1374": {
-   "eur": 10.61,
+   "eur": 10.85,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1375": {
-   "eur": 5.36,
+   "eur": 5.32,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1376": {
-   "eur": 4.9,
+   "eur": 4.93,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1377": {
-   "eur": 38.27,
+   "eur": 37.25,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1383": {
    "eur": 14.48,
@@ -36728,39 +36728,39 @@
    "at": "2026-12-03"
   },
   "sw1399": {
-   "eur": 7.12,
+   "eur": 7.03,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1400": {
-   "eur": 5.03,
+   "eur": 4.96,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1401": {
-   "eur": 7.12,
+   "eur": 7.01,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1402": {
-   "eur": 6.96,
+   "eur": 6.77,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1403": {
-   "eur": 9.64,
+   "eur": 9.63,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1406": {
-   "eur": 47.13,
+   "eur": 46.6,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1407": {
-   "eur": 4.86,
+   "eur": 4.97,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1414": {
    "eur": 6.61,
@@ -36788,19 +36788,19 @@
    "at": "2026-12-03"
   },
   "sw1424": {
-   "eur": 10.98,
+   "eur": 11.21,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1425": {
-   "eur": 8.63,
+   "eur": 8.49,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1426": {
-   "eur": 9.25,
+   "eur": 9.26,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1427": {
    "eur": 3.67,
@@ -36823,129 +36823,129 @@
    "at": "2026-12-03"
   },
   "sw1431": {
-   "eur": 29.25,
+   "eur": 30.84,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1432": {
-   "eur": 11.88,
+   "eur": 12.33,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1433": {
-   "eur": 10.0,
+   "eur": 10.12,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1434": {
-   "eur": 16.1,
+   "eur": 16.12,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1453": {
-   "eur": 11.02,
+   "eur": 10.87,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1454": {
-   "eur": 6.02,
+   "eur": 5.9,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1455": {
-   "eur": 7.14,
+   "eur": 7.11,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1456": {
-   "eur": 6.54,
+   "eur": 6.26,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1457": {
-   "eur": 12.13,
+   "eur": 12.3,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1458": {
-   "eur": 7.15,
+   "eur": 7.08,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1459": {
-   "eur": 10.79,
+   "eur": 10.77,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1460": {
-   "eur": 8.47,
+   "eur": 8.25,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1461": {
-   "eur": 3.59,
+   "eur": 4.04,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1462": {
-   "eur": 11.08,
+   "eur": 10.87,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1463": {
-   "eur": 7.07,
+   "eur": 6.73,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1464": {
-   "eur": 5.71,
+   "eur": 5.63,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1465": {
-   "eur": 16.77,
+   "eur": 16.6,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1466": {
-   "eur": 23.03,
+   "eur": 22.61,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1467": {
-   "eur": 17.14,
+   "eur": 17.25,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1468": {
-   "eur": 29.78,
+   "eur": 28.47,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1469": {
-   "eur": 30.63,
+   "eur": 29.92,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1470": {
-   "eur": 31.79,
+   "eur": 31.66,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1471": {
-   "eur": 30.72,
+   "eur": 30.63,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1472": {
-   "eur": 5.71,
+   "eur": 5.69,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1473": {
-   "eur": 24.23,
+   "eur": 23.31,
    "cond": "N",
-   "at": "2026-11-03"
+   "at": "2026-12-10"
   },
   "sw1474": {
    "eur": 5.69,
