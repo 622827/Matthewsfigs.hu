@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-10T21:17:33+00:00",
+ "updated": "2026-12-12T04:06:22+00:00",
  "store": "MatthewHorseman",
  "currency": "HUF",
  "bl_currency": "EUR",
- "total_lots": 722,
- "parts_lots": 523,
- "parts_qty": 4077,
+ "total_lots": 731,
+ "parts_lots": 534,
+ "parts_qty": 4152,
  "items": [
   {
    "id": 565498056,
@@ -126,7 +126,7 @@
    "name": "Republic Fighter Tank",
    "color": null,
    "cond": "N",
-   "qty": 17,
+   "qty": 16,
    "price": 20980,
    "note": "MISB",
    "img": "https://img.bricklink.com/ItemImage/SN/0/75342-1.png",
@@ -2349,20 +2349,6 @@
    "eur": 4.0
   },
   {
-   "id": 573705739,
-   "type": "MINIFIG",
-   "no": "sw0532",
-   "name": "Chewbacca - Dark Brown, Medium Nougat Fur",
-   "color": null,
-   "cond": "U",
-   "qty": 1,
-   "price": 1480,
-   "note": "",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0532.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573705739",
-   "eur": 3.99
-  },
-  {
    "id": 566913019,
    "type": "MINIFIG",
    "no": "sh0177",
@@ -2389,20 +2375,6 @@
    "img": "https://img.bricklink.com/ItemImage/MN/0/sh0186.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=566912207",
    "eur": 3.9
-  },
-  {
-   "id": 559723262,
-   "type": "MINIFIG",
-   "no": "sw0713",
-   "name": "Wookiee - Reddish Brown with Dark Tan Fur, Printed Legs, Plain Arms",
-   "color": null,
-   "cond": "U",
-   "qty": 2,
-   "price": 1480,
-   "note": "Excellent condition.",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0713.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=559723262",
-   "eur": 4.49
   },
   {
    "id": 573004272,
@@ -3047,6 +3019,36 @@
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=543105947",
    "preorder": true,
    "eur": 6.99
+  },
+  {
+   "id": 573705739,
+   "type": "MINIFIG",
+   "no": "sw0532",
+   "name": "Chewbacca - Dark Brown, Medium Nougat Fur",
+   "color": null,
+   "cond": "U",
+   "qty": 0,
+   "price": 1480,
+   "note": "",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0532.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573705739",
+   "eur": 3.99,
+   "preorder": true
+  },
+  {
+   "id": 559723262,
+   "type": "MINIFIG",
+   "no": "sw0713",
+   "name": "Wookiee - Reddish Brown with Dark Tan Fur, Printed Legs, Plain Arms",
+   "color": null,
+   "cond": "U",
+   "qty": 0,
+   "price": 1480,
+   "note": "Excellent condition.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0713.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=559723262",
+   "eur": 4.49,
+   "preorder": true
   },
   {
    "id": 538926441,
