@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-13T12:58:36+00:00",
+ "updated": "2026-12-13T23:43:09+00:00",
  "store": "MatthewHorseman",
  "currency": "HUF",
  "bl_currency": "EUR",
- "total_lots": 729,
- "parts_lots": 534,
- "parts_qty": 4152,
+ "total_lots": 737,
+ "parts_lots": 541,
+ "parts_qty": 4209,
  "items": [
   {
    "id": 565498056,
@@ -589,20 +589,6 @@
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=549960610",
    "eur": 8.99,
    "preorder": true
-  },
-  {
-   "id": 565587289,
-   "type": "MINIFIG",
-   "no": "sw0759",
-   "name": "Ahsoka Tano (Adult) - Dark Bluish Gray Vest, Tan Tunic, Plain Arms, Dark Brown Legs",
-   "color": null,
-   "cond": "N",
-   "qty": 1,
-   "price": 153980,
-   "note": "Never assembled, straight out of the box.",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0759.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=565587289",
-   "eur": 419.9
   },
   {
    "id": 559726159,
@@ -2198,21 +2184,7 @@
    "note": "Excellent condition.",
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0011a.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=559724198",
-   "eur": 3.99
-  },
-  {
-   "id": 543467754,
-   "type": "MINIFIG",
-   "no": "cas328",
-   "name": "Fantasy Era - Skeleton Warrior 2, White",
-   "color": null,
-   "cond": "U",
-   "qty": 4,
-   "price": 1480,
-   "note": "Mint condition",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/cas328.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=543467754",
-   "eur": 4.29
+   "eur": 4.99
   },
   {
    "id": 569652597,
@@ -2397,6 +2369,20 @@
    "eur": 3.99
   },
   {
+   "id": 575399221,
+   "type": "MINIFIG",
+   "no": "sw1113",
+   "name": "Din Grogu / The Child / 'Baby Yoda'",
+   "color": null,
+   "cond": "U",
+   "qty": 2,
+   "price": 1480,
+   "note": "",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1113.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=575399221",
+   "eur": 3.9
+  },
+  {
    "id": 539317810,
    "type": "MINIFIG",
    "no": "sw1103",
@@ -2563,6 +2549,20 @@
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0115.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=536551724",
    "eur": 2.99
+  },
+  {
+   "id": 575399404,
+   "type": "MINIFIG",
+   "no": "cas328",
+   "name": "Fantasy Era - Skeleton Warrior 2, White",
+   "color": null,
+   "cond": "U",
+   "qty": 7,
+   "price": 980,
+   "note": "Mint condition",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/cas328.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=575399404",
+   "eur": 2.9
   },
   {
    "id": 547704603,
@@ -2765,6 +2765,20 @@
    "eur": 1.99
   },
   {
+   "id": 575399193,
+   "type": "MINIFIG",
+   "no": "sw1294",
+   "name": "Pit Droid - Red and White Holiday Outfit",
+   "color": null,
+   "cond": "U",
+   "qty": 1,
+   "price": 480,
+   "note": "",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1294.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=575399193",
+   "eur": 1.9
+  },
+  {
    "id": 573695897,
    "type": "MINIFIG",
    "no": "sw1320",
@@ -2805,6 +2819,21 @@
    "img": "https://img.bricklink.com/ItemImage/MN/0/min200.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=547704572",
    "eur": 1.99
+  },
+  {
+   "id": 565587289,
+   "type": "MINIFIG",
+   "no": "sw0759",
+   "name": "Ahsoka Tano (Adult) - Dark Bluish Gray Vest, Tan Tunic, Plain Arms, Dark Brown Legs",
+   "color": null,
+   "cond": "N",
+   "qty": 0,
+   "price": 153980,
+   "note": "Never assembled, straight out of the box.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0759.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=565587289",
+   "eur": 419.9,
+   "preorder": true
   },
   {
    "id": 563717918,

@@ -1,6 +1,6 @@
 {
  "_info": "BrickLink katalógusadatok (scripts/catalog_details.py). Tényadatok, a termékoldal adattáblázatához.",
- "updated": "2026-12-12T04:06:31+00:00",
+ "updated": "2026-12-13T23:43:09+00:00",
  "items": {
   "10066-1": {
    "type": "SET",
@@ -29957,6 +29957,21 @@
     }
    ]
   },
+  "sw1294": {
+   "type": "MINIFIG",
+   "name": "Pit Droid - Red and White Holiday Outfit",
+   "year": 2023,
+   "category": "Star Wars",
+   "weight_g": 3.63,
+   "dims_cm": null,
+   "fetched": "2026-12-13",
+   "sets": [
+    {
+     "no": "75366-5",
+     "name": "Advent Calendar 2023, Star Wars (Day  4) - Pit Droid in Holiday Outfit"
+    }
+   ]
+  },
   "sw1300": {
    "type": "MINIFIG",
    "name": "Ahsoka Tano (Adult) - Pearl Dark Gray Robe, Printed Arms",
@@ -31660,6 +31675,7 @@
   "sw1286": 1,
   "sw1287": 1,
   "sw1288": 2,
+  "sw1294": 1,
   "sw1299": 1,
   "sw1300": 3,
   "sw1301": 1,
