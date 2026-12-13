@@ -61,9 +61,44 @@ def apply(items, p):
     return changed
 
 
+def merge_lots(items, p):
+    """One item number = one item on the site. Lots of the same item (same type, number, condition and
+    colour) are shown as a single item: the oldest lot (lowest id) keeps its id and price, its quantity
+    becomes the total, "lots" lists every lot id, and every lot gets that same price in the table.
+    Returns True if the table changed."""
+    changed = False
+    groups = {}
+    for i in items:
+        if i.get("preorder"):
+            continue
+        groups.setdefault((i["type"], i["no"], i.get("cond"), i.get("color")), []).append(i)
+    drop = set()
+    for g in groups.values():
+        ids = sorted({x for i in g for x in (i.get("lots") or [i["id"]])})
+        if len(g) < 2 and len(ids) < 2:
+            continue
+        g.sort(key=lambda i: i["id"])
+        keep = g[0]
+        keep["qty"] = sum(i.get("qty", 0) for i in g)
+        keep["lots"] = ids
+        for lot in ids:
+            row = {"no": keep["no"], "huf": keep["price"]}
+            if keep["price"] and p["items"].get(str(lot)) != row:
+                p["items"][str(lot)] = row
+                changed = True
+        drop.update(id(i) for i in g[1:])
+    items[:] = [i for i in items if id(i) not in drop]
+    return changed
+
+
+def lot_ids(i):
+    return i.get("lots") or [i["id"]]
+
+
 def apply_to_inventory(p):
     inv = json.loads(INV.read_text(encoding="utf-8"))
     apply(inv["items"], p)
+    merge_lots(inv["items"], p)
     inv["currency"] = "HUF"
     INV.write_text(json.dumps(inv, ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -79,9 +114,10 @@ def main(argv):
         hits = [i for i in inv if "--all" in want or i["no"] in want or i["no"].removesuffix("-1") in want]
         for i in hits:
             eur = i.get("eur", i.get("price"))
-            p["items"].pop(str(i["id"]), None)
-            if eur:
-                p["items"][str(i["id"])] = {"no": i["no"], "huf": to_huf(eur, p["rate"])}
+            for lot in lot_ids(i):
+                p["items"].pop(str(lot), None)
+                if eur:
+                    p["items"][str(lot)] = {"no": i["no"], "huf": to_huf(eur, p["rate"])}
             print(f'{i["no"]}: {eur} EUR -> {p["items"].get(str(i["id"]), {}).get("huf")} Ft')
         missing = want - {"--all"} - {i["no"] for i in hits} - {i["no"].removesuffix("-1") for i in hits}
         if missing:
@@ -92,8 +128,9 @@ def main(argv):
         if not hits:
             sys.exit(f"Nincs ilyen tétel: {no}")
         for i in hits:
-            p["items"][str(i["id"])] = {"no": i["no"], "huf": huf}
-            print(f'{i["no"]} ({i["id"]}): {huf} Ft')
+            for lot in lot_ids(i):
+                p["items"][str(lot)] = {"no": i["no"], "huf": huf}
+            print(f'{i["no"]} ({", ".join(map(str, lot_ids(i)))}): {huf} Ft')
     elif cmd == "rate":
         p["rate"] = float(args[0])
         p["rate_note"] = " ".join(args[1:]) or "kézi árfolyam"

@@ -224,40 +224,17 @@
    "name": "501st Clone Troopers Battle Pack",
    "color": null,
    "cond": "N",
-   "qty": 34,
+   "qty": 82,
    "price": 6980,
    "note": "MISB, never taken out of the lego brown box.",
    "img": "https://img.bricklink.com/ItemImage/SN/0/75345-1.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=566189121",
-   "eur": 18.99
-  },
-  {
-   "id": 575381951,
-   "type": "SET",
-   "no": "75345-1",
-   "name": "501st Clone Troopers Battle Pack",
-   "color": null,
-   "cond": "N",
-   "qty": 16,
-   "price": 6480,
-   "note": "MISB",
-   "img": "https://img.bricklink.com/ItemImage/SN/0/75345-1.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=575381951",
-   "eur": 17.99
-  },
-  {
-   "id": 575382080,
-   "type": "SET",
-   "no": "75345-1",
-   "name": "501st Clone Troopers Battle Pack",
-   "color": null,
-   "cond": "N",
-   "qty": 32,
-   "price": 6480,
-   "note": "MISB",
-   "img": "https://img.bricklink.com/ItemImage/SN/0/75345-1.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=575382080",
-   "eur": 17.99
+   "eur": 18.99,
+   "lots": [
+    566189121,
+    575381951,
+    575382080
+   ]
   },
   {
    "id": 564798978,
@@ -2588,20 +2565,6 @@
    "eur": 2.99
   },
   {
-   "id": 573004204,
-   "type": "MINIFIG",
-   "no": "sw0217",
-   "name": "Astromech Droid, R2-D2, Light Bluish Gray Head",
-   "color": null,
-   "cond": "U",
-   "qty": 2,
-   "price": 980,
-   "note": "Mint condition.",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0217.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573004204",
-   "eur": 2.99
-  },
-  {
    "id": 547704603,
    "type": "MINIFIG",
    "no": "min010",
@@ -2720,12 +2683,16 @@
    "name": "Astromech Droid, R2-D2, Light Bluish Gray Head",
    "color": null,
    "cond": "U",
-   "qty": 1,
+   "qty": 3,
    "price": 480,
    "note": "10/6, no marks only fading.",
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0217.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=566912406",
-   "eur": 0.99
+   "eur": 0.99,
+   "lots": [
+    566912406,
+    573004204
+   ]
   },
   {
    "id": 553321342,

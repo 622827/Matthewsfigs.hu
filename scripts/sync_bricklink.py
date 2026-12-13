@@ -127,7 +127,9 @@ def main():
         items.append({**o, "qty": 0, "preorder": True, "name": html.unescape(o["name"])})
     # Fixed forint prices: BrickLink EUR is kept in "eur", "price" is the frozen HUF price.
     prices = huf_prices.load()
-    if huf_prices.apply(items, prices):
+    changed = huf_prices.apply(items, prices)
+    # one item number = one item on the site (several BrickLink lots are added together)
+    if huf_prices.merge_lots(items, prices) or changed:
         huf_prices.save(prices)
     order = {"SET": 0, "MINIFIG": 1, "PART": 2}
     items.sort(key=lambda i: (order.get(i["type"], 3), bool(i.get("preorder")), -(i["price"] or 0)))
