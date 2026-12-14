@@ -1,6 +1,6 @@
 {
  "_info": "BrickLink katalógusadatok (scripts/catalog_details.py). Tényadatok, a termékoldal adattáblázatához.",
- "updated": "2026-12-13T23:43:09+00:00",
+ "updated": "2026-12-14T13:48:41+00:00",
  "items": {
   "10066-1": {
    "type": "SET",
@@ -16341,6 +16341,36 @@
    ],
    "desc_en": "Relive memorable Star Wars: A New Hope moments with this LEGO® brick-built Yavin 4 Rebel Base (75365) for ages 8+. It features a detailed command room, pilot briefing room, medal ceremony stage, 2 rotating stud shooters, a buildable tree with an elevating watchtower, a Y-wing with 2 spring-loaded shooters, plus a service cart. Bring classic scenes to life with 12 LEGO Star Wars™ characters, including a new-for-August-2023 Garven Dreis (Red Leader) LEGO minifigure and an R2-BHD LEGO droid figure, plus signature weapons and accessories such as medals to present to Luke Skywalker and Han Solo.\nBuild togetherThis modular set is ideal for building together with friends and family. Enhance the creative experience with the LEGO Builder app, which has zoom and rotate viewing tools and lets you track progress and save sets.\nGift idea\nThis action-packed building toy is part of an array of LEGO Star Wars sets and makes a cool gift for family or friends who are fans of the classic Star Wars saga.\n• Yavin 4 Rebel Base buildable playset (75365) – Recreate iconic Star Wars: A New Hope scenes with this highly detailed LEGO® brick-built model of Yavin 4 Rebel Base and a Y-wing starfighter\n• 10 LEGO® minifigures – Luke Skywalker, Princess Leia, Han Solo, Chewbacca, C-3PO, General Dodonna, Jon Vander, Garven Dreis, Rebel Fleet Trooper and Rebel Crew, and R2-D2 and R2-BHD LEGO droid figures\n• Authentic features – A command room with a rotating hologram table, pilot briefing room, medal ceremony stage, 2 rotating stud shooters, a buildable tree with an elevating watchtower and more\n• Y-wing – Features a minifigure cockpit, space for a droid and 2 spring-loaded shooters. The set also includes buildable landing lights, steps and a service cart with storage for a wrench element\n• Gift idea for kids aged 8 and over – Give this 1,067-piece building toy as a Christmas gift, birthday present or special surprise to kids and adult fans of the classic Star Wars™ saga\n• Build together – This modular Yavin 4 Rebel Base measures over 31 cm (12 in.) high, 49 cm (19 in.) wide and 20 cm (7.5 in.) deep and is designed for building together with family and friends\n• Intuitive instructions – The LEGO® Builder app guides you and your child on an intuitive creative adventure with tools that let you zoom in and rotate builds in 3D, save sets and track progress\n• Collectible building toys for all ages – LEGO® Star Wars™ sets let kids and adult Star Wars fans recreate iconic scenes, create their own action-adventures or simply display the buildable models\n• Quality assurance – Ever since 1958, LEGO® bricks have met stringent industry standards, ensuring that they connect consistently and securely\n• Safety is a priority – LEGO® components are dropped, heated, crushed, twisted and carefully analysed to make sure that they comply with rigorous global safety standards",
    "subtheme": "Episode IV"
+  },
+  "75366-5": {
+   "type": "SET",
+   "name": "Advent Calendar 2023, Star Wars (Day  4) - Pit Droid in Holiday Outfit",
+   "year": 2023,
+   "category": "Holiday & Event",
+   "weight_g": 5.1,
+   "dims_cm": [
+    9.0,
+    8.0,
+    1.5
+   ],
+   "fetched": "2026-12-14",
+   "pieces": 8,
+   "minifigs": [
+    {
+     "no": "sw1294",
+     "name": "Pit Droid - Red and White Holiday Outfit",
+     "qty": 1,
+     "sets": 1
+    }
+   ],
+   "ucs": false,
+   "versions": [],
+   "desc_en": "",
+   "subtheme": "",
+   "figs_value_huf": 348,
+   "gallery": [
+    "https://img.bricklink.com/ItemImage/SN/0/75366-5.png"
+   ]
   },
   "75366-7": {
    "type": "SET",
@@ -36432,6 +36462,11 @@
    "eur": 5.18,
    "cond": "N",
    "at": "2026-12-09"
+  },
+  "sw1294": {
+   "eur": 0.95,
+   "cond": "N",
+   "at": "2026-12-14"
   },
   "sw1299": {
    "eur": 6.3,
