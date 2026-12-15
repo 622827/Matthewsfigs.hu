@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-13T23:43:09+00:00",
+ "updated": "2026-12-15T11:18:54+00:00",
  "store": "MatthewHorseman",
  "currency": "HUF",
  "bl_currency": "EUR",
- "total_lots": 737,
+ "total_lots": 735,
  "parts_lots": 541,
  "parts_qty": 4209,
  "items": [
@@ -703,20 +703,6 @@
    "eur": 40.99
   },
   {
-   "id": 573695195,
-   "type": "MINIFIG",
-   "no": "sw0528",
-   "name": "Clone Trooper Commander Gree, 41st Elite Corps (Phase 2) - Kashyyyk Camouflage, Scowl",
-   "color": null,
-   "cond": "U",
-   "qty": 1,
-   "price": 14480,
-   "note": "Excellent condition.",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0528.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573695195",
-   "eur": 39.9
-  },
-  {
    "id": 573007264,
    "type": "MINIFIG",
    "no": "sw0904",
@@ -1087,26 +1073,12 @@
    "name": "Clone Trooper, 41st Elite Corps (Phase 2) - Kashyyyk Camouflage, Scowl",
    "color": null,
    "cond": "U",
-   "qty": 4,
+   "qty": 2,
    "price": 4980,
    "note": "Excellent condition.",
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0519.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=553323377",
    "eur": 13.9
-  },
-  {
-   "id": 559222783,
-   "type": "MINIFIG",
-   "no": "sw0518",
-   "name": "Clone Scout Trooper, 41st Elite Corps (Phase 2) - Kashyyyk Camouflage, Scowl",
-   "color": null,
-   "cond": "U",
-   "qty": 1,
-   "price": 4980,
-   "note": "Excellent condition.",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0518.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=559222783",
-   "eur": 13.99
   },
   {
    "id": 547560773,
@@ -2866,6 +2838,21 @@
    "preorder": true
   },
   {
+   "id": 573695195,
+   "type": "MINIFIG",
+   "no": "sw0528",
+   "name": "Clone Trooper Commander Gree, 41st Elite Corps (Phase 2) - Kashyyyk Camouflage, Scowl",
+   "color": null,
+   "cond": "U",
+   "qty": 0,
+   "price": 14480,
+   "note": "Excellent condition.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0528.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573695195",
+   "eur": 39.9,
+   "preorder": true
+  },
+  {
    "id": 557996412,
    "type": "MINIFIG",
    "no": "sw0392",
@@ -2878,6 +2865,21 @@
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0392.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=557996412",
    "eur": 19.99,
+   "preorder": true
+  },
+  {
+   "id": 559222783,
+   "type": "MINIFIG",
+   "no": "sw0518",
+   "name": "Clone Scout Trooper, 41st Elite Corps (Phase 2) - Kashyyyk Camouflage, Scowl",
+   "color": null,
+   "cond": "U",
+   "qty": 0,
+   "price": 4980,
+   "note": "Excellent condition.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0518.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=559222783",
+   "eur": 13.99,
    "preorder": true
   },
   {
