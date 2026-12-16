@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-15T11:18:54+00:00",
+ "updated": "2026-12-16T16:16:02+00:00",
  "store": "MatthewHorseman",
  "currency": "HUF",
  "bl_currency": "EUR",
- "total_lots": 735,
+ "total_lots": 732,
  "parts_lots": 541,
  "parts_qty": 4209,
  "items": [
@@ -913,20 +913,6 @@
    "eur": 15.9
   },
   {
-   "id": 565585925,
-   "type": "MINIFIG",
-   "no": "sw1367",
-   "name": "Jar Jar Binks - Black Outfit, Printed Head with Dark Orange Top (Darth Jar Jar)",
-   "color": null,
-   "cond": "N",
-   "qty": 1,
-   "price": 5980,
-   "note": "Excellent condition.",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1367.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=565585925",
-   "eur": 15.99
-  },
-  {
    "id": 558106124,
    "type": "MINIFIG",
    "no": "sw0279",
@@ -1387,34 +1373,6 @@
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw1300.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564237817",
    "eur": 8.9
-  },
-  {
-   "id": 543106563,
-   "type": "MINIFIG",
-   "no": "sw1368",
-   "name": "Bounty Hunter C-3PO",
-   "color": null,
-   "cond": "N",
-   "qty": 2,
-   "price": 3480,
-   "note": "Never assembled",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1368.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=543106563",
-   "eur": 8.99
-  },
-  {
-   "id": 565585944,
-   "type": "MINIFIG",
-   "no": "sw1366",
-   "name": "Darth Dev (Darth Devastator) - Cape",
-   "color": null,
-   "cond": "N",
-   "qty": 1,
-   "price": 3480,
-   "note": "Excellent condition, comes with lightsaber.",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1366.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=565585944",
-   "eur": 9.99
   },
   {
    "id": 565585708,
@@ -2868,6 +2826,21 @@
    "preorder": true
   },
   {
+   "id": 565585925,
+   "type": "MINIFIG",
+   "no": "sw1367",
+   "name": "Jar Jar Binks - Black Outfit, Printed Head with Dark Orange Top (Darth Jar Jar)",
+   "color": null,
+   "cond": "N",
+   "qty": 0,
+   "price": 5980,
+   "note": "Excellent condition.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1367.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=565585925",
+   "eur": 15.99,
+   "preorder": true
+  },
+  {
    "id": 559222783,
    "type": "MINIFIG",
    "no": "sw0518",
@@ -2941,6 +2914,36 @@
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564316927",
    "preorder": true,
    "eur": 11.9
+  },
+  {
+   "id": 543106563,
+   "type": "MINIFIG",
+   "no": "sw1368",
+   "name": "Bounty Hunter C-3PO",
+   "color": null,
+   "cond": "N",
+   "qty": 0,
+   "price": 3480,
+   "note": "Never assembled",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1368.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=543106563",
+   "eur": 8.99,
+   "preorder": true
+  },
+  {
+   "id": 565585944,
+   "type": "MINIFIG",
+   "no": "sw1366",
+   "name": "Darth Dev (Darth Devastator) - Cape",
+   "color": null,
+   "cond": "N",
+   "qty": 0,
+   "price": 3480,
+   "note": "Excellent condition, comes with lightsaber.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1366.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=565585944",
+   "eur": 9.99,
+   "preorder": true
   },
   {
    "id": 547560358,
