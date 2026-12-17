@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-16T16:16:02+00:00",
+ "updated": "2026-12-17T08:02:57+00:00",
  "store": "MatthewHorseman",
  "currency": "HUF",
  "bl_currency": "EUR",
- "total_lots": 732,
+ "total_lots": 731,
  "parts_lots": 541,
  "parts_qty": 4209,
  "items": [
@@ -47,7 +47,7 @@
    "note": "MISB",
    "img": "https://img.bricklink.com/ItemImage/SN/0/75314-1.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=565467239",
-   "eur": 216.99
+   "eur": 229.9
   },
   {
    "id": 564799171,
@@ -61,7 +61,7 @@
    "note": "MISB",
    "img": "https://img.bricklink.com/ItemImage/SN/0/75389-1.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564799171",
-   "eur": 160.99
+   "eur": 164.9
   },
   {
    "id": 564798883,
@@ -75,7 +75,7 @@
    "note": "MISB",
    "img": "https://img.bricklink.com/ItemImage/SN/0/75435-1.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564798883",
-   "eur": 137.99
+   "eur": 159.9
   },
   {
    "id": 564799132,
@@ -131,21 +131,7 @@
    "note": "MISB",
    "img": "https://img.bricklink.com/ItemImage/SN/0/75342-1.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=558781496",
-   "eur": 56.99
-  },
-  {
-   "id": 572711392,
-   "type": "SET",
-   "no": "40686-1",
-   "name": "Trade Federation Troop Carrier",
-   "color": null,
-   "cond": "N",
-   "qty": 2,
-   "price": 19980,
-   "note": "MISB",
-   "img": "https://img.bricklink.com/ItemImage/SN/0/40686-1.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=572711392",
-   "eur": 54.99
+   "eur": 59.99
   },
   {
    "id": 535706236,
@@ -173,7 +159,7 @@
    "note": "MISB",
    "img": "https://img.bricklink.com/ItemImage/SN/0/75280-1.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573705424",
-   "eur": 44.9
+   "eur": 49.99
   },
   {
    "id": 566194317,
@@ -573,6 +559,21 @@
    "img": "https://img.bricklink.com/ItemImage/SN/0/75347-1.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=558781656",
    "eur": 56.0,
+   "preorder": true
+  },
+  {
+   "id": 572711392,
+   "type": "SET",
+   "no": "40686-1",
+   "name": "Trade Federation Troop Carrier",
+   "color": null,
+   "cond": "N",
+   "qty": 0,
+   "price": 19980,
+   "note": "MISB",
+   "img": "https://img.bricklink.com/ItemImage/SN/0/40686-1.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=572711392",
+   "eur": 54.99,
    "preorder": true
   },
   {
