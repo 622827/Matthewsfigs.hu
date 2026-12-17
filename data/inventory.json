@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-17T10:25:25+00:00",
+ "updated": "2026-12-17T21:05:09+00:00",
  "store": "MatthewHorseman",
  "currency": "HUF",
  "bl_currency": "EUR",
- "total_lots": 731,
- "parts_lots": 541,
- "parts_qty": 4209,
+ "total_lots": 727,
+ "parts_lots": 540,
+ "parts_qty": 4196,
  "items": [
   {
    "id": 565498056,
@@ -844,20 +844,6 @@
    "eur": 24.99
   },
   {
-   "id": 569652205,
-   "type": "MINIFIG",
-   "no": "sw1233",
-   "name": "Clone Trooper Commander Cody, 212th Attack Battalion (Phase 2) - Orange Visor, Nougat Head, Helmet with Holes, Printed Legs",
-   "color": null,
-   "cond": "U",
-   "qty": 1,
-   "price": 8980,
-   "note": "Mint condition.",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1233.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=569652205",
-   "eur": 24.99
-  },
-  {
    "id": 541925527,
    "type": "MINIFIG",
    "no": "sw1372",
@@ -954,20 +940,6 @@
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0396.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=553321626",
    "eur": 14.9
-  },
-  {
-   "id": 559257970,
-   "type": "MINIFIG",
-   "no": "sw0523",
-   "name": "Clone Airborne Trooper, 212th Attack Battalion (Phase 2) - Orange Arm, Dirt Stains, Light Bluish Gray Cloth Kama, Scowl",
-   "color": null,
-   "cond": "U",
-   "qty": 1,
-   "price": 5480,
-   "note": "",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0523.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=559257970",
-   "eur": 14.99
   },
   {
    "id": 566911370,
@@ -1404,20 +1376,6 @@
    "eur": 9.9
   },
   {
-   "id": 565585735,
-   "type": "MINIFIG",
-   "no": "sw1425",
-   "name": "Clone Trooper Pilot (Phase 1) - Yellow Markings, Nougat Head",
-   "color": null,
-   "cond": "N",
-   "qty": 1,
-   "price": 3480,
-   "note": "Excellent condition.",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1425.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=565585735",
-   "eur": 8.99
-  },
-  {
    "id": 564238990,
    "type": "MINIFIG",
    "no": "sw1489",
@@ -1466,7 +1424,7 @@
    "name": "Clone Trooper, 212th Attack Battalion (Phase 2) - White Arms, Dirt Stains, Nougat Head, Helmet with Holes",
    "color": null,
    "cond": "N",
-   "qty": 4,
+   "qty": 1,
    "price": 2980,
    "note": "Excellent condition.",
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw1235.png",
@@ -2812,6 +2770,21 @@
    "preorder": true
   },
   {
+   "id": 569652205,
+   "type": "MINIFIG",
+   "no": "sw1233",
+   "name": "Clone Trooper Commander Cody, 212th Attack Battalion (Phase 2) - Orange Visor, Nougat Head, Helmet with Holes, Printed Legs",
+   "color": null,
+   "cond": "U",
+   "qty": 0,
+   "price": 8980,
+   "note": "Mint condition.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1233.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=569652205",
+   "eur": 24.99,
+   "preorder": true
+  },
+  {
    "id": 557996412,
    "type": "MINIFIG",
    "no": "sw0392",
@@ -2839,6 +2812,21 @@
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw1367.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=565585925",
    "eur": 15.99,
+   "preorder": true
+  },
+  {
+   "id": 559257970,
+   "type": "MINIFIG",
+   "no": "sw0523",
+   "name": "Clone Airborne Trooper, 212th Attack Battalion (Phase 2) - Orange Arm, Dirt Stains, Light Bluish Gray Cloth Kama, Scowl",
+   "color": null,
+   "cond": "U",
+   "qty": 0,
+   "price": 5480,
+   "note": "",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0523.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=559257970",
+   "eur": 14.99,
    "preorder": true
   },
   {
@@ -2915,6 +2903,21 @@
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564316927",
    "preorder": true,
    "eur": 11.9
+  },
+  {
+   "id": 565585735,
+   "type": "MINIFIG",
+   "no": "sw1425",
+   "name": "Clone Trooper Pilot (Phase 1) - Yellow Markings, Nougat Head",
+   "color": null,
+   "cond": "N",
+   "qty": 0,
+   "price": 3480,
+   "note": "Excellent condition.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1425.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=565585735",
+   "eur": 8.99,
+   "preorder": true
   },
   {
    "id": 543106563,
