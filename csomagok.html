@@ -628,6 +628,7 @@
 
   const FOX_METHOD = 372282;
   const BLST = { PENDING: "Függőben", UPDATED: "Módosítva", PROCESSING: "Feldolgozás alatt", READY: "Kész", PAID: "Fizetve", PACKED: "Becsomagolva" };
+  const unent = s => { const t = document.createElement("textarea"); t.innerHTML = String(s || ""); return t.value; };
   function renderBL() {
     const orders = (DATA && DATA.orders) || [], done = (DATA && DATA.blDone) || {};
     $("blBox").hidden = !orders.length && !(DATA && DATA.blInfo);
@@ -640,22 +641,24 @@
       $("blList").innerHTML = orders.map(o => {
         const fox = !o.methodId || +o.methodId === FOX_METHOD || /foxpost/i.test(o.method || "");
         const code = done[o.id] || ((DATA.packages || []).find(p => p.bl === o.id) || {}).code;
-        const items = (o.items || []).map(x => `${x.qty > 1 ? x.qty + "× " : ""}${x.type === "SET" ? String(x.no).replace(/-1$/, "") + " " : ""}${x.name || x.no}`).join(", ");
-        const g = fox && !code ? guessApm(o, list || []) : [];
+        const items = (o.items || []).map(x => `${x.qty > 1 ? x.qty + "× " : ""}${x.type === "SET" ? String(x.no).replace(/-1$/, "") + " " : ""}${unent(x.name) || x.no}`).join(", ");
+        const g = !code ? guessApm(o, list || []) : [];
         const tel = window.__phone ? window.__phone(o.phone) : o.phone;
         const warn = [];
-        if (fox && !code) {
+        if (!code) {
           if (!tel) warn.push("a telefonszám hiányzik vagy nem magyar mobilszám");
           if (!o.email) warn.push("nincs e-mail cím");
           if (!g.length) warn.push("az automatát nem találtuk – válaszd ki a Kitöltés gombbal");
+          const cc = o.addrParts && o.addrParts.country_code;
+          if (cc && String(cc).toUpperCase() !== "HU") warn.push("a szállítási cím nem magyarországi – a Foxpost csak Magyarországon kézbesít");
         }
         const apms = g.map((x, n) => `<label><input type="radio" name="apm-${esc(o.id)}" value="${esc(x.a.id)}" ${n === 0 ? "checked" : ""}>${esc(x.a.name)} <span class="why">(${esc(x.why)})</span></label>`).join("");
         return `<div class="bo ${code ? "is-done" : ""}" data-o="${esc(o.id)}">
-          <div class="bo__h"><b>${esc(o.name || o.buyer)}</b><small>BL #${esc(o.id)} · ${esc(fmt(o.date))} · ${esc(BLST[o.status] || o.status)}${o.total ? ` · ${esc(o.total)} ${esc(o.cur || "")}` : ""}</small></div>
+          <div class="bo__h"><b>${esc(unent(o.name || o.buyer))}</b><small>BL #${esc(o.id)} · ${esc(fmt(o.date))} · ${esc(BLST[o.status] || o.status)}${o.total ? ` · ${esc(o.total)} ${esc(o.cur || "")}` : ""}</small></div>
           ${items ? `<p class="bo__items">${esc(items)}</p>` : ""}
           ${code ? `<p class="bo__msg">Címke kész: ${esc(code)}</p>`
-            : !fox ? `<p class="bo__warn">Nem Foxpost: ${esc(o.method)}</p>`
             : `${apms ? `<div class="bo__apm">${apms}</div>` : ""}
+               ${!fox ? `<p class="bo__warn">A vevő nem Foxpostot választott (${esc(o.method)}) – csak akkor add fel Foxposttal, ha egyeztettél vele.</p>` : ""}
                ${warn.length ? `<p class="bo__warn">Figyelem: ${esc(warn.join("; "))}.</p>` : ""}
                <div class="bo__acts">
                  <button class="btn btn--gold" type="button" data-bl-go ${!tel || !o.email || !g.length ? "disabled" : ""}>Címke készítése</button>
@@ -678,8 +681,8 @@
     const say = (t, bad) => { m.textContent = t; m.classList.toggle("is-err", !!bad); };
     if (!apm) return say("Válassz automatát.", 1);
     go.disabled = true;
-    const ok = await window.__createLabel({ nev: o.name || o.buyer, tel: window.__phone(o.phone), email: o.email, aut: apm.id,
-      size: "s", cod: 0, note: `BL #${o.id} – ${o.name || o.buyer}`, bl: o.id }, say, good => { if (good) renderBL(); else go.disabled = false; });
+    const ok = await window.__createLabel({ nev: unent(o.name || o.buyer), tel: window.__phone(o.phone), email: o.email, aut: apm.id,
+      size: "s", cod: 0, note: `BL #${o.id} – ${unent(o.name || o.buyer)}`, bl: o.id }, say, good => { if (good) renderBL(); else go.disabled = false; });
     if (!ok) go.disabled = false;
   });
 
