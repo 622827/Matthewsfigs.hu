@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T08:35:25+00:00",
+ "updated": "2026-12-19T13:04:00+00:00",
  "store": "MatthewHorseman",
  "currency": "HUF",
  "bl_currency": "EUR",
@@ -112,7 +112,7 @@
    "name": "Republic Fighter Tank",
    "color": null,
    "cond": "N",
-   "qty": 15,
+   "qty": 10,
    "price": 21980,
    "note": "MISB",
    "img": "https://img.bricklink.com/ItemImage/SN/0/75342-1.png",
