@@ -10,8 +10,8 @@ var SHEET_TITLE = 'Matthewsfigs rendelések – szinkron';
 var SHEET_NAME = 'Rendelések';
 var HEADERS = ['orderId', 'slug', 'discountPercent', 'discountAmountFt', 'quantities', 'checks', 'updatedAt', 'savedByAdmin'];
 var ORDERS = {
-  '17012': { slug: '7lis0tvoq11', orig: {"sw1320": 16, "sw1321": 10, "sw0228": 1, "sw1338": 2, "sw1427": 1, "sw0115": 5, "sw1179": 1, "sw1103": 1, "sw0005a": 1, "sw0188": 1, "sw1275": 1, "sw0691": 4, "sw1161": 1, "sw0515": 1, "sw0446": 1, "sw0704": 1, "sw1220": 1, "sw1096": 1, "sw0055": 1, "sw0319": 1, "sw0909": 1, "sw0198": 1, "sw0911": 1, "sw0308": 1, "sw0808": 1, "sw1107": 1, "sw0316": 1, "sw1325": 1, "sw1364": 1, "75333-1": 1, "75383-1": 1}, seedPercent: 10,
-    noAcc: ["75333-1", "75383-1"],
+  '17012': { slug: '7lis0tvoq11', orig: {"sw1320": 16, "sw1321": 10, "sw0228": 1, "sw1338": 2, "sw1427": 1, "sw0115": 5, "sw1179": 1, "sw1103": 1, "sw0005a": 1, "sw0188": 1, "sw1275": 1, "sw0691": 4, "sw1161": 1, "sw0515": 1, "sw0446": 1, "sw0704": 1, "sw1220": 1, "sw1096": 1, "sw0055": 1, "sw0319": 1, "sw0909": 1, "sw0198": 1, "sw0911": 1, "sw0308": 1, "sw0808": 1, "sw1107": 1, "sw0316": 1, "sw1325": 1, "sw1364": 1, "75333-1": 1}, seedPercent: 10,
+    noAcc: ["75333-1"],
     accDefault: ["sw1320", "sw1427", "sw0115", "sw1179", "sw1103", "sw0005a", "sw0188", "sw1275", "sw0691", "sw1161", "sw0515", "sw0446", "sw0704", "sw1220", "sw1096", "sw0055", "sw0319", "sw0909", "sw0198", "sw0911", "sw0308", "sw0808", "sw1107", "sw0316", "sw1325", "sw1364"] }
 };
 
