@@ -33,6 +33,7 @@
   .ahero__in{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
   .ahero h1{font-size:clamp(30px,5vw,46px);font-weight:800}
   .ahero p{margin:8px 0 0;opacity:.85}
+  .syncst{align-self:center;font-size:13px;opacity:.9}.syncst.sok{color:#9be3a8}.syncst.serr{color:#ffb4a8}
   .hbtns{display:flex;gap:10px;flex-wrap:wrap}
   .hbtn{background:transparent;border:1.5px solid rgba(247,243,227,.5);color:var(--cream);font:600 14px var(--body);padding:8px 16px;border-radius:999px;cursor:pointer}
   .hbtn:hover{border-color:var(--gold);color:var(--gold)}
@@ -164,6 +165,7 @@
           <p id="heroSub"></p>
         </div>
         <div class="hbtns nopr">
+          <span class="syncst nopr" id="syncSt" hidden></span>
           <button class="hbtn" id="printBtn" type="button">Nyomtatás</button>
           <button class="hbtn" id="logoutBtn" type="button">Kilépés</button>
         </div>
@@ -230,6 +232,7 @@
     try {
       orders = await decrypt($("pw").value);
       await loadStock();
+      await pullAll();
       $("pw").value = "";
       $("lock").hidden = true; $("app").hidden = false;
       var last = lsGet("last"); cur = 0;
@@ -244,7 +247,7 @@
   $("printBtn").onclick = function () { window.print(); };
 
   function state() { var s = lsGet("o:" + orders[cur].id) || {}; s.acc = s.acc || {}; s.done = s.done || {}; s.q = s.q || {}; s.dv = s.dv || ""; s.dm = s.dm || "pct"; return s; }
-  function save(s) { S = s; lsSet("o:" + orders[cur].id, s); }
+  function save(s) { S = s; lsSet("o:" + orders[cur].id, s); scheduleSync(); }
   function Q(it) { var v = S.q && S.q[it.code]; return typeof v === "number" ? v : it.qty; }
   function maxOf(it) { return stock && typeof stock[it.code] === "number" ? stock[it.code] : null; }
   async function loadStock() {
@@ -255,6 +258,67 @@
       (d.items || []).forEach(function (i) { m[i.no] = (m[i.no] || 0) + (i.qty || 0); });
       stock = m;
     } catch (e) { stock = null; }
+  }
+
+  /* ---- szerver-szinkron (Google Apps Script) ---- */
+  var syncT = null, syncBusy = false, dirty = {};
+  function hasSync(i) { var o = orders[i]; return !!(o && o.sync && o.sync.url && o.sync.key); }
+  function setSt(t, c) { var e = $("syncSt"); e.textContent = t; e.hidden = !t; e.className = "syncst nopr " + (c || ""); }
+  function clock() { var d = new Date(); return d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2); }
+  async function post(o, body) {
+    var r = await fetch(o.sync.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ key: o.sync.key, orderId: o.orderNo }, body)) });
+    return r.json();
+  }
+  function fullOf(o, s) { var t = 0; o.items.forEach(function (it) { var v = s.q[it.code]; t += (typeof v === "number" ? v : it.qty) * it.price; }); return t; }
+  function payload(i) {
+    var keep = cur; cur = i; var s = state(), o = orders[i], b = { discountPercent: null, discountAmountFt: null, quantities: s.q, checks: { acc: {}, done: s.done } };
+    o.items.forEach(function (it) { if (!it.sealed) b.checks.acc[it.code] = s.acc[it.code] !== undefined ? !!s.acc[it.code] : !!it.acc; });
+    var v = parseFloat(String(s.dv).replace(/\s/g, "").replace(",", "."));
+    if (isFinite(v) && v > 0) {
+      if (s.dm === "pct") b.discountPercent = Math.min(v, 100);
+      else { var full = fullOf(o, s); if (v < full) b.discountAmountFt = full - v; }
+    }
+    cur = keep; S = state(); return b;
+  }
+  function scheduleSync() { if (!hasSync(cur)) return; dirty[cur] = true; clearTimeout(syncT); setSt("Mentés…"); syncT = setTimeout(runSync, 800); }
+  async function runSync() {
+    if (syncBusy) { syncT = setTimeout(runSync, 400); return; }
+    syncBusy = true;
+    try {
+      for (var k in dirty) {
+        var i = +k; delete dirty[k];
+        try { var r = await post(orders[i], Object.assign({ action: "save" }, payload(i))); if (!r.ok) throw new Error("save"); }
+        catch (e) { dirty[k] = true; throw e; }
+      }
+      setSt("Mentve ✓ " + clock(), "sok");
+    } catch (e) { setSt("Nem sikerült menteni – újrapróbálom", "serr"); clearTimeout(syncT); syncT = setTimeout(runSync, 5000); }
+    syncBusy = false;
+  }
+  async function pullAll() {
+    var migrated = false, any = false, failed = false;
+    for (var i = 0; i < orders.length; i++) {
+      if (!hasSync(i)) continue;
+      any = true;
+      try {
+        var r = await post(orders[i], { action: "load" }); if (!r.ok) throw new Error("load");
+        var keep = cur; cur = i; var s = state(), o = orders[i];
+        if (!r.savedByAdmin) {
+          if (!s.dv && r.discountPercent != null) { s.dv = String(r.discountPercent); s.dm = "pct"; }
+          lsSet("o:" + o.id, s); dirty[i] = true; migrated = true;
+        } else {
+          s.q = r.quantities || {}; s.acc = (r.checks && r.checks.acc) || {}; s.done = (r.checks && r.checks.done) || {};
+          if (r.discountAmountFt != null) { s.dm = "final"; s.dv = String(Math.round(fullOf(o, s) - r.discountAmountFt)); }
+          else if (r.discountPercent != null) { s.dm = "pct"; s.dv = String(r.discountPercent); }
+          else s.dv = "";
+          lsSet("o:" + o.id, s);
+        }
+        cur = keep;
+      } catch (e) { failed = true; }
+    }
+    if (!any) return;
+    if (failed) { setSt("A szerver most nem érhető el – helyi adatokkal dolgozom", "serr"); return; }
+    if (migrated) { await runSync(); if ($("syncSt").className.indexOf("serr") < 0) setSt("Helyi beállítások feltöltve ✓", "sok"); }
+    else setSt("Betöltve ✓ " + clock(), "sok");
   }
 
   function render() {
