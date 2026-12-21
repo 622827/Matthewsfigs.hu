@@ -257,13 +257,13 @@
   function render() {
     var o = orders[cur];
     $("tabs").innerHTML = orders.map(function (x, i) {
-      return '<button class="atab" role="tab" aria-selected="' + (i === cur) + '" data-i="' + i + '">' + esc(x.buyer) + " · " + esc(x.date) + "</button>";
+      return '<button class="atab" role="tab" aria-selected="' + (i === cur) + '" data-i="' + i + '">' + (x.orderNo ? "#" + esc(x.orderNo) + " · " : "") + esc(x.buyer) + " · " + esc(x.date) + "</button>";
     }).join("");
     [].forEach.call($("tabs").children, function (b) { b.onclick = function () { cur = +b.dataset.i; lsSet("last", orders[cur].id); render(); }; });
     S = state();
-    $("heroSub").textContent = o.buyer + " · " + o.date;
-    $("meta").innerHTML = [["Vevő", o.buyer + (o.place ? " (" + o.place + ")" : "")], ["Dátum", o.date], ["Forrás", o.source], ["Megjegyzés", o.note]]
-      .map(function (p) { return "<div><small>" + p[0] + "</small><b>" + esc(p[1]) + "</b></div>"; }).join("");
+    $("heroSub").textContent = (o.orderNo ? "Rendelésszám: #" + o.orderNo + " · " : "") + o.buyer + " · " + o.date;
+    $("meta").innerHTML = [o.orderNo ? ["Rendelésszám", "#" + o.orderNo] : null, ["Vevő", o.buyer + (o.place ? " (" + o.place + ")" : "")], ["Dátum", o.date], o.source ? ["Forrás", o.source] : null, o.note ? ["Megjegyzés", o.note] : null]
+      .filter(Boolean).map(function (p) { return "<div><small>" + p[0] + "</small><b>" + esc(p[1]) + "</b></div>"; }).join("");
     var s = state(), html = "", lastCat = null;
     o.items.forEach(function (it, i) {
       if (it.cat !== lastCat) { html += '<tr class="cat"><td colspan="9">' + esc(it.cat) + '<span class="ccat" data-cat="' + esc(it.cat) + '"></span></td></tr>'; lastCat = it.cat; }
