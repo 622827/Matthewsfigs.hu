@@ -14,7 +14,7 @@ import { dirname, join } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const OUT = join(here, "..", "admin", "orders.enc.json");
-const ITER = 300000;
+const ITER = 600000;
 const args = process.argv.slice(2);
 const decryptMode = args.includes("--decrypt");
 const file = args.find(a => !a.startsWith("--")) || join(here, "orders.plain.json");
