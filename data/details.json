@@ -1,6 +1,6 @@
 {
  "_info": "BrickLink katalógusadatok (scripts/catalog_details.py). Tényadatok, a termékoldal adattáblázatához.",
- "updated": "2026-12-21T01:57:23+00:00",
+ "updated": "2026-12-21T18:49:34+00:00",
  "items": {
   "10066-1": {
    "type": "SET",
@@ -29346,6 +29346,29 @@
     }
    ]
   },
+  "sw1146": {
+   "type": "MINIFIG",
+   "name": "Clone Trooper Commander (Phase 1) - Bright Light Orange Arms, Nougat Head",
+   "year": 2021,
+   "category": "Star Wars",
+   "weight_g": 4.0,
+   "dims_cm": null,
+   "fetched": "2026-12-21",
+   "sets": [
+    {
+     "no": "40558-1",
+     "name": "Clone Trooper Command Station blister pack"
+    },
+    {
+     "no": "75309-1",
+     "name": "Republic Gunship - UCS"
+    },
+    {
+     "no": "75340-3",
+     "name": "Advent Calendar 2022, Star Wars (Day  2) - Clone Trooper Commander"
+    }
+   ]
+  },
   "sw1148": {
    "type": "MINIFIG",
    "name": "Clone Commando Sergeant Hunter, Experimental Unit Clone Force 99",
@@ -31630,6 +31653,7 @@
   "sw1135": 3,
   "sw1139": 4,
   "sw1140": 2,
+  "sw1146": 3,
   "sw1148": 2,
   "sw1149": 1,
   "sw1150": 1,

@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-21T08:43:04+00:00",
+ "updated": "2026-12-21T18:49:33+00:00",
  "store": "MatthewHorseman",
  "currency": "HUF",
  "bl_currency": "EUR",
- "total_lots": 728,
+ "total_lots": 731,
  "parts_lots": 541,
  "parts_qty": 4199,
  "items": [
@@ -154,12 +154,16 @@
    "name": "501st Legion Clone Troopers",
    "color": null,
    "cond": "N",
-   "qty": 16,
+   "qty": 17,
    "price": 17480,
    "note": "MISB",
    "img": "https://img.bricklink.com/ItemImage/SN/0/75280-1.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573705424",
-   "eur": 49.99
+   "eur": 49.99,
+   "lots": [
+    573705424,
+    576676356
+   ]
   },
   {
    "id": 566194317,
@@ -886,6 +890,20 @@
    "eur": 15.99
   },
   {
+   "id": 576674155,
+   "type": "MINIFIG",
+   "no": "sw1148",
+   "name": "Clone Commando Sergeant Hunter, Experimental Unit Clone Force 99",
+   "color": null,
+   "cond": "N",
+   "qty": 1,
+   "price": 5980,
+   "note": "Mint condition, with hair and knife.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1148.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=576674155",
+   "eur": 15.99
+  },
+  {
    "id": 541925817,
    "type": "MINIFIG",
    "no": "sw1329",
@@ -1108,6 +1126,20 @@
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0939.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=547559131",
    "eur": 11.9
+  },
+  {
+   "id": 576674834,
+   "type": "MINIFIG",
+   "no": "sw1207",
+   "name": "Clone Trooper, 187th Legion (Phase 2) - Nougat Head",
+   "color": null,
+   "cond": "N",
+   "qty": 1,
+   "price": 4480,
+   "note": "Mint condition, comes with blaster.",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1207.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=576674834",
+   "eur": 11.99
   },
   {
    "id": 554255775,
@@ -1416,6 +1448,20 @@
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0910.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=553322948",
    "eur": 7.9
+  },
+  {
+   "id": 576674304,
+   "type": "MINIFIG",
+   "no": "sw1146",
+   "name": "Clone Trooper Commander (Phase 1) - Bright Light Orange Arms, Nougat Head",
+   "color": null,
+   "cond": "N",
+   "qty": 1,
+   "price": 2980,
+   "note": "Mint condition, with blaster",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1146.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=576674304",
+   "eur": 7.99
   },
   {
    "id": 564169039,
@@ -1740,7 +1786,7 @@
    "eur": 6.2
   },
   {
-   "id": 551460872,
+   "id": 576675795,
    "type": "MINIFIG",
    "no": "sw1423",
    "name": "Clone Trooper, 327th Star Corps (Phase 2) - Nougat Head, Rangefinder",
@@ -1748,9 +1794,9 @@
    "cond": "N",
    "qty": 3,
    "price": 2480,
-   "note": "Never assembled",
+   "note": "Never assembled, comes with blaster.",
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw1423.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=551460872",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=576675795",
    "eur": 6.99
   },
   {
@@ -2872,21 +2918,6 @@
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0226.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564169079",
    "eur": 11.99,
-   "preorder": true
-  },
-  {
-   "id": 559724597,
-   "type": "MINIFIG",
-   "no": "sw1207",
-   "name": "Clone Trooper, 187th Legion (Phase 2) - Nougat Head",
-   "color": null,
-   "cond": "U",
-   "qty": 0,
-   "price": 4480,
-   "note": "Excellent condition.",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1207.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=559724597",
-   "eur": 11.9,
    "preorder": true
   },
   {
