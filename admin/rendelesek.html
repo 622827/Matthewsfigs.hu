@@ -238,24 +238,24 @@
     var s = state(), html = "", lastCat = null;
     o.items.forEach(function (it, i) {
       if (it.cat !== lastCat) { html += '<tr class="cat"><td colspan="9">' + esc(it.cat) + "</td></tr>"; lastCat = it.cat; }
-      var known = !!it.acc, aOn = s.acc[it.code] !== undefined ? s.acc[it.code] : known;
+      var sealed = !!it.sealed, known = !!it.acc, aOn = s.acc[it.code] !== undefined ? s.acc[it.code] : known;
       var done = !!s.done[it.code];
       var accTxt = known ? "van (hirdetés szerint: " + esc(it.acc) + ")" : "ellenőrizni";
-      html += '<tr class="row' + (known ? "" : " need") + (done ? " done" : "") + '" data-c="' + esc(it.code) + '">' +
+      html += '<tr class="row' + (known || sealed ? "" : " need") + (done ? " done" : "") + '" data-c="' + esc(it.code) + '">' +
         '<td class="im"><img src="' + esc(it.img) + '" alt="' + esc(it.name) + '" loading="lazy" data-i="' + i + '"></td>' +
         '<td class="nm"><b>' + esc(it.name) + "</b></td>" +
         '<td class="code" data-l="Kód">' + esc(it.code) + "</td>" +
-        '<td data-l="Állapot">' + (it.cond === "N" ? "Új" : "Használt") + "</td>" +
+        '<td data-l="Állapot">' + (sealed ? "Új (bontatlan)" : it.cond === "N" ? "Új" : "Használt") + "</td>" +
         '<td class="r num" data-l="Db">' + it.qty + "</td>" +
         '<td class="r num" data-l="Egységár">' + ft(it.price) + "</td>" +
         '<td class="r num" data-l="Részösszeg"><b>' + ft(it.qty * it.price) + "</b></td>" +
-        '<td><label class="acc ' + (known ? "chk" : "warn") + '"><input type="checkbox" class="ca"' + (aOn ? " checked" : "") + '> ' + accTxt + "</label></td>" +
+        (sealed ? '<td><span class="acc chk">bontatlan szett</span></td>' : '<td><label class="acc ' + (known ? "chk" : "warn") + '"><input type="checkbox" class="ca"' + (aOn ? " checked" : "") + '> ' + accTxt + "</label></td>") +
         '<td class="c"><input type="checkbox" class="cd" aria-label="Összekészítve"' + (done ? " checked" : "") + "></td></tr>";
     });
     $("rows").innerHTML = html;
     [].forEach.call($("rows").querySelectorAll("img"), function (im) {
       im.onerror = function () {
-        var it = o.items[+im.dataset.i], fb = "https://img.bricklink.com/ItemImage/MN/0/" + it.code + ".png";
+        var it = o.items[+im.dataset.i], fb = "https://img.bricklink.com/ItemImage/" + (it.sealed ? "SN" : "MN") + "/0/" + it.code + ".png";
         if (im.src !== fb && !im.dataset.fb) { im.dataset.fb = 1; im.src = fb; return; }
         var d = document.createElement("div"); d.className = "anoimg"; d.textContent = it.code; im.replaceWith(d);
       };
@@ -263,7 +263,7 @@
     });
     [].forEach.call($("rows").querySelectorAll("tr.row"), function (tr) {
       var code = tr.dataset.c;
-      tr.querySelector(".ca").onchange = function () { var st = state(); st.acc[code] = this.checked; save(st); };
+      var ca = tr.querySelector(".ca"); if (ca) ca.onchange = function () { var st = state(); st.acc[code] = this.checked; save(st); };
       tr.querySelector(".cd").onchange = function () { var st = state(); st.done[code] = this.checked; save(st); tr.classList.toggle("done", this.checked); progress(); };
     });
     $("dVal").value = s.dv || ""; $("dMode").value = s.dm || "pct";
