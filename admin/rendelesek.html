@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Új rendelések – Matthew's Fig Supply Co.</title>
+<link rel="icon" href="../assets/logo-round.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=202612041100">
+<style>
+  [hidden]{display:none!important}
+  body{min-height:100vh;display:flex;flex-direction:column}
+  main{flex:1}
+  .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .lock{display:grid;place-items:center;padding:72px 16px}
+  .lock__card{width:100%;max-width:420px;background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:36px 32px;text-align:center}
+  .lock__card img{margin:0 auto 18px;border-radius:50%}
+  .lock__card h1{font-size:34px;color:var(--green)}
+  .lock__card p{color:var(--muted);margin:10px 0 24px}
+  .pw{display:flex;border:1.5px solid var(--line);border-radius:12px;background:var(--cream);overflow:hidden}
+  .pw:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,205,3,.35)}
+  .pw input{flex:1;min-width:0;border:0;background:transparent;font:17px var(--body);padding:13px 14px;color:var(--ink)}
+  .pw input:focus{outline:none}
+  .pw button{border:0;background:transparent;font:600 13px var(--body);color:var(--muted);padding:0 14px;cursor:pointer}
+  .lock .btn{width:100%;margin-top:14px}
+  .lock .btn[disabled]{opacity:.6;cursor:wait}
+  .err{color:#a3261b;font-size:14px;min-height:20px;margin:12px 0 0!important}
+
+  .ahero{background:var(--green);color:var(--cream);padding:36px 0 28px}
+  .ahero__in{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .ahero h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+  .ahero p{margin:8px 0 0;opacity:.85}
+  .hbtns{display:flex;gap:10px;flex-wrap:wrap}
+  .hbtn{background:transparent;border:1.5px solid rgba(247,243,227,.5);color:var(--cream);font:600 14px var(--body);padding:8px 16px;border-radius:999px;cursor:pointer}
+  .hbtn:hover{border-color:var(--gold);color:var(--gold)}
+  .wrap2{max-width:1180px;margin:0 auto;padding:0 16px}
+  .atabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 14px}
+  .atab{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:600 14px var(--body);cursor:pointer;color:var(--ink)}
+  .atab[aria-selected=true]{background:var(--green);color:var(--cream);border-color:var(--green)}
+  .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+  .meta div{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+  .meta small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .meta b{font-size:16px}
+  .progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;font-weight:700}
+  .bar{flex:1;min-width:140px;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
+  .tw{overflow-x:auto;background:#fff;border:1.5px solid var(--line);border-radius:var(--r)}
+  table.ot{width:100%;border-collapse:collapse;min-width:780px}
+  .ot th{background:var(--cream);text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:10px;border-bottom:1.5px solid var(--line)}
+  .ot td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:15px}
+  .ot tr.cat td{background:var(--green);color:var(--cream);font:700 15px var(--display);padding:9px 12px}
+  .ot .r{text-align:right}.ot .c{text-align:center}
+  .ot img{width:70px;height:70px;object-fit:contain;display:block;cursor:zoom-in;background:var(--cream);border-radius:8px}
+  .ot .code{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--muted)}
+  .ot input[type=checkbox]{width:24px;height:24px;accent-color:var(--green);cursor:pointer}
+  .acc{display:flex;align-items:center;gap:8px;font-size:13px}
+  .acc.chk{color:#1d6b32}.acc.warn{color:#8a5a00}
+  tr.row.need{background:#fff7d6}
+  tr.row.done{opacity:.55}
+  tr.row.done .nm{text-decoration:line-through}
+  .anoimg{width:70px;height:70px;display:grid;place-items:center;background:var(--cream);border-radius:8px;color:var(--muted);font-size:11px;text-align:center}
+  .sum{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:18px;margin:18px 0 40px;display:grid;gap:10px;max-width:520px;margin-left:auto}
+  .sum .ln{display:flex;justify-content:space-between;gap:12px}
+  .sum .big{font:800 24px var(--display);color:var(--green)}
+  .disc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .disc input,.disc select{font:16px var(--body);padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--cream);color:var(--ink);width:130px}
+  .disc select{width:auto}
+  .save{color:#1d6b32;font-weight:700}
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.8);display:grid;place-items:center;z-index:99;cursor:zoom-out;padding:20px}
+  .lightbox img{max-width:min(90vw,520px);max-height:80vh;background:#fff;border-radius:12px;padding:12px}
+  .lightbox p{color:#fff;text-align:center;margin:10px 0 0}
+  .pcap{display:none}
+
+  @media (max-width:640px){
+    .ot{min-width:0}
+    table.ot,.ot tbody,.ot tr,.ot td{display:block}
+    .ot thead{display:none}
+    .ot tr.row{display:grid;grid-template-columns:70px 1fr;gap:2px 12px;padding:10px;border-bottom:1px solid var(--line)}
+    .ot tr.row td{border:0;padding:2px 0;text-align:left!important}
+    .ot tr.row td.im{grid-row:1/5}
+    .ot td[data-l]::before{content:attr(data-l)": ";color:var(--muted);font-size:12px}
+    .ot tr.cat td{display:block}
+    .tw{border-radius:10px}
+  }
+  @page{size:A4;margin:10mm}
+  @media print{
+    .top,.hbtns,.atabs,.nopr,.lock,footer,.foot{display:none!important}
+    body{background:#fff;display:block}
+    .ahero{background:#fff;color:#000;padding:0 0 6px}
+    .ahero p{opacity:1}
+    .ahero h1{font-size:20px}
+    .meta{grid-template-columns:repeat(4,1fr);gap:6px}
+    .meta div{padding:4px 8px;border-radius:0}
+    .tw{overflow:visible;border:0}
+    table.ot{min-width:0;font-size:11px}
+    .ot td{padding:2px 6px;font-size:11px}
+    .ot th{padding:3px 6px;font-size:10px;background:#eee!important}
+    .ot img,.anoimg{width:30px;height:30px}
+    .ot tr.cat td{background:#ddd!important;color:#000!important;font-size:12px;padding:3px 6px}
+    tr.row{page-break-inside:avoid}
+    tr.row.need{background:#fff!important}
+    tr.row.done{opacity:1}tr.row.done .nm{text-decoration:none}
+    .ot input[type=checkbox]{appearance:none;-webkit-appearance:none;width:14px;height:14px;border:1.5px solid #000;border-radius:2px;background:#fff}
+    .acc.warn{color:#000;font-weight:700}
+    .sum{border:1px solid #000;border-radius:0;margin:8px 0 0;max-width:none;page-break-inside:avoid;padding:8px}
+    .disc input,.disc select{border:0;background:none;padding:0;width:auto;appearance:none;-webkit-appearance:none}
+    .pcap{display:block}
+    .lightbox{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="top nopr">
+  <div class="wrap top__in">
+    <a class="brand" href="../index.html">
+      <img src="../assets/logo-round.png" alt="" width="44" height="44">
+      <span>Matthew's <em>Fig Supply Co.</em></span>
+    </a>
+  </div>
+</header>
+
+<main>
+  <section class="lock" id="lock">
+    <form class="lock__card" id="lockForm" autocomplete="off">
+      <img src="../assets/logo-round.png" alt="" width="64" height="64">
+      <h1>Új rendelések</h1>
+      <p>Add meg a jelszót a megtekintéshez.</p>
+      <div class="pw">
+        <input id="pw" type="password" placeholder="Jelszó" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Jelszó" required>
+        <button type="button" id="pwToggle">Mutat</button>
+      </div>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn btn--gold" id="go" type="submit">Megnyitás</button>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <div class="ahero">
+      <div class="wrap2 ahero__in">
+        <div>
+          <h1>Új rendelések</h1>
+          <p id="heroSub"></p>
+        </div>
+        <div class="hbtns nopr">
+          <button class="hbtn" id="printBtn" type="button">Nyomtatás</button>
+          <button class="hbtn" id="logoutBtn" type="button">Kilépés</button>
+        </div>
+      </div>
+    </div>
+    <div class="wrap2">
+      <div class="atabs nopr" id="tabs" role="tablist"></div>
+      <div class="meta" id="meta"></div>
+      <div class="progress"><span id="progTxt"></span><div class="bar"><i id="progBar"></i></div></div>
+      <div class="tw">
+        <table class="ot">
+          <thead><tr>
+            <th>Kép</th><th>Név</th><th>Kód</th><th>Állapot</th><th class="r">Db</th><th class="r">Egységár</th><th class="r">Részösszeg</th><th>Kiegészítő</th><th class="c">Összekészítve</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="sum" id="sum">
+        <div class="ln"><span>Összes darab</span><b class="num" id="sPcs"></b></div>
+        <div class="ln"><span>Teljes ár</span><b class="num" id="sFull"></b></div>
+        <div class="ln disc nopr"><span>Kedvezmény</span>
+          <span class="disc"><input id="dVal" type="text" inputmode="decimal" placeholder="üres = nincs" aria-label="Kedvezmény értéke">
+          <select id="dMode" aria-label="Kedvezmény típusa"><option value="pct">%</option><option value="final">végösszeg (Ft)</option></select></span></div>
+        <div class="ln pcap" id="dPrint"></div>
+        <div class="ln" id="lnSave" hidden><span>Megtakarítás</span><b class="num save" id="sSave"></b></div>
+        <div class="ln"><span>Fizetendő</span><b class="num big" id="sPay"></b></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var orders = [], cur = 0, blobCache = null;
+  var KEY = "mf-admin-v1:";
+  var ft = function (n) { return Math.round(n).toLocaleString("hu-HU").replace(/\u00a0|\u202f/g, " ") + " Ft"; };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var ub64 = function (s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) {} }
+
+  async function decrypt(pw) {
+    var res = await fetch("orders.enc.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("fetch");
+    var blob = await res.json();
+    var norm = pw.trim().toLowerCase().replace(/\s+/g, "-");
+    var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(norm), "PBKDF2", false, ["deriveKey"]);
+    var key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: ub64(blob.salt), iterations: blob.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    var pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub64(blob.iv) }, key, ub64(blob.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  $("pwToggle").onclick = function () {
+    var i = $("pw"), show = i.type === "password";
+    i.type = show ? "text" : "password"; this.textContent = show ? "Elrejt" : "Mutat";
+  };
+  $("lockForm").onsubmit = async function (e) {
+    e.preventDefault();
+    var btn = $("go"); $("err").textContent = ""; btn.disabled = true; btn.textContent = "Megnyitás…";
+    try {
+      orders = await decrypt($("pw").value);
+      $("pw").value = "";
+      $("lock").hidden = true; $("app").hidden = false;
+      var last = lsGet("last"); cur = 0;
+      orders.forEach(function (o, i) { if (o.id === last) cur = i; });
+      render();
+    } catch (er) {
+      $("err").textContent = er && er.message === "fetch" ? "Az adat nem tölthető be. Próbáld újra később." : "Hibás jelszó.";
+    }
+    btn.disabled = false; btn.textContent = "Megnyitás";
+  };
+  $("logoutBtn").onclick = function () { orders = []; $("app").hidden = true; $("lock").hidden = false; $("rows").innerHTML = ""; $("pw").focus(); };
+  $("printBtn").onclick = function () { window.print(); };
+
+  function state() { return lsGet("o:" + orders[cur].id) || { acc: {}, done: {}, dv: "", dm: "pct" }; }
+  function save(s) { lsSet("o:" + orders[cur].id, s); }
+
+  function render() {
+    var o = orders[cur];
+    $("tabs").innerHTML = orders.map(function (x, i) {
+      return '<button class="atab" role="tab" aria-selected="' + (i === cur) + '" data-i="' + i + '">' + esc(x.buyer) + " · " + esc(x.date) + "</button>";
+    }).join("");
+    [].forEach.call($("tabs").children, function (b) { b.onclick = function () { cur = +b.dataset.i; lsSet("last", orders[cur].id); render(); }; });
+    var tp = 0, tf = 0; o.items.forEach(function (it) { tp += it.qty; tf += it.qty * it.price; });
+    $("heroSub").textContent = o.buyer + " · " + o.date;
+    $("meta").innerHTML = [["Vevő", o.buyer + (o.place ? " (" + o.place + ")" : "")], ["Dátum", o.date], ["Forrás", o.source], ["Megjegyzés", o.note]]
+      .map(function (p) { return "<div><small>" + p[0] + "</small><b>" + esc(p[1]) + "</b></div>"; }).join("");
+    var s = state(), html = "", lastCat = null;
+    o.items.forEach(function (it, i) {
+      if (it.cat !== lastCat) { html += '<tr class="cat"><td colspan="9">' + esc(it.cat) + "</td></tr>"; lastCat = it.cat; }
+      var known = !!it.acc, aOn = s.acc[it.code] !== undefined ? s.acc[it.code] : known;
+      var done = !!s.done[it.code];
+      var accTxt = known ? "van (hirdetés szerint: " + esc(it.acc) + ")" : "ellenőrizni";
+      html += '<tr class="row' + (known ? "" : " need") + (done ? " done" : "") + '" data-c="' + esc(it.code) + '">' +
+        '<td class="im"><img src="' + esc(it.img) + '" alt="' + esc(it.name) + '" loading="lazy" data-i="' + i + '"></td>' +
+        '<td class="nm"><b>' + esc(it.name) + "</b></td>" +
+        '<td class="code" data-l="Kód">' + esc(it.code) + "</td>" +
+        '<td data-l="Állapot">' + (it.cond === "N" ? "Új" : "Használt") + "</td>" +
+        '<td class="r num" data-l="Db">' + it.qty + "</td>" +
+        '<td class="r num" data-l="Egységár">' + ft(it.price) + "</td>" +
+        '<td class="r num" data-l="Részösszeg"><b>' + ft(it.qty * it.price) + "</b></td>" +
+        '<td><label class="acc ' + (known ? "chk" : "warn") + '"><input type="checkbox" class="ca"' + (aOn ? " checked" : "") + '> ' + accTxt + "</label></td>" +
+        '<td class="c"><input type="checkbox" class="cd" aria-label="Összekészítve"' + (done ? " checked" : "") + "></td></tr>";
+    });
+    $("rows").innerHTML = html;
+    [].forEach.call($("rows").querySelectorAll("img"), function (im) {
+      im.onerror = function () {
+        var it = o.items[+im.dataset.i], fb = "https://img.bricklink.com/ItemImage/MN/0/" + it.code + ".png";
+        if (im.src !== fb && !im.dataset.fb) { im.dataset.fb = 1; im.src = fb; return; }
+        var d = document.createElement("div"); d.className = "anoimg"; d.textContent = it.code; im.replaceWith(d);
+      };
+      im.onclick = function () { lightbox(im.src, o.items[+im.dataset.i].name); };
+    });
+    [].forEach.call($("rows").querySelectorAll("tr.row"), function (tr) {
+      var code = tr.dataset.c;
+      tr.querySelector(".ca").onchange = function () { var st = state(); st.acc[code] = this.checked; save(st); };
+      tr.querySelector(".cd").onchange = function () { var st = state(); st.done[code] = this.checked; save(st); tr.classList.toggle("done", this.checked); progress(); };
+    });
+    $("dVal").value = s.dv || ""; $("dMode").value = s.dm || "pct";
+    $("dVal").oninput = $("dMode").onchange = function () { var st = state(); st.dv = $("dVal").value; st.dm = $("dMode").value; save(st); totals(); };
+    progress(); totals();
+  }
+
+  function progress() {
+    var o = orders[cur], s = state(), d = 0, t = 0;
+    o.items.forEach(function (it) { t += it.qty; if (s.done[it.code]) d += it.qty; });
+    $("progTxt").textContent = "Összekészítve: " + d + " / " + t + " db";
+    $("progBar").style.width = (t ? d / t * 100 : 0) + "%";
+  }
+
+  function totals() {
+    var o = orders[cur], tp = 0, tf = 0;
+    o.items.forEach(function (it) { tp += it.qty; tf += it.qty * it.price; });
+    var mode = $("dMode").value, v = parseFloat(String($("dVal").value).replace(/\s/g, "").replace(",", "."));
+    var pay = tf;
+    if (isFinite(v) && v > 0) pay = mode === "pct" ? tf * (1 - Math.min(v, 100) / 100) : Math.min(v, tf);
+    pay = Math.round(pay);
+    var saved = tf - pay;
+    $("sPcs").textContent = tp + " db";
+    $("sFull").textContent = ft(tf);
+    $("lnSave").hidden = saved <= 0;
+    $("sSave").textContent = ft(saved) + (mode === "pct" && saved > 0 ? " (" + (v) + "%)" : "");
+    $("sPay").textContent = ft(pay);
+    $("dPrint").textContent = saved > 0 ? "Kedvezmény: " + (mode === "pct" ? v + "%" : "végösszeg " + ft(v)) : "";
+  }
+
+  function lightbox(src, name) {
+    var d = document.createElement("div"); d.className = "lightbox";
+    d.innerHTML = '<div><img src="' + esc(src) + '" alt=""><p>' + esc(name) + "</p></div>";
+    d.onclick = function () { d.remove(); };
+    document.body.appendChild(d);
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var l = document.querySelector(".lightbox"); if (l) l.remove(); } });
+})();
+</script>
+</body>
+</html>

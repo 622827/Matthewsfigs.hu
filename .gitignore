@@ -4,3 +4,4 @@ __pycache__/
 # Befektetői adatok nyílt forrása – SOHA ne kerüljön a repóba
 investors-src/
 *.plain.json
+scripts/orders.plain.json
