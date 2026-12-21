@@ -81,6 +81,8 @@
   .qhint{display:block;font-size:11px;color:var(--muted);text-align:right}
   .qmod{display:inline-block;font-size:11px;font-weight:700;color:#8a5a00;background:#fff1c2;border-radius:99px;padding:1px 8px;margin-top:2px}
   .qprint{display:none}
+  .qover{display:inline-block;font-size:11px;font-weight:700;color:#a3261b;background:#fde4e0;border-radius:99px;padding:1px 8px;margin-top:2px}
+  .overinfo{background:#fde4e0;color:#a3261b;border-radius:10px;padding:8px 12px;font-weight:600;margin:0 0 12px}
   .ccat{float:right;font:600 13px var(--body);opacity:.9}
   tr.row.zero{opacity:.45}
   tr.row.zero .nm,tr.row.zero .sub{text-decoration:line-through}
@@ -122,7 +124,7 @@
     .sum{border:1px solid #000;border-radius:0;margin:8px 0 0;max-width:none;page-break-inside:avoid;padding:8px}
     .disc input,.disc select{border:0;background:none;padding:0;width:auto;appearance:none;-webkit-appearance:none}
     .pcap{display:block}
-    .qty,.qhint,.qmod,.resetq{display:none!important}.qprint{display:inline}
+    .qty,.qhint,.qmod,.qover,.overinfo,.resetq{display:none!important}.qprint{display:inline}
     tr.row.zero{opacity:1}
     .lightbox{display:none}
   }
@@ -171,6 +173,7 @@
       <div class="atabs nopr" id="tabs" role="tablist"></div>
       <div class="meta" id="meta"></div>
       <button class="resetq nopr" id="resetQ" type="button" hidden>Darabszámok visszaállítása</button>
+      <div class="overinfo nopr" id="overInfo" hidden></div>
       <div class="progress"><span id="progTxt"></span><div class="bar"><i id="progBar"></i></div></div>
       <div class="tw">
         <table class="ot">
@@ -275,7 +278,7 @@
         '<td class="nm"><b>' + esc(it.name) + "</b></td>" +
         '<td class="code" data-l="Kód">' + esc(it.code) + "</td>" +
         '<td data-l="Állapot">' + (sealed ? "Új (bontatlan)" : it.cond === "N" ? "Új" : "Használt") + "</td>" +
-        '<td class="r" data-l="Db"><div class="qty"><button type="button" class="qm" aria-label="Kevesebb">−</button><input type="number" class="qi" inputmode="numeric" min="0"' + (mx !== null ? ' max="' + mx + '"' : "") + ' value="' + Q(it) + '" aria-label="Darabszám"><button type="button" class="qp" aria-label="Több">+</button></div><span class="qprint num"></span>' + (mx !== null ? '<span class="qhint">max ' + mx + "</span>" : "") + '<span class="qmod" hidden>módosítva</span></td>' +
+        '<td class="r" data-l="Db"><div class="qty"><button type="button" class="qm" aria-label="Kevesebb">−</button><input type="number" class="qi" inputmode="numeric" min="0"' + ' max="999" value="' + Q(it) + '" aria-label="Darabszám"><button type="button" class="qp" aria-label="Több">+</button></div><span class="qprint num"></span>' + (mx !== null ? '<span class="qhint">készlet: ' + mx + "</span>" : "") + '<span class="qmod" hidden>módosítva</span> <span class="qover" hidden></span></td>' +
         '<td class="r num" data-l="Egységár">' + ft(it.price) + "</td>" +
         '<td class="r num sub" data-l="Részösszeg"><b></b></td>' +
         (sealed ? '<td><span class="acc chk">bontatlan szett</span></td>' : '<td><label class="acc ' + (known ? "chk" : "warn") + '"><input type="checkbox" class="ca"' + (aOn ? " checked" : "") + '> ' + accTxt + "</label></td>") +
@@ -296,7 +299,7 @@
       var it0 = o.items.filter(function (x) { return x.code === code; })[0], qi = tr.querySelector(".qi");
       function setQ(v) {
         v = Math.floor(Number(v)); if (!isFinite(v) || v < 0) v = 0;
-        var mx = maxOf(it0); if (mx !== null && v > mx) v = mx;
+        if (v > 999) v = 999;
         var st = state(); if (v === it0.qty) delete st.q[code]; else st.q[code] = v; save(st);
         qi.value = v; refresh();
       }
@@ -313,16 +316,20 @@
   }
 
   function refresh() {
-    var o = orders[cur], cats = {};
+    var o = orders[cur], cats = {}, over_n = 0;
     [].forEach.call($("rows").querySelectorAll("tr.row"), function (tr) {
       var it = o.items.filter(function (x) { return x.code === tr.dataset.c; })[0], q = Q(it);
       tr.querySelector(".sub b").textContent = ft(q * it.price);
       tr.querySelector(".qprint").textContent = q;
       tr.classList.toggle("zero", q === 0);
       tr.querySelector(".qmod").hidden = q === it.qty;
+      var mx = maxOf(it), ov = tr.querySelector(".qover"), over = mx !== null && q > mx;
+      ov.hidden = !over; if (over) { ov.textContent = "készlet felett +" + (q - mx); over_n++; }
       var c = cats[it.cat] || (cats[it.cat] = { n: 0, s: 0 }); c.n += q; c.s += q * it.price;
     });
     [].forEach.call($("rows").querySelectorAll(".ccat"), function (el) { var c = cats[el.dataset.cat]; el.textContent = c.n + " db · " + ft(c.s); });
+    $("overInfo").hidden = !over_n;
+    $("overInfo").textContent = over_n ? "Figyelem: " + over_n + " tételnél a darabszám meghaladja a készletet." : "";
     $("resetQ").hidden = !o.items.some(function (it) { return Q(it) !== it.qty; });
     progress(); totals();
   }
