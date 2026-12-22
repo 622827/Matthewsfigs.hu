@@ -615,7 +615,7 @@ function beallitas() {
   if (h.length) out.push('✗ Hiányzik a Szkripttulajdonságok közül:\n' + h.map(function (k) { return '   ' + k[0] + ' – ' + k[1]; }).join('\n'));
   if (eladoHiany_().length) out.push('✗ Az eladó adatai hiányosak: a vevőnek nem megy levél, és a pénztár nem fogad rendelést.');
   else ['aszf', 'adatkezeles', 'impresszum'].forEach(function (f) {   // a vevő az ÁSZF-et PDF-ben is megkapja: az eladó neve mindenhol egyezzen
-    try { if (UrlFetchApp.fetch(SITE + '/' + f + '.html').getContentText().indexOf(esc_(ELADO.nev)) < 0) out.push('✗ A ' + f + '.html oldalon még nem „' + ELADO.nev + '” szerepel. Indulás előtt javítani kell.'); } catch (err) { hiba_('beállítás', err); }
+    try { if (UrlFetchApp.fetch(SITE + '/' + f + '.html').getContentText().indexOf(esc_(ELADO.nev)) < 0) out.push('✗ ' + f + '.html: még nem az eladó neve („' + ELADO.nev + '”) van rajta. Indulás előtt javítani kell.'); } catch (err) { hiba_('beállítás', err); }
   });
   var us = userek_(); out.push(us.length ? '✓ Beléphet: ' + us.map(function (u) { return u.name + ' (' + u.role + ')'; }).join(', ') : '✗ Még senki nem léphet be. Az Admin oldal Rendelések füle kiírja, mit kell az ADMIN_USER_1 sorba másolni.');
   out.push(proba_() ? '• Próbaüzem: a készletlevonás és a vevőnek menő feladási levél csak naplózódik.' : '• Éles mód: a készletlevonás és a vevőnek menő levél működik.');
