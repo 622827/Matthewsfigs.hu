@@ -7,7 +7,7 @@
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const MSG = '<a href="https://m.me/100091130775442" target="_blank" rel="noopener">Írj nekünk Messengeren</a>';
   const HU = {
-    "rk.pause": "Mozgás leállítása", "rk.play": "Mozgás indítása", "rk.stock": "Raktáron: <b>{n}</b> darab, <b>{k}</b> féle",
+    "rk.tap": "Koppints egy lépésre, és megmutatjuk a rajzon.", "rk.pause": "Mozgás leállítása", "rk.play": "Mozgás indítása", "rk.stock": "Raktáron: <b>{n}</b> darab, <b>{k}</b> féle",
     "trk.busy": "Keresés…", "trk.nf": "Ezt a számot nem találjuk.",
     "trk.nfD": "Nézd meg, minden karaktert jól írtál-e be. Az új rendelések a következő frissítésünk után jelennek meg itt. Így sem megy? " + MSG + ", és utánanézünk.",
     "trk.err": "Most nem sikerült a keresés. Ellenőrizd az internetkapcsolatot, és próbáld újra.", "trk.old": "A böngésződ nem tudja futtatni a keresést. Frissítsd, vagy írj nekünk Messengeren.",
@@ -74,12 +74,13 @@
   let night = false, step = -1;
   const FOX = new Set(["drop", "todepot", "depot", "tolocker", "transit", "locker", "done", "back", "problem"]);
   // hova kerül a megtalált rendelés a rajzon, és hova nézzen a kamera
-  const spot = s => s === "order" ? "shelf" : s === "packed" || s === "label" ? "staged" : s === "locker" || s === "done" ? "locker" : "road";
-  const VIEWS = { shelf: [[4.4, 1.6, 1.2], 2.5], staged: [[10.6, 3.4, .6], 2.6], locker: [[18.9, 14.4, 1], 2.4], road: [[21, 7.5, .6], 1.7] };
-  const STEPV = [[[5, 1.7, 1.4], 2.2], [[10.7, 3.6, .5], 2.5], [[6.2, 5.8, .9], 3], [[16.2, 4.4, .6], 2], [[18.9, 14.4, 1], 2.4]];
-  const STEPM = [[5.2, .9, 3.9], [10.1, 2.65, 1.1], [6.1, 5.7, 1.75], [15.2, 1.9, 2.1], [18.9, 15.2, 2.5]];
+  const spot = s => s === "order" ? "shelf" : s === "packed" || s === "label" ? "staged" : s === "drop" || s === "locker" || s === "done" ? "locker" : "road";
+  const VIEWS = { shelf: [[4.4, 1.6, 1.2], 2.5], staged: [[10.6, 3.4, .6], 2.6], locker: [[18.9, 14.1, 1], 2.4], road: [[21.7, 7.5, .6], 1.7] };
+  const STEPV = [[[5, 1.7, 1.4], 2.2], [[10.7, 3.6, .5], 2.5], [[6.2, 5.8, .9], 3], [[16.2, 4.4, .6], 2], [[18.9, 14.1, 1], 2.4]];
+  const STEPM = [[5.2, 1.4, 3.3], [10.1, 2.65, 1.1], [6.1, 5.7, 1.75], [13.05, 1.9, 3], [18.9, 14.85, 2.8]];
   // a teljes kép kerete a doboz arányához igazodik, így odarepülésnél sincs üres csík
-  const frame = () => { const e = $("rkStage"), w = e.clientWidth || 908, h = Math.max(563, 908 * (e.clientHeight || 563) / w); return { x: 0, y: 92 - (h - 563) / 2, w: 908, h }; };
+  // (a rajz teteje y = 50, alja 655; magas dobozban – telefonon – a fölös hely felülre kerül, hogy a felirat ne takarjon)
+  const frame = () => { const e = $("rkStage"), q = (e.clientHeight || 563) / (e.clientWidth || 908), h = Math.max(607, 908 * q), w = h / q; return { x: 454 - w / 2, y: 657 - h, w, h }; };
   const cam = view($("whSvg"), $("rkStage"), { box: frame, onUser: () => stopAuto() });
   if ("ResizeObserver" in window) new ResizeObserver(() => cam.refresh()).observe($("rkStage"));
   function model() {
@@ -91,7 +92,7 @@
   }
   function drawScene() {
     const m = model(), dk = m.dock[0], txt = {};
-    for (const k of ["wait", "sign", "name", "board", "locker"]) { const v = I.en("scene." + k); if (v) txt[k] = v; }
+    for (const k of ["wait", "name", "board", "locker"]) { const v = I.en("scene." + k); if (v) txt[k] = v; }
     $("rkBox").classList.toggle("wh-n", night);
     $("whSvg").innerHTML = scene(m, { night, txt, pins: false, nums: false, busy: true, docks: [{ p: dk }, { o: {} }, {}], lifts: [{ on: true }, { on: true }],
       kind: p => (p === dk ? "create" : "transit"), mark: p => p.me, item: (_, x) => (x.me ? "me" : ""), dock: () => "", liftHit: (_, b) => `<g>${b}</g>`,
@@ -112,7 +113,7 @@
   function go(i) {
     step = i;
     btns.forEach((b, k) => (k === i ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
-    $("rkTxt").innerHTML = i >= 0 ? btns[i].querySelector("span").innerHTML : "";
+    $("rkTxt").innerHTML = i >= 0 ? btns[i].querySelector("span").innerHTML : T("rk.tap");
     mark(); if (i >= 0) cam.fly(...STEPV[i]); else cam.fly(null);
   }
   let auto = null, playing = true;

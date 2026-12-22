@@ -528,7 +528,7 @@ a.pd-fig:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 
 /* nyelvváltó zászlóval */
 .lang{display:inline-flex;align-items:center;gap:7px;padding:5px 10px}
 .lang .flag{width:24px;height:16px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35);flex:none;display:block}
-@media (max-width:560px){.lang span{display:none}.lang{padding:6px 8px}}
+@media (max-width:560px){.lang span{display:none}.lang{padding:6px 8px;min-height:40px}}
 .pd-figs{display:grid;gap:28px}
 .pd-figsec h2,.pd-vers h2{font-size:22px;color:var(--green);margin:8px 0 4px}
 .pd-figsec>p{margin:0 0 14px;font-size:15px}

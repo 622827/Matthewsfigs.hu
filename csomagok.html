@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612221000">
+<link rel="stylesheet" href="style.css?v=202612221330">
 <style>
   [hidden]{display:none!important}
   body{min-height:100vh;display:flex;flex-direction:column}
@@ -114,7 +114,7 @@
   .chev{width:12px;height:12px;border-right:2.5px solid var(--green);border-bottom:2.5px solid var(--green);transform:rotate(45deg);margin:0 4px 6px;transition:transform .2s}
   .pk[open] .chev{transform:rotate(-135deg);margin-bottom:-4px}
   @media (prefers-reduced-motion: reduce){ .chev{transition:none} }
-  .steps{grid-column:1 / -1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:2px}
+  .steps{grid-column:1 / -1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:2px 0 0}
   .steps i{height:6px;border-radius:999px;background:var(--cream);border:1px solid var(--line)}
   .steps i.on{background:var(--green);border-color:var(--green)}
   .pk.is-problem .steps i.on{background:#c4473a;border-color:#c4473a}
@@ -163,6 +163,7 @@
   .dropd{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between;margin:0;font-size:14px;color:var(--green)}
   .dropd .linkbtn{padding:10px 4px;font-size:15px}
   .dropd .linkbtn,.dropw .linkbtn,.whdest .linkbtn{font-family:inherit}
+  @media (max-width:760px){ .trash{width:40px;height:40px} .tab,.btn--sm,.hero .btn,#logout,#refresh,#q,.whdest .linkbtn,.dropw .linkbtn,.pk__foot .linkbtn,.shopf .linkbtn{min-height:40px} .whp__acts .btn,[data-bl-fill],[data-bl-go]{min-height:40px} }
   .wh-n .dropd,.wh-n .dropd .linkbtn{color:var(--cream)}
   .whd__rows .dropb{grid-column:1 / -1;margin-top:6px;min-height:46px;font-size:15px;box-shadow:none}
   .whd__rows li.is-all{display:block;padding:0;border:0;background:none;box-shadow:none}
@@ -189,7 +190,7 @@
   .wh-n .whdest .linkbtn,.wh-n .whmap__card .linkbtn{color:var(--gold)} .wh-n .whdest__l button,.wh-n .whdest .field{background:#12321b;color:var(--cream);border-color:rgba(247,243,227,.2)}
   @media (max-width:720px){ .shopf form{grid-template-columns:1fr} }
 </style>
-<link rel="stylesheet" href="raktar.css?v=202612221000">
+<link rel="stylesheet" href="raktar.css?v=202612221330">
 </head>
 <body>
 
@@ -383,8 +384,8 @@
   </div>
 </footer>
 
-<script src="raktar.js?v=202612221000"></script>
-<script src="terkep.js?v=202612221000"></script>
+<script src="raktar.js?v=202612221330"></script>
+<script src="terkep.js?v=202612221330"></script>
 <script>
 (() => {
   const REPO = "622827/Matthewsfigs.hu", WF = "packages.yml";
@@ -1043,7 +1044,7 @@
   }
   document.addEventListener("input", e => { if (e.target.id === "whDestQ") whDestFind(); });
 
-  const whBars = () => requestAnimationFrame(() => document.querySelectorAll("#whSec [data-w], #whAside [data-w]").forEach(i => i.style.width = i.dataset.w + "%"));
+  const whBars = () => requestAnimationFrame(() => document.querySelectorAll("[data-w]").forEach(i => i.style.width = i.dataset.w + "%"));
 
   // --- alsó sáv: csomagkövetés + dokkok/targoncák ---
   function whTrack() {
