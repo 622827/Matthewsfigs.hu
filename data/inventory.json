@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-22T22:43:06+00:00",
+ "updated": "2026-12-22T22:45:28+00:00",
  "store": "MatthewHorseman",
  "currency": "HUF",
  "bl_currency": "EUR",
- "total_lots": 713,
+ "total_lots": 712,
  "parts_lots": 542,
  "parts_qty": 4200,
  "items": [
@@ -1913,20 +1913,6 @@
    "eur": 5.99
   },
   {
-   "id": 538926434,
-   "type": "MINIFIG",
-   "no": "sw1275",
-   "name": "Imperial Stormtrooper - Female, Dual Molded Helmet with Light Bluish Gray Panels on Back, Shoulder Belts, Nougat Head",
-   "color": null,
-   "cond": "N",
-   "qty": 1,
-   "price": 1980,
-   "note": "Never assembled, comes with blaster",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1275.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=538926434",
-   "eur": 5.99
-  },
-  {
    "id": 553322881,
    "type": "MINIFIG",
    "no": "sw1305",
@@ -2983,6 +2969,21 @@
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=543105947",
    "preorder": true,
    "eur": 6.99
+  },
+  {
+   "id": 538926434,
+   "type": "MINIFIG",
+   "no": "sw1275",
+   "name": "Imperial Stormtrooper - Female, Dual Molded Helmet with Light Bluish Gray Panels on Back, Shoulder Belts, Nougat Head",
+   "color": null,
+   "cond": "N",
+   "qty": 0,
+   "price": 1980,
+   "note": "Never assembled, comes with blaster",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw1275.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=538926434",
+   "eur": 5.99,
+   "preorder": true
   },
   {
    "id": 554534142,
