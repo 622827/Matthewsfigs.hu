@@ -1,1 +1,1 @@
-{"at": "2026-12-22 22:41:10", "ok": false, "lots": [{"lot": "569652597", "target": 0, "no": "sw0228", "before": 1, "ok": false, "error": "HTTP 409: {\"meta\":{\"description\":\"Invalid Data Status: Invalid Input: Update would result in 0 quantity in your inventory without being in stockroom\",\"message\":\"RESOURCE_UPDATE_NOT_ALLOWED\",\"code\":409}}"}]}
+{"at": "2026-12-22 22:41:55", "ok": true, "lots": [{"lot": "569652597", "target": 0, "no": "sw0228", "before": 1, "ok": true, "after": 0}]}
