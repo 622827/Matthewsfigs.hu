@@ -192,7 +192,7 @@ window.MFTerkep = (() => {
         MAP.map.addControl(new ml.NavigationControl({ visualizePitch: true }), "bottom-right");
         if (/[?&]debug\b/.test(location.search)) { const c = w.querySelector(".whmap__map"); c.whMap = MAP.map; c.whPts = () => MAP.d ? MAP.d.P.pts.map(x => [x.name, [x.lng, x.lat]]) : []; }   // csak ?debug esetén (tesztekhez)
         const far = () => w.querySelector(".whmap__map").classList.toggle("far", MAP.map.getZoom() < 9);   // távolról csak az aktuális pont címkéje látszik
-        MAP.map.on("zoomend", far);
+        MAP.map.on("zoom", far);
         MAP.ready = new Promise(ok => MAP.map.on("load", () => {
           const m = MAP.map;
           try { m.addLayer({ id: "wh-3d", type: "fill-extrusion", source: "openmaptiles", "source-layer": "building", minzoom: 14.5,
@@ -278,7 +278,8 @@ window.MFTerkep = (() => {
     function mapCard(view, i) {
       const D = MAP.d; if (!D) return;
       const { p, P, du } = D, r = mapPos(), h = p.history && p.history[0], since = h && h.d ? o.ago(h.d) : "", now = Date.now();
-      const pt = i != null ? P.pts[i] : null, btns = `<div class="whmap__btns"><button type="button" data-mapgo="now">${T("bNow")}</button>${P.dest ? `<button type="button" data-mapgo="dest">${T("bDest")}</button>` : ""}<button type="button" data-mapgo="route">${T("bRoute")}</button></div>`;
+      const on = view === "pt" ? (P.dest && i === P.pts.length - 1 ? "dest" : "") : MAP.cur === "route" ? "route" : "now", pr = k => `data-mapgo="${k}" aria-pressed="${k === on}"`;
+      const pt = i != null ? P.pts[i] : null, btns = `<div class="whmap__btns"><button type="button" ${pr("now")}>${T("bNow")}</button>${P.dest ? `<button type="button" ${pr("dest")}>${T("bDest")}</button>` : ""}<button type="button" ${pr("route")}>${T("bRoute")}</button></div>`;
       let html;
       if (view === "pt" && pt) {
         const kind = { shop: T("kShop"), drop: T("kDrop"), depot: T("kDepot") + (pt.lvl === "town" ? ` – ${T("approx")}` : ""), dest: T("bDest") }[pt.k];
@@ -305,16 +306,20 @@ window.MFTerkep = (() => {
       const m = MAP.map, D = MAP.d; if (!m || !D) return;
       const r = mapPos(), P = D.P, go = (center, zoom, pitch, bearing = 0, spin) => {
         if (RM) return m.jumpTo({ center, zoom, pitch, bearing, padding: mapPad() });
-        m.stop(); m.flyTo({ center, zoom, pitch, bearing, padding: mapPad(), speed: 1.1, curve: 1.45, maxDuration: 2600, essential: true });
-        if (spin) m.once("moveend", () => { if (MAP.cur === what) m.easeTo({ bearing: bearing + 24, duration: 2400, easing: t => t * (2 - t) }); });
+        // kitávolít, átrepül, ráközelít. Az idő a távolsággal nő; maxDuration nem lehet, mert hosszabb útnál a MapLibre animáció helyett ugrana
+        const km = m.getCenter().distanceTo(maplibregl.LngLat.convert(center)) / 1000;
+        const duration = Math.min(5600, 1500 + 520 * Math.log2(1 + km / 2) + 90 * Math.abs(m.getZoom() - zoom));
+        const id = MAP.fly = (MAP.fly || 0) + 1; m.stop();
+        m.flyTo({ center, zoom, pitch, bearing, padding: mapPad(), curve: 1.5, duration, essential: true });
+        if (spin) m.once("moveend", () => { if (MAP.fly === id && !m.isMoving() && m.getCenter().distanceTo(maplibregl.LngLat.convert(center)) < 2000) m.easeTo({ bearing: bearing + 24, duration: 2400, easing: t => t * (2 - t), essential: true }); });
       };
       MAP.cur = typeof what === "number" ? "pt" : what;
       if (what === "route" || (what === "now" && r.st.home)) {   // még nem adtuk fel: nem jelölünk ki pontot
         const near = what === "now" && P.iDrop, b = new maplibregl.LngLatBounds();   // near: a raktár és a feladási automata környéke
         (near ? P.pts.slice(0, 2) : P.pts).forEach(c => b.extend([c.lng, c.lat])); if (!near) MAP.legs.flat().forEach(c => b.extend(c));
-        mapCard("now");
+        mapCard("now"); MAP.fly = (MAP.fly || 0) + 1;
         m.stop(); m.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });   // a flyTo paddingja megmarad – itt nullázzuk, különben összeadódna
-        m.fitBounds(b, { padding: mapPad(), maxZoom: 15, pitch: 0, bearing: 0, ...(RM ? { animate: false } : { duration: 2000 }) });
+        m.fitBounds(b, { padding: mapPad(), maxZoom: 15, pitch: 0, bearing: 0, ...(RM ? { animate: false } : { duration: 2800, curve: 1.5, essential: true }) });
         return;
       }
       if (what === "dest" && P.dest) return focus(P.pts.length - 1);
