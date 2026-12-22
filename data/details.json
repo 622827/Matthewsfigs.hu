@@ -1,6 +1,6 @@
 {
  "_info": "BrickLink katalógusadatok (scripts/catalog_details.py). Tényadatok, a termékoldal adattáblázatához.",
- "updated": "2026-12-22T22:43:17+00:00",
+ "updated": "2026-12-22T22:48:21+00:00",
  "items": {
   "10066-1": {
    "type": "SET",
@@ -27428,6 +27428,29 @@
     {
      "no": "7133-1",
      "name": "Bounty Hunter Pursuit"
+    }
+   ]
+  },
+  "sw0096": {
+   "type": "MINIFIG",
+   "name": "Security Battle Droid - Dark Red Torso, Angled Arm and Straight Arm",
+   "year": 2007,
+   "category": "Star Wars",
+   "weight_g": 2.0,
+   "dims_cm": null,
+   "fetched": "2026-12-22",
+   "sets": [
+    {
+     "no": "7662-1",
+     "name": "Trade Federation MTT"
+    },
+    {
+     "no": "9494-1",
+     "name": "Anakin's Jedi Interceptor"
+    },
+    {
+     "no": "9509-7",
+     "name": "Advent Calendar 2012, Star Wars (Day  6) - Battle Droid Security"
     }
    ]
   },

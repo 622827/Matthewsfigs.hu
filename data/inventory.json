@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-22T22:45:28+00:00",
+ "updated": "2026-12-22T22:48:20+00:00",
  "store": "MatthewHorseman",
  "currency": "HUF",
  "bl_currency": "EUR",
- "total_lots": 712,
+ "total_lots": 715,
  "parts_lots": 542,
  "parts_qty": 4200,
  "items": [
@@ -1927,6 +1927,20 @@
    "eur": 5.9
   },
   {
+   "id": 576933925,
+   "type": "MINIFIG",
+   "no": "sw0096",
+   "name": "Security Battle Droid - Dark Red Torso, Angled Arm and Straight Arm",
+   "color": null,
+   "cond": "U",
+   "qty": 2,
+   "price": 1480,
+   "note": "",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0096.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=576933925",
+   "eur": 3.49
+  },
+  {
    "id": 573007887,
    "type": "MINIFIG",
    "no": "sw0252",
@@ -1938,6 +1952,20 @@
    "note": "",
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0252.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573007887",
+   "eur": 3.49
+  },
+  {
+   "id": 576933924,
+   "type": "MINIFIG",
+   "no": "sw0258",
+   "name": "Hoth Officer",
+   "color": null,
+   "cond": "U",
+   "qty": 1,
+   "price": 1480,
+   "note": "",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0258.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=576933924",
    "eur": 3.49
   },
   {
@@ -1975,7 +2003,7 @@
    "name": "Imperial Officer with Battle Armor (Captain / Commandant / Commander) - Dark Bluish Gray Legs, Smirk",
    "color": null,
    "cond": "U",
-   "qty": 1,
+   "qty": 2,
    "price": 1480,
    "note": "",
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0261.png",
@@ -2051,6 +2079,20 @@
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0425.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=576931077",
    "eur": 3.49
+  },
+  {
+   "id": 576933923,
+   "type": "MINIFIG",
+   "no": "sw0532",
+   "name": "Chewbacca - Dark Brown, Medium Nougat Fur",
+   "color": null,
+   "cond": "U",
+   "qty": 1,
+   "price": 1480,
+   "note": "",
+   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0532.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=576933923",
+   "eur": 3.99
   },
   {
    "id": 566913019,
@@ -2399,7 +2441,7 @@
    "name": "Assassin Droid - Black (Elite)",
    "color": null,
    "cond": "U",
-   "qty": 3,
+   "qty": 4,
    "price": 480,
    "note": "",
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw0222.png",
@@ -3117,21 +3159,6 @@
    "note": "10/10, comes with blaster",
    "img": "https://img.bricklink.com/ItemImage/MN/0/sw1103.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=539317810",
-   "eur": 3.99,
-   "preorder": true
-  },
-  {
-   "id": 573705739,
-   "type": "MINIFIG",
-   "no": "sw0532",
-   "name": "Chewbacca - Dark Brown, Medium Nougat Fur",
-   "color": null,
-   "cond": "U",
-   "qty": 0,
-   "price": 1480,
-   "note": "",
-   "img": "https://img.bricklink.com/ItemImage/MN/0/sw0532.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573705739",
    "eur": 3.99,
    "preorder": true
   },
