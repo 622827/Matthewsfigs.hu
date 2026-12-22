@@ -5,8 +5,8 @@
 
 Each entry is <lot id>:<quantity we expect now>:<new quantity>. A lot is only touched when its
 quantity on BrickLink is still the expected one, so running the same list twice, or a sale that
-came in meanwhile, can never deduct twice. A lot that goes to 0 is kept (is_retain) with its price
-and description instead of being deleted. The result is written to data/bl_qty_last.json.
+came in meanwhile, can never deduct twice. A lot that goes to 0 is moved to the hidden stockroom and kept
+(is_retain) with its price and description instead of being deleted. The result is written to data/bl_qty_last.json.
 """
 import json, re, sys, time, urllib.error
 from pathlib import Path
@@ -43,7 +43,7 @@ def change(lot, expect, target, get=oauth_get, put=oauth_put):
             return {**res, "ok": False, "error": f"közben változott: {expect} helyett {now} db"}
         body = {"quantity": f"{target - now:+d}"}
         if target == 0:
-            body["is_retain"] = True
+            body.update(is_retain=True, is_stock_room=True, stock_room_id="A")   # 0 db csak a (rejtett) stockroomban lehet
         put(f"{API}/inventories/{lot}", body)
         after = int(get(f"{API}/inventories/{lot}").get("quantity", -1))
         return {**res, "ok": after == target, "after": after}
