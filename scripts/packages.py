@@ -263,6 +263,51 @@ def refresh(data):
     print(f"Lekérdezve: {len(data['packages'])} csomag, {fails} hiba.")
 
 
+# ---------- célautomata: a WebAPI nem adja vissza, a Foxpost nyilvános nyomkövető oldala viszont igen ----------
+TRACK_PAGE = "https://foxpost.hu/csomagkovetes/?code="
+DEST_TRIES, DEST_WAIT = 8, timedelta(hours=3)      # sikertelen kiolvasás után ennyiszer és ilyen ritkán próbáljuk újra
+
+
+def parse_dest(html):
+    """A „Kézbesítés módja” sor automata-hivatkozása (/~/hu5843) -> „hu5843”; házhoz szállításnál None."""
+    m = re.search(r"<dt>\s*Kézbesítés módja\s*</dt>(.*?)(?:<dt>|</dl>|$)", html or "", re.S)
+    a = re.search(r'href="(?:https://(?:www\.)?foxpost\.hu)?/~/([A-Za-z0-9]+)/?"', m.group(1)) if m else None
+    return locker_id(a.group(1), True) if a else None
+
+
+def fetch_dest(code):
+    req = urllib.request.Request(TRACK_PAGE + urllib.request.quote(code), headers={
+        "Accept": "text/html", "Accept-Language": "hu", "User-Agent": "matthewsfigs.hu csomagfigyelo"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return parse_dest(r.read(2_000_000).decode("utf-8", "replace"))
+
+
+def fill_dest(data, fetch=fetch_dest):
+    """Ahol nincs célautomata (a címke nem itt készült, vagy régi), ott kiolvassuk. A kézzel megadottat nem írja felül."""
+    t, found, miss = now(), 0, 0
+    for p in data["packages"]:
+        tr = p.get("autTry") or {}
+        if p.get("aut") or p.get("error") or tr.get("n", 0) >= DEST_TRIES or (tr.get("at") and datetime.fromisoformat(tr["at"]) > t - DEST_WAIT):
+            continue
+        if p.get("final") and p.get("finalAt") and datetime.fromisoformat(p["finalAt"]) < t - timedelta(days=TRACK_DAYS):
+            continue
+        try:
+            dest = fetch(p["code"])
+        except Exception as e:                  # a csomagfigyelőt nem állíthatja meg; csomagszám nem kerülhet a naplóba
+            print(f"A célautomata most nem olvasható ({type(e).__name__}).")
+            dest = None
+        if dest:
+            p["aut"] = dest
+            p.pop("autTry", None)
+            found += 1
+        else:
+            p["autTry"] = {"n": tr.get("n", 0) + 1, "at": t.isoformat()}
+            miss += 1
+        time.sleep(0.5)
+    if found or miss:
+        print(f"Célautomata: {found} kiolvasva, {miss} nem.")
+
+
 # ---------- csomag létrehozása + címke (a csomagoldal "Csomagcímke létrehozása" gombja) ----------
 JOBS = OUT / "j"
 
@@ -611,6 +656,7 @@ def main():
     cancel_parcels(key, data, cmd.get("cancel"))
     bl_sync(data)
     refresh(data)
+    fill_dest(data)
     try:
         trk = track_sync(data)
     except Exception as e:                  # a nyilvános követés hibája ne állítsa meg a csomagfigyelőt

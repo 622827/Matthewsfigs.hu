@@ -190,7 +190,7 @@
   .wh-n .whdest .linkbtn,.wh-n .whmap__card .linkbtn{color:var(--gold)} .wh-n .whdest__l button,.wh-n .whdest .field{background:#12321b;color:var(--cream);border-color:rgba(247,243,227,.2)}
   @media (max-width:720px){ .shopf form{grid-template-columns:1fr} }
 </style>
-<link rel="stylesheet" href="raktar.css?v=202612221345">
+<link rel="stylesheet" href="raktar.css?v=202612221400">
 </head>
 <body>
 
@@ -848,6 +848,7 @@
 
   // ---------- élő raktár: részletes izometrikus diorama (SVG + SMIL/CSS animáció) a nyitott rendelésekből és a csomagokból ----------
   const { RM, ic, n1 } = MFRaktar;
+  const CHEV = d => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d < 0 ? "M10 3 5 8l5 5" : "M6 3l5 5-5 5"}"/></svg>`;
   const WH = { sig: "", sel: null, trk: null, items: {}, m: null, q: "", inv: null, tab: "dock", kv: {}, prev: null, tip: null,
     get night() { return DN.night; } };
   const DN = MFRaktar.daynight(() => renderWH());   // napnyugtától napkeltéig éjszakai nézet
@@ -1014,7 +1015,7 @@
     } else if (it.kind === "dock") {
       const d = it.d, ik = d.p ? "p:" + d.p.code : d.o ? "o:" + d.o.id : null, inner = ik && WH.items[ik];
       el.innerHTML = head("dock", "Rakodódokk", `Dokk ${it.i + 1}`) + `<div class="whp__row"><span class="wh-chip ${d.c[0]}">${d.c[1]}</span>${d.s ? `<span>${esc(d.s)}</span>` : ""}</div>`
-        + (inner ? `<ul class="whp__pick"><li><button type="button" data-sel="${esc(ik)}"><span>${esc(inner.t)}<small>${esc(inner.l[0])}</small></span><span>›</span></button></li></ul>` : `<p class="whp__hint">Szabad dokk – most nincs itt semmi.</p>`);
+        + (inner ? `<ul class="whp__pick"><li><button type="button" data-sel="${esc(ik)}"><span>${esc(inner.t)}<small>${esc(inner.l[0])}</small></span><span>${CHEV(1)}</span></button></li></ul>` : `<p class="whp__hint">Szabad dokk – most nincs itt semmi.</p>`);
     } else {
       const f = it.f, one = f.k === "fl:1", todayN = m.ps.filter(p => p.src === "címke" && p.added && new Date(p.added).toDateString() === new Date().toDateString()).length;
       el.innerHTML = head("lift", "Targonca", f.n) + `<div class="whp__row"><span class="wh-chip ${f.on ? "k-load" : "k-free"}">${f.st}</span><span>${esc(one ? "A polcsor ↔ rakodótér" : "B polcsor ↔ csomagolóasztal")}</span></div>`
@@ -1055,7 +1056,7 @@
     const i = Math.max(0, act.findIndex(p => p.code === WH.trk)), p = act[i], k = cat(p), cur = Math.min(stepOf(p), 4), h = p.history && p.history[0];
     const changed = WH.trk !== p.code || !$("whTrack").querySelector(".wh__steps"); WH.trk = p.code;
     const prevW = changed ? 0 : parseFloat(($("whTrack").querySelector(".wh__steps > s") || {}).style?.width) || 0;
-    $("whTrack").innerHTML = `<div class="wh__th"><b>Csomagkövetés</b><span>${n} aktív csomag</span>${n > 1 ? `<span class="wh__nav"><button type="button" data-step="-1" aria-label="Előző csomag">‹</button><small class="num">${i + 1}/${n}</small><button type="button" data-step="1" aria-label="Következő csomag">›</button></span>` : ""}</div>
+    $("whTrack").innerHTML = `<div class="wh__th"><b>Csomagkövetés</b><span>${n} aktív csomag</span>${n > 1 ? `<span class="wh__nav"><button type="button" data-step="-1" aria-label="Előző csomag">${CHEV(-1)}</button><small class="num">${i + 1}/${n}</small><button type="button" data-step="1" aria-label="Következő csomag">${CHEV(1)}</button></span>` : ""}</div>
       <ol class="wh__steps"><s style="width:${prevW}%"></s>${STEPS.map((t, j) => `<li class="${j < cur ? "is-done" : j === cur ? (k === "problem" ? "is-cur is-bad" : "is-cur") : ""}"${j === cur ? ` aria-current="step"` : ""}><i>${j < cur ? "✓" : j === cur && k === "problem" ? "!" : j + 1}</i>${t}</li>`).join("")}</ol>
       <div class="whlive"><span class="whlive__i">${ic("truck", 20)}</span><b><button class="linkbtn" type="button" data-sel="p:${esc(p.code)}">${esc(p.code)}</button></b><span class="wh-chip ${pkChip(p)}">${esc(pkLabel(p))}</span><small>Címzett: ${esc(p.note || "–")} · ${esc(whWhere(p))}</small><em data-ago="${esc(h && h.d || p.added || "")}">${h && h.d ? "frissítve " + esc(ago(h.d)) : ""}</em></div>`;
     requestAnimationFrame(() => { const sEl = $("whTrack").querySelector(".wh__steps > s"); if (sEl) sEl.style.width = (cur * 20) + "%"; });
@@ -1066,7 +1067,8 @@
     $("whTabs").innerHTML = `<button type="button" role="tab" data-tab="dock" aria-selected="${WH.tab === "dock"}">Dokkok <small>${bd}/3</small></button><button type="button" role="tab" data-tab="fl" aria-selected="${WH.tab === "fl"}">Targoncák <small>${bf}/2</small></button>`;
     $("whList").innerHTML = WH.tab === "dock"
       ? dropAll().replace(/^(.+)$/, `<li class="is-all">$1</li>`) + docks.map((d, i) => { const it = d.p ? WH.items["p:" + d.p.code] : d.o ? WH.items["o:" + d.o.id] : null;
-          return `<li data-sel="d:${i}" class="${WH.sel === "d:" + i ? "is-sel" : ""}"><span class="whd__dn">D${i + 1}</span><b>${it ? esc(it.t) : "Üres dokk"}</b><span class="wh-chip ${d.c[0]}">${d.c[1]}</span><small>${it ? esc(it.l[0]) + (d.s ? " · " + esc(d.s) : "") : "nincs itt semmi"}</small>${d.p && waits(d.p) ? dropBtn(d.p) : ""}</li>`; }).join("")
+          const ik = d.p ? "p:" + d.p.code : d.o ? "o:" + d.o.id : "d:" + i;
+          return `<li data-sel="${esc(ik)}" class="${WH.sel === ik || WH.sel === "d:" + i ? "is-sel" : ""}"><span class="whd__dn">D${i + 1}</span><b>${it ? esc(it.t) : "Üres dokk"}</b><span class="wh-chip ${d.c[0]}">${d.c[1]}</span><small>${it ? esc(it.l[0]) + (d.s ? " · " + esc(d.s) : "") : "nincs itt semmi"}</small>${d.p && waits(d.p) ? dropBtn(d.p) : ""}</li>`; }).join("")
       : fl.map(f => `<li data-sel="${f.k}" class="${WH.sel === f.k ? "is-sel" : ""}"><span class="whd__dn">${ic("lift", 17)}</span><b>${f.n} · Targonca</b><span class="wh-chip ${f.on ? "k-load" : "k-free"}">${f.st}</span><small>${esc(f.sub)}</small></li>`).join("");
   }
 
@@ -1091,7 +1093,8 @@
   function whSelect(k) {
     WH.sel = k && WH.items[k] ? k : null;
     const it = WH.sel && WH.items[WH.sel];
-    if (it && it.kind === "p" && cat(it.p) !== "done") WH.trk = it.p.code;
+    const tp = it && (it.kind === "p" ? it.p : it.kind === "dock" ? it.d.p : null);   // dokknál a benne álló csomagot követjük
+    if (tp && cat(tp) !== "done") WH.trk = tp.code;
     whTip(null); whMarks(); whPanel(); whTrack(); whList();
   }
   function whTip(g) {
@@ -1193,7 +1196,7 @@
       const t = e.target; if (!t.closest || !t.closest("#whSec, #whAside")) return;
       const z = t.closest("[data-zoom]"); if (z) { if (z.dataset.zoom === "reset") view.reset(); else view.zoom(z.dataset.zoom === "in" ? 1.4 : 1 / 1.4); return; }
       if (t.closest("[data-close]")) return whSelect(null);
-      const st = t.closest("[data-step]"); if (st) { const a = WH.m.act, n = a.length, i = Math.max(0, a.findIndex(p => p.code === WH.trk)); WH.trk = a[(i + +st.dataset.step + n) % n].code; if (WH.sel && WH.sel.startsWith("p:")) WH.sel = "p:" + WH.trk; whSelect(WH.sel); return; }
+      const st = t.closest("[data-step]"); if (st) { const a = WH.m.act, n = a.length, i = Math.max(0, a.findIndex(p => p.code === WH.trk)); WH.trk = a[(i + +st.dataset.step + n) % n].code; if (WH.sel && /^[pd]:/.test(WH.sel)) WH.sel = "p:" + WH.trk; whSelect(WH.sel); return; }
       const tb = t.closest("[data-tab]"); if (tb) { WH.tab = tb.dataset.tab; whList(); return; }
       const mg = t.closest("[data-mapgo]"); if (mg) return mapFocus(mg.dataset.mapgo);
       const mc = t.closest(".whmap__card"); if (mc && matchMedia("(max-width:760px)").matches) { mc.classList.toggle("open"); mc.setAttribute("aria-expanded", mc.classList.contains("open")); return; }
