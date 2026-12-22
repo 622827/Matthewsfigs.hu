@@ -71,7 +71,8 @@
   function clear() { seq++; hit = null; note = null; $("trkNo").value = ""; history.replaceState(null, "", location.pathname + location.search); drawNote(); draw(); $("trkNo").focus(); }
 
   // ---------- a jelenet ----------
-  let night = false, step = -1;
+  const dn = MFRaktar.daynight(() => { drawNight(); drawScene(); map.theme(); });   // napnyugtától napkeltéig éjszakai nézet
+  let step = -1;
   const FOX = new Set(["drop", "todepot", "depot", "tolocker", "transit", "locker", "done", "back", "problem"]);
   // hova kerül a megtalált rendelés a rajzon, és hova nézzen a kamera
   const spot = s => s === "order" ? "shelf" : s === "packed" || s === "label" ? "staged" : s === "drop" || s === "locker" || s === "done" ? "locker" : "road";
@@ -93,8 +94,8 @@
   function drawScene() {
     const m = model(), dk = m.dock[0], txt = {};
     for (const k of ["wait", "name", "board", "locker"]) { const v = I.en("scene." + k); if (v) txt[k] = v; }
-    $("rkBox").classList.toggle("wh-n", night);
-    $("whSvg").innerHTML = scene(m, { night, txt, pins: false, nums: false, busy: true, docks: [{ p: dk }, { o: {} }, {}], lifts: [{ on: true }, { on: true }],
+    $("rkBox").classList.toggle("wh-n", dn.night);
+    $("whSvg").innerHTML = scene(m, { night: dn.night, txt, pins: false, nums: false, busy: true, docks: [{ p: dk }, { o: {} }, {}], lifts: [{ on: true }, { on: true }],
       kind: p => (p === dk ? "create" : "transit"), mark: p => p.me, item: (_, x) => (x.me ? "me" : ""), dock: () => "", liftHit: (_, b) => `<g>${b}</g>`,
       hit: (k, b) => (k === "me" ? `<g class="wh-it is-sel" id="rkMe">${b}</g>` : `<g>${b}</g>`) });
     mark();
@@ -127,7 +128,7 @@
   const over = h => h[0] && /^OVERTIME/.test(h[0].s);
   const hGroup = s => s === "CREATE" ? "label" : LG.origin.has(s) ? "drop" : LG.toDepo.has(s) ? "todepot" : LG.depo.has(s) ? "depot" : LG.toLock.has(s) ? "tolocker" : LOCKER.has(s) ? "locker"
     : s === "RECEIVE" || s === "HDRECEIVE" ? "done" : /RETURN|BACKTOSENDER/.test(s) ? "back" : /^(OVERTIME|HDUNDELIV|BACKLOG|EMPTYSLOT|DESTROYED)/.test(s) ? "problem" : "transit";
-  const map = MFTerkep.create({ host: () => $("rkMap"), night: () => night, lang: () => I.lang(), ago, shop: () => null, estimate: false,
+  const map = MFTerkep.create({ host: () => $("rkMap"), night: () => dn.night, lang: () => I.lang(), ago, shop: () => null, estimate: false,
     durations: () => ({ A: 6 * 3600e3, B: 12 * 3600e3, W: null, realA: false, realB: false }),
     tr: k => I.en("map." + k) || HU["map." + k] || null });
   function drawHit() {
@@ -160,8 +161,8 @@
   document.querySelectorAll("#rk [data-ic]").forEach(e => e.insertAdjacentHTML("afterbegin", ic(e.dataset.ic)));
   const drawPlay = () => { const b = $("rkPlay"), l = T(playing ? "rk.pause" : "rk.play"); b.hidden = RM; b.innerHTML = ic(playing ? "pause" : "play", 16); b.title = l; b.setAttribute("aria-label", l); };
   $("rkPlay").onclick = () => { playing = !playing; cam.hold(!playing); drawPlay(); if (playing) startAuto(); else stopAuto(); };
-  const drawNight = () => { $("rkNight").innerHTML = ic(night ? "sun" : "moon", 16); $("rkNight").setAttribute("aria-pressed", night); };
-  $("rkNight").onclick = () => { night = !night; drawNight(); drawScene(); map.theme(); };
+  const drawNight = () => { $("rkNight").innerHTML = ic(dn.night ? "sun" : "moon", 16); $("rkNight").setAttribute("aria-pressed", dn.night); };
+  $("rkNight").onclick = () => dn.toggle();
   $("rkStage").addEventListener("click", e => { const z = e.target.closest("[data-zoom]"); if (!z) return; stopAuto(); if (z.dataset.zoom === "reset") { if (!hit) go(-1); else cam.fly(null); } else cam.zoom(z.dataset.zoom === "in" ? 1.4 : 1 / 1.4); });
   $("rkMap").addEventListener("click", e => {
     const g = e.target.closest("[data-mapgo]"); if (g) return map.focus(g.dataset.mapgo);

@@ -29,7 +29,7 @@
   .lock .btn[disabled]{opacity:.6;cursor:wait}
   .err{color:#a3261b;font-size:14px;min-height:20px;margin:12px 0 0!important}
 
-  .hero{background:var(--green);color:var(--cream);padding:40px 0 32px}
+  .hero{background:var(--green);color:var(--cream);padding:40px 0 32px;min-height:0}
   .hero__in{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
   .hero h1{font-size:clamp(34px,5vw,52px);font-weight:800}
   .hero p{margin:8px 0 0;opacity:.85}
@@ -335,7 +335,7 @@
         <input class="field" id="q" type="search" placeholder="Keresés…" aria-label="Keresés">
       </div>
       <div class="list" id="list"></div>
-      <p class="hint">Az állapotokat a Foxpost hivatalos rendszeréből kérdezzük le félóránként. A csomaglista titkosítva van tárolva.</p>
+      <p class="hint">Az állapotokat a Foxpost hivatalos rendszeréből naponta többször kérdezzük le. A csomaglista titkosítva van tárolva.</p>
     </section>
   </div>
 </main>
@@ -384,7 +384,7 @@
   </div>
 </footer>
 
-<script src="raktar.js?v=202612221330"></script>
+<script src="raktar.js?v=202612221215"></script>
 <script src="terkep.js?v=202612221330"></script>
 <script>
 (() => {
@@ -795,7 +795,7 @@
       $("blHint").textContent = DATA && DATA.blInfo && DATA.blInfo.at ? `Nincs feladásra váró BrickLink rendelés (ellenőrizve: ${ago(DATA.blInfo.at)}).` : "";
       $("blList").innerHTML = ""; return;
     }
-    $("blHint").textContent = "A nyitott rendelések félóránként frissülnek. A csomagautomatát a vevő üzenetéből próbáljuk kitalálni – ellenőrizd, mielőtt megnyomod a gombot.";
+    $("blHint").textContent = "A nyitott rendelések naponta többször frissülnek. A csomagautomatát a vevő üzenetéből próbáljuk kitalálni – ellenőrizd, mielőtt megnyomod a gombot.";
     apmList().catch(() => []).then(list => {
       $("blList").innerHTML = orders.map(o => {
         const fox = !o.methodId || +o.methodId === FOX_METHOD || /foxpost/i.test(o.method || "");
@@ -849,7 +849,9 @@
   // ---------- élő raktár: részletes izometrikus diorama (SVG + SMIL/CSS animáció) a nyitott rendelésekből és a csomagokból ----------
   const { RM, ic, n1 } = MFRaktar;
   const WH = { sig: "", sel: null, trk: null, items: {}, m: null, q: "", inv: null, tab: "dock", kv: {}, prev: null, tip: null,
-    night: (() => { try { return localStorage.getItem("mf.whNight") === "1"; } catch { return false; } })() };
+    get night() { return DN.night; } };
+  const DN = MFRaktar.daynight(() => renderWH());   // napnyugtától napkeltéig éjszakai nézet
+  try { localStorage.removeItem("mf.whNight"); } catch {}
 
   // --- adatmodell ---
   function whModel() {
@@ -1208,7 +1210,7 @@
         if (fl) { fl.classList.remove("wh-flash"); void fl.offsetWidth; fl.classList.add("wh-flash"); setTimeout(() => fl.classList.remove("wh-flash"), 1900); }
       }
     });
-    $("whNight").addEventListener("click", () => { WH.night = !WH.night; try { localStorage.setItem("mf.whNight", WH.night ? "1" : "0"); } catch {} renderWH(); });
+    $("whNight").addEventListener("click", () => DN.toggle());
     let qT = null;
     $("whQ").addEventListener("input", () => { clearTimeout(qT); qT = setTimeout(() => { WH.q = $("whQ").value.trim(); $("q").value = WH.q; render(); whCards(); }, 120); });
     // élő óra és „frissítve” sor; a térképen a furgon 30 mp-enként halad

@@ -6,7 +6,8 @@
      o.night, o.docks (3 hely: {p}|{o}|{}), o.lifts ([{on}, {on}])
      o.item(fajta, elem, hely) → kulcs · o.hit(kulcs, svg) → svg · o.dock(i, d) → kulcs · o.liftHit(kulcs, svg) → svg · o.kind(p) → "create" | "transit" | "problem" | …
      o.busy: a raktár dolgozik (alapból: ha van nyitott rendelés) · o.pins / o.nums === false: nincsenek gombostűk / dokkszámok · o.mark(p): ezt a kamiont jelöljük · o.txt: feliratok más nyelven
-   MFRaktar.view(svg, stage, o) → nagyítás, húzás, odarepülés, és szünet, ha nem látszik (o.box: a teljes kép kerete, o.onHover, o.onTap, o.onUser) */
+   MFRaktar.view(svg, stage, o) → nagyítás, húzás, odarepülés, és szünet, ha nem látszik (o.box: a teljes kép kerete, o.onHover, o.onTap, o.onUser)
+   MFRaktar.daynight(onChange) → { night, toggle() }: napnyugtától napkeltéig éjszaka (Budapest); a kézi váltás a következő napkeltéig / napnyugtáig él */
 window.MFRaktar = (() => {
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let NIGHT = false;
@@ -439,5 +440,35 @@ window.MFRaktar = (() => {
     return v;
   }
 
-  return { RM, VW, VH, P, ic, n1, scene, view };
+  // ---------- napszak: napnyugtakor bekapcsol az éjszakai nézet, napkeltekor ki ----------
+  // Mindig a budapesti nap számít (ott a raktár), bárhonnan is nézik az oldalt. Napkelte-egyenlet, kb. ±2 perc pontosság.
+  const LAT = 47.4979, LNG = 19.0402, DAY = 864e5, RAD = Math.PI / 180;
+  function suntimes(t) {   // a t időponthoz legközelebbi budapesti dél napkeltéje és napnyugtája
+    const n = Math.round((t / DAY + 2440587.5) - 2451545 - .0008 + LNG / 360), J = n + .0008 - LNG / 360;
+    const M = (357.5291 + .98560028 * J) % 360, C = 1.9148 * Math.sin(M * RAD) + .02 * Math.sin(2 * M * RAD) + .0003 * Math.sin(3 * M * RAD);
+    const L = (M + C + 180 + 102.9372) % 360, sd = Math.sin(L * RAD) * Math.sin(23.4397 * RAD), cd = Math.cos(Math.asin(sd));
+    const noon = 2451545 + J + .0053 * Math.sin(M * RAD) - .0069 * Math.sin(2 * L * RAD);
+    const w = Math.acos((Math.sin(-.833 * RAD) - Math.sin(LAT * RAD) * sd) / (Math.cos(LAT * RAD) * cd)) / RAD / 360;
+    const ms = j => (j - 2440587.5) * DAY;
+    return { rise: ms(noon - w), set: ms(noon + w) };
+  }
+  function sun(t = Date.now()) {   // { night, next }: most éjszaka van-e, és mikor vált legközelebb
+    const all = [-1, 0, 1, 2].flatMap(d => { const s = suntimes(t + d * DAY); return [[s.rise, false], [s.set, true]]; }).sort((a, b) => a[0] - b[0]);
+    const i = all.findIndex(e => e[0] > t);
+    return { night: all[i - 1][1], next: all[i][0] };
+  }
+  /* A kézi gomb a következő váltásig él, utána újra a nap dönt. onChange(night) csak tényleges változáskor fut. */
+  function daynight(onChange, key = "mf.night") {
+    const get = () => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+    const put = v => { try { v ? localStorage.setItem(key, JSON.stringify(v)) : localStorage.removeItem(key); } catch {} };
+    let man = get(), cur;
+    const now = () => { const s = sun(); if (man && !(man.until > Date.now() && man.until <= s.next + 6e4)) { man = null; put(null); } return man ? !!man.night : s.night; };
+    const tick = () => { const n = now(); if (n !== cur) { cur = n; onChange(n); } };
+    cur = now();
+    setInterval(tick, 30000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+    return { get night() { return cur; }, toggle() { const s = sun(), n = !cur; man = n === s.night ? null : { night: n, until: s.next }; put(man); tick(); } };
+  }
+
+  return { RM, VW, VH, P, ic, n1, scene, view, sun, daynight };
 })();
