@@ -1,32 +1,23 @@
 /**
- * Matthew's Fig Supply Co. – rendelésfogadó (Google Apps Script web app).
+ * Matthew's Fig Supply Co. – a webshop pénztára és a kérések fogadása (Google Apps Script web app).
  *
- * A weboldal pénztára (shop.js) ide küldi a rendelést. A szkript:
- *  1. ellenőrzi az adatokat, és a weboldal aktuális készletéből (data/inventory.json)
- *     újraárazza a tételeket – a böngészőből jött árat nem hiszi el;
- *  2. rendelésszámot ad (MF-ÉÉÉÉ-0001), és elmenti a rendelést ebbe a Google-táblázatba
- *     (a vásárlói adatok így soha nem kerülnek a nyilvános GitHub-repóba);
- *  3. azonnal visszaigazolja a rendelés beérkezését a vásárlónak, mellékelve az ÁSZF-et (PDF);
- *  4. értesítést küld a tulajdonosnak.
+ * Ide érkezik minden hívás (doPost): a pénztár (shop.js), a figura-rendelés, az értesítéskérés, a nyilvános
+ * rendeléskereső (type: 'track') és az admin felület (type: 'admin'). A pénztár:
+ *  1. ellenőrzi az adatokat, és a weboldal aktuális készletéből (data/inventory.json) újraárazza a tételeket;
+ *  2. rendelésszámot ad (MF-ÉÉÉÉ-0001-K7QX), és a rendelést a „Rendelések” lapra menti (Rendeleskezelo.gs);
+ *  3. visszaigazolja a beérkezést a vevőnek (ÁSZF PDF-ben), értesíti az eladót, és levonja a BrickLink-készletet.
  *
- * Beállítás: docs/webshop-beallitas.md. Titkos adat nincs a kódban; a bankszámlaszám és a
- * tulajdonos e-mail címe a Projektbeállítások → Szkripttulajdonságok között van.
+ * Beállítás: docs/webshop-beallitas.md. Titkos vagy személyes adat nincs a kódban: az eladó és a lebonyolító adatai is
+ * a Projektbeállítások → Szkripttulajdonságok között vannak.
  */
 
 const SITE = 'https://matthewsfigs.hu';
-const SELLER = {
-  name: 'Csikós Máté egyéni vállalkozó',
-  brand: "Matthew's Fig Supply Co.",
-  address: '1093 Budapest, Lónyay utca 7. 2. em. 54.',
-  regNo: '58315839',
-  taxNo: '45731484-1-43',
-  email: 'csikos.mate.ovb@gmail.com',
-  phone: '+36 20 313 3292'
-};
-const SHEET_ORDERS = 'Rendelések';
-const HEAD = ['Időpont', 'Rendelésszám', 'Állapot', 'Név', 'E-mail', 'Telefon', 'Szállítás', 'Foxpost-automata',
-  'Fizetés', 'Törzsvásárló', 'Számlázási cím', 'Cégnév', 'Adószám', 'Tételek', 'Részösszeg', 'Szállítási díj',
-  'Utánvét díja', 'Végösszeg', 'Megjegyzés', 'ÁSZF + adatkezelés elfogadva', 'Nyelv'];
+const MARKA = "Matthew's Fig Supply Co.";
+/** Az eladó (szerződő fél, adatkezelő) és a lebonyolító (csomagfeladó, adatfeldolgozó). Minden levél és szöveg innen veszi az adatokat. */
+const ELADO = { get nev() { return prop_('ELADO_NEV'); }, get cim() { return prop_('ELADO_CIM'); }, get nyilv() { return prop_('ELADO_NYILV'); }, get ado() { return prop_('ELADO_ADOSZAM'); }, get email() { return prop_('ELADO_EMAIL'); }, get tel() { return prop_('ELADO_TEL'); } };
+const LEBONYOLITO = { get nev() { return prop_('LEBONYOLITO_NEV'); } };
+/** A lebonyolító neve, ha nem azonos az eladóval; különben üres. */
+function masLebonyolito_() { var a = LEBONYOLITO.nev.trim(); return a && a.toLowerCase() !== ELADO.nev.trim().toLowerCase() ? a : ''; }
 
 function prop_(k, d) { return PropertiesService.getScriptProperties().getProperty(k) || d || ''; }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -36,92 +27,92 @@ function str_(v, max) { return String(v == null ? '' : v).trim().slice(0, max ||
 
 function doGet() { return out_({ ok: true, service: 'matthewsfigs-orders' }); }
 
+function webKeszlet_() { return JSON.parse(UrlFetchApp.fetch(SITE + '/data/inventory.json?t=' + Date.now()).getContentText()); }
+
 function doPost(e) {
   var o;
   try { o = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'Hibás kérés.' }); }
+  if (!o || typeof o !== 'object') return out_({ ok: false, error: 'Hibás kérés.' });
   var en = o.lang === 'en';
-  var msg = function (hu, eng) { return en ? eng : hu; };
-  if (o.website) return out_({ ok: true, orderNo: 'MF-0' });               // honeypot: bot
-  var lock = LockService.getScriptLock();
   try {
-    lock.waitLock(20000);
-    if (o.type === 'notify') return out_(handleNotify_(o, en));
-    if (o.type === 'request') return out_(handleRequest_(o, en));
-    // ---- adatok ellenőrzése ----
-    var c = o.customer || {}, b = o.billing || {};
-    var cust = { name: str_(c.name, 120), email: str_(c.email, 160).toLowerCase(), phone: str_(c.phone, 40) };
-    var bill = { zip: str_(b.zip, 12), city: str_(b.city, 80), addr: str_(b.addr, 160), company: str_(b.company, 160), tax: str_(b.tax, 30) };
-    if (!cust.name || !cust.phone || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cust.email) || !bill.zip || !bill.city || !bill.addr)
-      return out_({ ok: false, error: msg('Hiányzó vagy hibás adat.', 'Missing or invalid details.') });
-    if (!o.accepted || !o.accepted.aszf || !o.accepted.privacy)
-      return out_({ ok: false, error: msg('Az ÁSZF elfogadása kötelező.', 'You must accept the Terms.') });
-    var cache = CacheService.getScriptCache();
-    if (cache.get('rl:' + cust.email)) return out_({ ok: false, error: msg('Kérjük, várj fél percet az újabb rendeléssel.', 'Please wait half a minute before ordering again.') });
-
-    var cfg = JSON.parse(UrlFetchApp.fetch(SITE + '/data/shop.json?t=' + Date.now()).getContentText());
-    var inv = JSON.parse(UrlFetchApp.fetch(SITE + '/data/inventory.json?t=' + Date.now()).getContentText());
-    var ship = str_(o.ship, 20), pay = str_(o.pay, 20);
-    if (!cfg.shipping || !cfg.shipping[ship]) return out_({ ok: false, error: msg('Ismeretlen szállítási mód.', 'Unknown delivery method.') });
-    var payOk = cfg.payment && cfg.payment[pay] && (pay !== 'cod' || (ship === 'foxpost' && o.regular)) && (pay !== 'onsite' || ship === 'pickup');
-    if (!payOk) return out_({ ok: false, error: msg('Ez a fizetési mód ennél a szállításnál nem választható.', 'This payment method is not available for this delivery.') });
-    var apt = null;
-    if (ship === 'foxpost') {
-      apt = { id: str_(o.apt && o.apt.id, 40), name: str_(o.apt && o.apt.name, 200) };
-      if (!apt.id) return out_({ ok: false, error: msg('Válassz Foxpost-automatát.', 'Choose a Foxpost locker.') });
-    }
-
-    // ---- újraárazás a weboldal készletéből (legolcsóbb tételek elöl) ----
-    var items = (o.items || []).slice(0, 60), lines = [], sub = 0;
-    if (!items.length) return out_({ ok: false, error: msg('Üres a kosár.', 'Your cart is empty.') });
-    for (var k = 0; k < items.length; k++) {
-      var no = str_(items[k].no, 40), qty = Math.floor(Number(items[k].qty));
-      if (!no || !(qty > 0) || qty > 999) return out_({ ok: false, error: msg('Hibás tétel.', 'Invalid item.') });
-      var lots = inv.items.filter(function (l) { return l.no === no && !l.preorder && l.qty > 0 && l.price; })
-        .sort(function (x, y) { return x.price - y.price; });
-      var left = qty, sum = 0, name = (inv.items.filter(function (l) { return l.no === no; })[0] || {}).name || no;
-      for (var j = 0; j < lots.length && left; j++) { var n = Math.min(left, lots[j].qty); sum += n * lots[j].price; left -= n; }
-      if (left) return out_({ ok: false, error: msg('„' + name + '” időközben elfogyott vagy kevesebb van belőle. Frissítsd a kosarat.', '"' + name + '" is no longer available in this quantity. Please refresh your cart.') });
-      lines.push({ no: no, name: name, qty: qty, price: sum });
-      sub += sum;
-    }
-    var shipFee = cfg.shipping[ship].fee || 0, codFee = pay === 'cod' ? (cfg.cod_fee || 0) : 0, total = sub + shipFee + codFee;
-    if (!o.totals || Number(o.totals.total) !== total)
-      return out_({ ok: false, error: msg('Időközben változott az ár. Frissítsd az oldalt, és nézd át újra az összesítőt.', 'Prices changed in the meantime. Please reload and check the summary again.') });
-
-    // ---- rendelésszám + mentés ----
-    var props = PropertiesService.getScriptProperties(), year = new Date().getFullYear();
-    var seqKey = 'SEQ_' + year, seq = Number(props.getProperty(seqKey) || 0) + 1;
-    props.setProperty(seqKey, String(seq));
-    var orderNo = 'MF-' + year + '-' + ('000' + seq).slice(-4);
-    var order = { no: orderNo, cust: cust, bill: bill, ship: ship, apt: apt, pay: pay, regular: !!o.regular, lines: lines,
-      sub: sub, shipFee: shipFee, codFee: codFee, total: total, note: str_(o.note, 500), en: en, cfg: cfg };
-
-    var ss = prop_('SHEET_ID') ? SpreadsheetApp.openById(prop_('SHEET_ID')) : SpreadsheetApp.getActiveSpreadsheet();
-    var sh = ss.getSheetByName(SHEET_ORDERS) || ss.insertSheet(SHEET_ORDERS);
-    if (sh.getLastRow() === 0) { sh.appendRow(HEAD); sh.setFrozenRows(1); }
-    sh.appendRow([new Date(), orderNo, pay === 'cod' ? 'Utánvét jóváhagyásra vár' : 'Beérkezett', cust.name, cust.email, "'" + cust.phone,
-      label_(cfg.shipping[ship]), apt ? apt.name + ' [' + apt.id + ']' : '', label_(cfg.payment[pay]), o.regular ? 'igen' : '',
-      bill.zip + ' ' + bill.city + ', ' + bill.addr, bill.company, bill.tax,
-      lines.map(function (l) { return l.qty + ' × ' + l.no + ' ' + l.name + ' (' + l.price + ' Ft)'; }).join('\n'),
-      sub, shipFee, codFee, total, order.note, o.accepted.at || new Date().toISOString(), en ? 'en' : 'hu']);
-
-    try { addMarketing_(cust.email, cust.name, 'rendelés: ' + orderNo, o.marketing, en); } catch (err) { console.error(err); }
-
-    // ---- e-mailek ----
-    sendConfirmation_(order);
-    try {
-      GmailApp.sendEmail(prop_('OWNER_EMAIL', SELLER.email), 'Új rendelés: ' + orderNo + ' – ' + ft_(total),
-        orderText_(order, false) + '\n\nTáblázat: ' + ss.getUrl() +
-        '\n\nTeendő: 48 órán belül elfogadó visszaigazolás; a BrickLink-készletet kézzel csökkentsd.');
-    } catch (err) { console.error(err); }
-    cache.put('rl:' + cust.email, '1', 30);
-    return out_({ ok: true, orderNo: orderNo });
+    if (o.type === 'admin') return out_(admin_(o));
+    if (o.type === 'track') return out_(kovet_(o));
+    if (o.website) return out_({ ok: true, orderNo: 'MF-0' });               // honeypot: bot
+    if (o.type === 'notify') return out_(zarban_(function () { return handleNotify_(o, en); }));
+    if (o.type === 'request') return out_(zarban_(function () { return handleRequest_(o, en); }));
+    return out_(penztar_(o, en));
   } catch (err) {
-    console.error(err);
-    return out_({ ok: false, error: msg('Szerverhiba, kérjük próbáld újra.', 'Server error, please try again.') });
-  } finally {
-    try { lock.releaseLock(); } catch (e2) {}
+    hiba_(o.type || 'pénztár', err);
+    return out_({ ok: false, error: en ? 'Server error, please try again.' : 'Szerverhiba, kérjük próbáld újra.' });
   }
+}
+
+function penztar_(o, en) {
+  var msg = function (hu, eng) { return { ok: false, error: en ? eng : hu }; };
+  if (eladoHiany_().length) return msg('A webshop még nem fogad rendelést. Írj nekünk Messengeren.', 'The shop does not take orders yet. Please message us.');
+  // ---- adatok ellenőrzése ----
+  var c = o.customer || {}, b = o.billing || {};
+  var cust = { name: str_(c.name, 120), email: str_(c.email, 160).toLowerCase(), phone: str_(c.phone, 40) };
+  var bill = { zip: str_(b.zip, 12), city: str_(b.city, 80), addr: str_(b.addr, 160), company: str_(b.company, 160), tax: str_(b.tax, 30) };
+  if (!cust.name || !cust.phone || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cust.email) || !bill.zip || !bill.city || !bill.addr) return msg('Hiányzó vagy hibás adat.', 'Missing or invalid details.');
+  if (!o.accepted || !o.accepted.aszf || !o.accepted.privacy) return msg('Az ÁSZF elfogadása kötelező.', 'You must accept the Terms.');
+  // ugyanaz a rendelés még egyszer (dupla kattintás, elveszett válasz): ugyanazt a rendelésszámot adjuk vissza
+  var cache = CacheService.getScriptCache(), rid = /^[\w-]{8,64}$/.test(o.rid || '') ? o.rid : '';
+  var ujj = 'dup:' + sha_(JSON.stringify([cust, bill, o.items, o.ship, o.pay, o.apt, o.note, o.totals]));
+  var volt = function () { if (cache.get(ujj)) return cache.get(ujj); if (!rid) return ''; var L = lap_('rend'), i = oszlop_(L, 'rid').lastIndexOf(rid); return i < 0 ? '' : String(L.sh.getRange(i + 2, L.idx.no + 1).getValue()); };
+  var elozo = volt(); if (elozo) return { ok: true, orderNo: elozo };
+  if (cache.get('rl:' + cust.email)) return msg('Kérjük, várj fél percet az újabb rendeléssel.', 'Please wait half a minute before ordering again.');
+
+  var cfg = JSON.parse(UrlFetchApp.fetch(SITE + '/data/shop.json?t=' + Date.now()).getContentText()), inv = webKeszlet_();
+  var ship = str_(o.ship, 20), pay = str_(o.pay, 20);
+  if (!cfg.shipping || !cfg.shipping[ship]) return msg('Ismeretlen szállítási mód.', 'Unknown delivery method.');
+  var payOk = cfg.payment && cfg.payment[pay] && (pay !== 'cod' || (ship === 'foxpost' && o.regular)) && (pay !== 'onsite' || ship === 'pickup');
+  if (!payOk) return msg('Ez a fizetési mód ennél a szállításnál nem választható.', 'This payment method is not available for this delivery.');
+  var apt = null;
+  if (ship === 'foxpost') {
+    apt = { id: str_(o.apt && o.apt.id, 40), name: str_(o.apt && o.apt.name, 200) };
+    if (!apt.id) return msg('Válassz Foxpost-automatát.', 'Choose a Foxpost locker.');
+  }
+
+  // ---- újraárazás a weboldal készletéből (legolcsóbb tételek elöl) ----
+  var items = (o.items || []).slice(0, 60), lines = [], sub = 0;
+  if (!items.length) return msg('Üres a kosár.', 'Your cart is empty.');
+  for (var k = 0; k < items.length; k++) {
+    var no = str_(items[k].no, 40), qty = Math.floor(Number(items[k].qty));
+    if (!no || !(qty > 0) || qty > 999) return msg('Hibás tétel.', 'Invalid item.');
+    var lots = inv.items.filter(function (l) { return l.no === no && !l.preorder && l.qty > 0 && l.price; }).sort(function (x, y) { return x.price - y.price; });
+    var left = qty, sum = 0, first = inv.items.filter(function (l) { return l.no === no; })[0] || {}, name = first.name || no;
+    for (var j = 0; j < lots.length && left; j++) { var n = Math.min(left, lots[j].qty); sum += n * lots[j].price; left -= n; }
+    if (left) return msg('„' + name + '” időközben elfogyott vagy kevesebb van belőle. Frissítsd a kosarat.', '"' + name + '" is no longer available in this quantity. Please refresh your cart.');
+    lines.push({ no: no, name: name, type: first.type || '', qty: qty, price: sum });
+    sub += sum;
+  }
+  var shipFee = cfg.shipping[ship].fee || 0, codFee = pay === 'cod' ? (cfg.cod_fee || 0) : 0, total = sub + shipFee + codFee;
+  if (!o.totals || Number(o.totals.total) !== total) return msg('Időközben változott az ár. Frissítsd az oldalt, és nézd át újra az összesítőt.', 'Prices changed in the meantime. Please reload and check the summary again.');
+
+  // ---- mentés ----
+  var order = { cust: cust, bill: bill, ship: ship, apt: apt, pay: pay, regular: !!o.regular, lines: lines, sub: sub, shipFee: shipFee, codFee: codFee, total: total, note: str_(o.note, 500), en: en, cfg: cfg }, uj = true;
+  order.no = zarban_(function () {
+    var regi = volt(); if (regi) { uj = false; return regi; }
+    var r = { src: 'Webshop', status: pay === 'cod' || pay === 'onsite' ? 'Új' : 'Fizetésre vár', name: cust.name, email: cust.email, phone: cust.phone, country: 'HU', lang: en ? 'en' : 'hu',
+      sub: sub, shipFee: shipFee, codFee: codFee, total: total, cur: 'HUF', pay: label_(cfg.payment[pay]), ship: label_(cfg.shipping[ship]), carrier: apt ? 'foxpost' : '', apt: apt ? apt.id : '', aptName: apt ? apt.name : '',
+      billing: bill.zip + ' ' + bill.city + ', ' + bill.addr, company: bill.company, tax: bill.tax, regular: o.regular ? 'igen' : '', note: order.note, accepted: str_(o.accepted.at, 40) || new Date().toISOString(), rid: rid, stock: 'igen' };
+    var tetel = lines.map(function (l) { return { type: l.type, item: l.no, name: l.name, cond: '', qty: l.qty, price: Math.round(l.price / l.qty * 100) / 100 }; });
+    ujRendeles_(r, tetel, 'Webshop'); keszletEgyeztet_(r, tetel);
+    cache.put(ujj, r.no, 1800); cache.put('rl:' + cust.email, '1', 30);
+    try { addMarketing_(cust.email, cust.name, 'rendelés: ' + r.no, o.marketing, en); } catch (err) { hiba_('ajánlatok', err); }
+    return r.no;
+  });
+  if (!uj) return { ok: true, orderNo: order.no };
+
+  // ---- levelek és készlet: hibájuk a már elmentett rendelést nem érinti ----
+  try { sendConfirmation_(order); } catch (err) { hiba_('visszaigazolás', err); naplo_(order.no, 'Rendszer', 'A visszaigazoló levél nem ment el'); }
+  try {
+    GmailApp.sendEmail(prop_('OWNER_EMAIL') || ELADO.email, 'Új rendelés: ' + order.no + ' – ' + ft_(total), orderText_(order, false) + '\n\nRendeléskezelő: ' + SITE + '/befektetoknek.html' +
+      '\n\nTeendő: 48 órán belül elfogadó visszaigazolás.');
+  } catch (err) { hiba_('értesítő levél', err); }
+  try { keszletFuttat_(order.no, 15e3); } catch (err) { hiba_('készlet', err); }   // ami most nem fér bele, azt az időzítő befejezi
+  return { ok: true, orderNo: order.no };
 }
 
 // ---------- ajánlatok e-mailben (önkéntes, külön hozzájárulás) ----------
@@ -129,12 +120,12 @@ const SHEET_MKT = 'Ajánlatok e-mailben';
 /** A hozzájárulást a pontosan megjelenített szöveggel és időponttal mentjük (bizonyíthatóság, Grt. 6. §). */
 function addMarketing_(email, name, source, m, en) {
   if (!m || !m.text || !email) return;
-  var ss = prop_('SHEET_ID') ? SpreadsheetApp.openById(prop_('SHEET_ID')) : SpreadsheetApp.getActiveSpreadsheet();
+  var ss = ss_();
   var sh = ss.getSheetByName(SHEET_MKT) || ss.insertSheet(SHEET_MKT);
   if (sh.getLastRow() === 0) { sh.appendRow(['Időpont', 'Név', 'E-mail', 'Forrás', 'Hozzájárulás szövege', 'Nyelv', 'Állapot']); sh.setFrozenRows(1); }
   var rows = sh.getDataRange().getValues();
   for (var r = 1; r < rows.length; r++) if (rows[r][2] === email && rows[r][6] === 'aktív') return;
-  sh.appendRow([new Date(), name, email, source, str_(m.text, 300), en ? 'en' : 'hu', 'aktív']);
+  sh.appendRow([new Date(), szoveg_(name), szoveg_(email), szoveg_(source), szoveg_(str_(m.text, 300)), en ? 'en' : 'hu', 'aktív']);
 }
 
 // ---------- „Értesítést kérek” (előrendelés e-mailben) ----------
@@ -142,7 +133,7 @@ const SHEET_NOTIFY = 'Értesítések';
 const NHEAD = ['Időpont', 'Termék', 'Terméknév', 'Név', 'E-mail', 'Nyelv', 'Állapot', 'Értesítve'];
 
 function notifySheet_() {
-  var ss = prop_('SHEET_ID') ? SpreadsheetApp.openById(prop_('SHEET_ID')) : SpreadsheetApp.getActiveSpreadsheet();
+  var ss = ss_();
   var sh = ss.getSheetByName(SHEET_NOTIFY) || ss.insertSheet(SHEET_NOTIFY);
   if (sh.getLastRow() === 0) { sh.appendRow(NHEAD); sh.setFrozenRows(1); }
   return sh;
@@ -160,20 +151,20 @@ function handleRequest_(o, en) {
   if (cache.get('rq:' + email)) return { ok: true, dup: true };
   var text = lines.map(function (l) { return l.qty + ' × ' + (l.no ? l.no + ' ' : '') + l.name + (l.price ? ' (' + ft_(l.price) + '/db)' : ' (árajánlat)'); }).join('\n');
   var known = lines.reduce(function (s, l) { return s + (l.price ? l.price * l.qty : 0); }, 0);
-  var ss = prop_('SHEET_ID') ? SpreadsheetApp.openById(prop_('SHEET_ID')) : SpreadsheetApp.getActiveSpreadsheet();
+  var ss = ss_();
   var sh = ss.getSheetByName('Figura-rendelések') || ss.insertSheet('Figura-rendelések');
   if (sh.getLastRow() === 0) { sh.appendRow(['Időpont', 'Név', 'E-mail', 'Telefon', 'Figurák', 'Raktári érték (Ft)', 'Megjegyzés', 'Nyelv', 'Állapot']); sh.setFrozenRows(1); }
-  sh.appendRow([new Date(), name, email, "'" + phone, text, known, str_(o.note, 500), en ? 'en' : 'hu', 'új']);
+  sh.appendRow([new Date(), szoveg_(name), szoveg_(email), szoveg_(phone), szoveg_(text), known, szoveg_(str_(o.note, 500)), en ? 'en' : 'hu', 'új']);
   cache.put('rq:' + email, '1', 30);
   try {
-    GmailApp.sendEmail(email, en ? 'We received your minifigure order' : 'Megkaptuk a figura-rendelésed',
+    if (!eladoHiany_().length) GmailApp.sendEmail(email, en ? 'We received your minifigure order' : 'Megkaptuk a figura-rendelésed',
       (en ? 'Hi ' + name + ',\n\nThanks! We received your list:\n\n' + text + '\n\nWe will get back to you soon with availability and a quote. Nothing is charged until you confirm.\n\nMatthew\'s Fig Supply Co.'
           : 'Kedves ' + name + '!\n\nKöszönjük, megkaptuk a listádat:\n\n' + text + '\n\nHamarosan jelentkezünk az elérhetőséggel és az árajánlattal. Amíg nem hagyod jóvá, semmit nem rendelünk meg és nem számlázunk.\n\nMatthew\'s Fig Supply Co.'),
-      { name: "Matthew's Fig Supply Co.", replyTo: prop_('OWNER_EMAIL', SELLER.email) });
-    GmailApp.sendEmail(prop_('OWNER_EMAIL', SELLER.email), 'Figura-rendelés: ' + name + (known ? ' – raktárról ' + ft_(known) : ''),
+      { name: MARKA, replyTo: ELADO.email });
+    if (prop_('OWNER_EMAIL')) GmailApp.sendEmail(prop_('OWNER_EMAIL'), 'Figura-rendelés: ' + name + (known ? ' – raktárról ' + ft_(known) : ''),
       name + '\n' + email + '\n' + phone + '\n\n' + text + (o.note ? '\n\nMegjegyzés: ' + str_(o.note, 500) : '') + '\n\nTáblázat: ' + ss.getUrl(),
       { replyTo: email });
-  } catch (err) { console.error(err); }
+  } catch (err) { hiba_('levél', err); }
   return { ok: true };
 }
 
@@ -185,17 +176,17 @@ function handleNotify_(o, en) {
   if (cache.get('nl:' + email)) return { ok: false, error: en ? 'Please wait a few seconds.' : 'Kérjük, várj pár másodpercet.' };
   var sh = notifySheet_(), rows = sh.getDataRange().getValues();
   for (var r = 1; r < rows.length; r++) if (rows[r][1] === no && rows[r][4] === email && rows[r][6] === 'vár') return { ok: true, dup: true };
-  sh.appendRow([new Date(), no, title, name, email, en ? 'en' : 'hu', 'vár', '']);
-  try { addMarketing_(email, name, 'értesítés: ' + no, o.marketing, en); } catch (err) { console.error(err); }
+  sh.appendRow([new Date(), szoveg_(no), szoveg_(title), szoveg_(name), szoveg_(email), en ? 'en' : 'hu', 'vár', '']);
+  try { addMarketing_(email, name, 'értesítés: ' + no, o.marketing, en); } catch (err) { hiba_('levél', err); }
   cache.put('nl:' + email, '1', 10);
   var sn = no.replace(/-1$/, '');
   try {
-    GmailApp.sendEmail(email, (en ? 'We will let you know: ' : 'Értesítünk: ') + sn + ' ' + title,
+    if (!eladoHiany_().length) GmailApp.sendEmail(email, (en ? 'We will let you know: ' : 'Értesítünk: ') + sn + ' ' + title,
       en ? 'Hi ' + name + ',\n\nThanks! We will e-mail you as soon as ' + sn + ' ' + title + ' is back in stock at ' + SITE + '.\n\nIf you no longer want this, just reply to this e-mail.\n\nMatthew\'s Fig Supply Co.'
          : 'Kedves ' + name + '!\n\nKöszönjük! E-mailben értesítünk, amint a(z) ' + sn + ' ' + title + ' újra elérhető lesz a ' + SITE + ' oldalon.\n\nHa már nem kéred, csak válaszolj erre a levélre, és töröljük a kérésedet.\n\nMatthew\'s Fig Supply Co.',
-      { name: "Matthew's Fig Supply Co.", replyTo: prop_('OWNER_EMAIL', SELLER.email) });
-    GmailApp.sendEmail(prop_('OWNER_EMAIL', SELLER.email), 'Értesítést kértek: ' + sn + ' ' + title, name + ' <' + email + '> értesítést kér, ha újra elérhető: ' + sn + ' ' + title + '.');
-  } catch (err) { console.error(err); }
+      { name: MARKA, replyTo: ELADO.email });
+    if (prop_('OWNER_EMAIL')) GmailApp.sendEmail(prop_('OWNER_EMAIL'), 'Értesítést kértek: ' + sn + ' ' + title, name + ' <' + email + '> értesítést kér, ha újra elérhető: ' + sn + ' ' + title + '.');
+  } catch (err) { hiba_('levél', err); }
   return { ok: true };
 }
 
@@ -208,6 +199,7 @@ function checkRestock() {
   var inv = JSON.parse(UrlFetchApp.fetch(SITE + '/data/inventory.json?t=' + Date.now()).getContentText());
   var inStock = {};
   inv.items.forEach(function (i) { if (!i.preorder && i.qty > 0) inStock[i.no] = i; });
+  if (eladoHiany_().length) return;   // az eladó adatai nélkül vevőnek nem megy levél
   var sh = notifySheet_(), rows = sh.getDataRange().getValues(), now = new Date();
   for (var r = 1; r < rows.length; r++) {
     var row = rows[r]; if (row[6] !== 'vár') continue;
@@ -217,10 +209,10 @@ function checkRestock() {
       GmailApp.sendEmail(row[4], (en ? 'Back in stock: ' : 'Újra kapható: ') + sn + ' ' + row[2],
         (en ? 'Hi ' + row[3] + ',\n\nGood news: ' + sn + ' ' + row[2] + ' is back in stock (' + item.qty + ' pcs).\n' + url + '\n\nFirst come, first served.\n\nMatthew\'s Fig Supply Co.'
             : 'Kedves ' + row[3] + '!\n\nJó hír: a(z) ' + sn + ' ' + row[2] + ' újra kapható (' + item.qty + ' db).\n' + url + '\n\nAki előbb rendel, azé.\n\nMatthew\'s Fig Supply Co.'),
-        { name: "Matthew's Fig Supply Co.", replyTo: prop_('OWNER_EMAIL', SELLER.email) });
-      sh.getRange(r + 1, 7, 1, 2).setValues([['értesítve', now]]);
+        { name: MARKA, replyTo: ELADO.email });
+      sh.getRange(r + 1, 4, 1, 5).setValues([['', '(törölve)', row[5], 'értesítve', now]]);   // az értesítés után a nevet és a címet nem őrizzük
     } else if (now - new Date(row[0]) > 365 * 864e5) {
-      sh.getRange(r + 1, 5, 1, 4).setValues([['(törölve)', row[5], 'lejárt', now]]);
+      sh.getRange(r + 1, 4, 1, 5).setValues([['', '(törölve)', row[5], 'lejárt', now]]);
     }
   }
 }
@@ -245,8 +237,8 @@ function payText_(o, en) {
   var acc = prop_('BANK_ACCOUNT'), bank = prop_('BANK_NAME');
   switch (o.pay) {
     case 'transfer': return en
-      ? 'Please transfer ' + ft_(o.total) + ' to ' + SELLER.name + (bank ? ' (' + bank + ')' : '') + ', account ' + acc + ', reference: ' + o.no + '. We ship once the payment arrives.'
-      : 'Kérjük, utald át a ' + ft_(o.total) + ' összeget: kedvezményezett ' + SELLER.name + (bank ? ' (' + bank + ')' : '') + ', számlaszám ' + acc + ', közlemény: ' + o.no + '. A terméket a jóváírás után adjuk fel.';
+      ? 'Please transfer ' + ft_(o.total) + ' to ' + ELADO.nev + (bank ? ' (' + bank + ')' : '') + ', account ' + acc + ', reference: ' + o.no + '. We ship once the payment arrives.'
+      : 'Kérjük, utald át a ' + ft_(o.total) + ' összeget: kedvezményezett ' + ELADO.nev + (bank ? ' (' + bank + ')' : '') + ', számlaszám ' + acc + ', közlemény: ' + o.no + '. A terméket a jóváírás után adjuk fel.';
     case 'card': return en
       ? 'We will send you a link to Stripe\'s secure payment page in a separate e-mail. Your card details never reach us.'
       : 'A Stripe biztonságos fizetőoldalának linkjét külön e-mailben küldjük. A kártyaadataid hozzánk nem jutnak el.';
@@ -284,14 +276,15 @@ function sendConfirmation_(o) {
     '<p style="border:1px solid #e7c4c4;background:#fff7f6;padding:10px 12px;border-radius:8px;font-size:13px"><b>' +
     (en ? 'Warning! Not suitable for children under 3 years. Contains small parts – choking hazard.' : 'Figyelem! 3 éven aluli gyermekeknek nem adható. Apró alkatrészeket tartalmaz – fulladásveszély.') + '</b><br>' +
     (en ? 'Manufacturer: ' : 'Gyártó: ') + esc_((m.name || 'LEGO A/S') + ', ' + (en ? (m.address_en || m.address) : (m.address || 'Aastvej 1, 7190 Billund, Dánia')) + ' · ' + (m.web || 'www.lego.com/service')) + '</p>' +
-    '<p style="font-size:13px;color:#5e6253">' + esc_(SELLER.name) + ' (' + esc_(SELLER.brand) + ') · ' + esc_(SELLER.address) + ' · ' +
-    (en ? 'Reg. no. ' : 'Nyilvántartási szám: ') + SELLER.regNo + ' · ' + (en ? 'Tax no. ' : 'Adószám: ') + SELLER.taxNo + ' · ' + SELLER.email + ' · ' + SELLER.phone + '<br>' +
+    '<p style="font-size:13px;color:#5e6253">' + esc_(ELADO.nev) + ' (' + esc_(MARKA) + ') · ' + esc_(ELADO.cim) + ' · ' +
+    (en ? 'Reg. no. ' : 'Nyilvántartási szám: ') + esc_(ELADO.nyilv) + ' · ' + (en ? 'Tax no. ' : 'Adószám: ') + esc_(ELADO.ado) + ' · ' + esc_(ELADO.email) + ' · ' + esc_(ELADO.tel) + '<br>' +
+    (masLebonyolito_() ? (en ? 'The sender on the parcel may be ' + esc_(masLebonyolito_()) + ', who ships our orders.' : 'A csomagon feladóként ' + esc_(masLebonyolito_()) + ' szerepelhet: ők adják fel a rendeléseinket.') + '<br>' : '') +
     (en ? 'Attached: our Terms and Conditions (in Hungarian).' : 'Melléklet: Általános Szerződési Feltételek (ÁSZF).') + '</p></div>';
   var attachments = [];
-  try { attachments.push(aszfPdf_()); } catch (err) { console.error('ÁSZF PDF hiba', err); }
+  try { attachments.push(aszfPdf_()); } catch (err) { hiba_('ÁSZF PDF', err); }
   GmailApp.sendEmail(o.cust.email, (en ? 'Order received: ' : 'Rendelés visszaigazolása: ') + o.no + " – Matthew's Fig Supply Co.",
     orderText_(o, en) + '\n\n' + payText_(o, en), {
-      htmlBody: html, name: "Matthew's Fig Supply Co.", replyTo: prop_('OWNER_EMAIL', SELLER.email), attachments: attachments });
+      htmlBody: html, name: MARKA, replyTo: ELADO.email, attachments: attachments });
 }
 
 /** Az aktuális ÁSZF (matthewsfigs.hu/aszf.html) PDF-ben – mindig a weboldalon érvényes szöveg. */
