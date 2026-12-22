@@ -43,7 +43,8 @@ jobs:
         run: |
           git config user.name "packages-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/p
+          git add -A data/p
+          git add -A data/t 2>/dev/null || true   # nyilvános csomagkövetés, a törölt fájlokkal együtt
           git diff --cached --quiet && exit 0
           git commit -q -m "Csomagállapotok frissítése $(date -u +%F' '%H:%M)"
           for i in 1 2 3 4; do

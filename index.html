@@ -12,7 +12,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612041100">
+<link rel="stylesheet" href="style.css?v=202612221000">
+<script>/* a régi „Így rendelhetsz” rész külön oldalra költözött */
+(function () { var f = function () { if (location.hash === "#rendeles") location.replace("rendeles.html"); }; f(); addEventListener("hashchange", f); })();</script>
 </head>
 <body data-page="home">
 
@@ -27,7 +29,7 @@
       <a href="figurak.html" class="nav__main" data-i18n="nav.figs">Figurák</a>
       <a href="#rolunk" data-i18n="nav.about">Rólunk</a>
       <a href="#beszerzes" data-i18n="nav.sourcing">Beszerzés</a>
-      <a href="#rendeles" data-i18n="nav.order">Rendelés</a>
+      <a href="rendeles.html" data-i18n="nav.order">Rendelés</a>
       <a href="#kapcsolat" data-i18n="nav.contact">Kapcsolat</a>
     </nav>
     <a class="inv-btn" href="befektetoknek.html" aria-label="Befektetőknek" title="Befektetőknek" data-i18n="nav.inv">Befektetőknek</a>
@@ -162,21 +164,6 @@
   </div>
 </section>
 
-<section class="order" id="rendeles">
-  <div class="wrap">
-    <h2 data-i18n="ord.title">Így rendelhetsz</h2>
-    <ol class="steps">
-      <li><b data-i18n="ord.s1t">Válassz</b><span data-i18n="ord.s1">Böngészd a kínálatot itt a weboldalon.</span></li>
-      <li><b data-i18n="ord.s2t">Rendelj</b><span data-i18n="ord.s2">Kattints a termékre, és Messengeren lefoglaljuk neked.</span></li>
-      <li><b data-i18n="ord.s3t">Megkapod</b><span data-i18n="ord.s3">Gondos csomagolás, postázás vagy személyes átvétel Budapesten.</span></li>
-    </ol>
-    <div class="order__cta">
-      <a class="btn btn--gold" href="szettek.html" data-i18n="ord.bl">Kínálat</a>
-      <a class="btn btn--line" href="https://m.me/100091130775442" target="_blank" rel="noopener" data-request data-i18n="ord.msg">Figurák rendelése</a>
-    </div>
-  </div>
-</section>
-
 <footer class="foot" id="kapcsolat">
   <div class="wrap foot__in">
     <div>
@@ -187,6 +174,7 @@
       <p><b>Csikós Máté</b> (tulajdonos)<br><a href="tel:+36203133292">+36&nbsp;20&nbsp;313&nbsp;3292</a></p>
       <p>Bartók Béla út 10–12.<br>1111 Budapest</p>
       <p><a href="https://www.facebook.com/profile.php?id=100091130775442" target="_blank" rel="noopener">Facebook</a> · <a href="https://m.me/100091130775442" target="_blank" rel="noopener">Messenger</a></p>
+      <p><a href="rendeles.html" data-i18n="foot.order">Rendelés és csomagkövetés</a></p>
       <p><a href="befektetoknek.html" class="foot__inv" data-i18n="foot.inv">Befektetőknek</a></p>
       <p class="foot__legal"><a href="aszf.html" data-i18n="foot.aszf">ÁSZF</a> · <a href="adatkezeles.html" data-i18n="foot.privacy">Adatkezelés</a> · <a href="impresszum.html" data-i18n="foot.imprint">Impresszum</a></p>
     </div>
@@ -195,7 +183,7 @@
 </footer>
 
 <script src="shop.js?v=202611091850"></script>
-<script src="app.js?v=202612041100"></script>
+<script src="app.js?v=202612221000"></script>
 <script src="request.js?v=202611091850" defer></script>
 <script src="anim.js?v=202611091850" defer></script>
 </body>

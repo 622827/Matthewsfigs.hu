@@ -8,11 +8,23 @@ címzetteket és a csomagszámokat):
         0..31   AES-256-GCM kulcs
         32..47  fájlazonosító  ->  data/p/<id>.json
 
+Nyilvános csomagkövetés (rendeles.html): minden csomagszámhoz és rendelésszámhoz külön, kis
+titkosított fájl készül, amelynek a kulcsa maga a szám (ugyanaz a séma, külön sóval):
+
+    PBKDF2-SHA256(normalizált szám, TRACK_SALT, 600 000 kör) -> 48 bájt  ->  data/t/<id>.json
+
+    A számok végigpróbálgatással kitalálhatók, ezért ezt a tartalmat NYILVÁNOSNAK kell tekinteni:
+    csak a TRACK_KEYS mezői kerülhetnek bele (állapot, státuszkódok idővel, automaták azonosítója) –
+    név, telefon, e-mail, cím, megjegyzés, tétel, ár, üzenet és felhasználónév soha.
+
 Környezeti változók (GitHub Secrets):
     PKG_PASSWORD                       – a csomagoldal jelszava
     FOXPOST_USER, FOXPOST_PASS, FOXPOST_APIKEY – Foxpost üzleti fiók (Beállítások)
     PKG_CMD (opcionális)               – parancs a weboldalról / Gmail-importból:
-        "enc:<iv>.<ct>"  titkosított JSON {"add":[{"code","note","src"}], "remove":[code], "note":{code:note}}
+        "enc:<iv>.<ct>"  titkosított JSON {"add":[{"code","note","src"}], "remove":[code], "note":{code:note},
+                         "gh":"kulcs", "shop":{"addr","lat","lng"} (a raktár helye a térképhez; üres érték = törlés),
+                         "aut":{code:automata-azonosító} (célautomata utólag),
+                         "dropped":{code:{"at":ISO idő,"apm":place_id}} (beraktuk az automatába; null = visszavonás)}
         vagy sima szöveg: soronként egy csomagszám, utána opcionálisan " | megjegyzés"
 
 Kézi használat:
@@ -22,13 +34,18 @@ Kézi használat:
 import base64, hashlib, json, os, re, sys, time, urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 SALT = b"matthewsfigs.hu/packages/v1"
+TRACK_SALT = b"matthewsfigs.hu/track/v1"            # nyilvános csomagkövetés (data/t)
 INBOX_SALT = b"matthewsfigs.hu/packages/inbox-v1"   # csak parancsok titkosítására (Gmail-import)
 ROUNDS = 600_000
 OUT = Path(__file__).resolve().parent.parent / "data" / "p"
+TRACK_OUT = OUT.parent / "t"
+TRACK_DAYS = 30                                       # ennyi napig kereshető a lezárt csomag
+TRACK_KEYS = {"v", "kind", "stage", "history", "dest", "drop", "parcel", "updated"}
 API = os.environ.get("FOXPOST_API", "https://webapi.foxpost.hu/api")
 
 FINAL = {"RECEIVE", "HDRECEIVE", "RETURNDELIVERED", "BACKTOSENDER", "DESTROYED"}
@@ -92,6 +109,39 @@ def parse_cmd(key, raw, ikey=None):
     return {"add": add}
 
 
+def when(d):
+    """Időpont időzónával; a Foxpost időzóna nélküli ideje magyar idő. Ha nem értelmezhető: None."""
+    try:
+        t = datetime.fromisoformat(str(d))
+    except ValueError:
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=ZoneInfo("Europe/Budapest"))
+
+
+def foxpost_events(p):
+    return [h for h in p.get("history") or [] if h.get("s") and h["s"] != "CREATE"]
+
+
+def valid_drop(p, v):
+    """„Beraktam az automatába” – az idő nem lehet jövőbeli (5 perc óraeltérés belefér) és a csomag létrejötte előtti."""
+    if not isinstance(v, dict) or not isinstance(v.get("at"), str) or not re.search(r"(?:Z|[+-]\d\d:\d\d)$", v["at"]):
+        return None
+    at, apm = when(v["at"]), str(v.get("apm") or "")
+    if at is None or not re.fullmatch(r"\d{1,10}", apm) or foxpost_events(p) or p.get("status") not in (None, "CREATE"):
+        return None
+    made = [t for t in [when(p.get("added"))] + [when(h.get("d")) for h in p.get("history") or []] if t]
+    if at > now() + timedelta(minutes=5) or (made and at < min(made).replace(second=0, microsecond=0)):
+        return None
+    return {"at": min(at, now()).astimezone(timezone.utc).replace(microsecond=0).isoformat(), "apm": apm}
+
+
+def valid_shop(s):
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+    return (isinstance(s, dict) and isinstance(s.get("addr"), str) and 0 < len(s["addr"].strip()) <= 200
+            and num(s.get("lat")) and num(s.get("lng"))
+            and 45.5 <= s["lat"] <= 48.8 and 15.9 <= s["lng"] <= 23.1)      # nagyjából Magyarország
+
+
 def apply_cmd(data, cmd):
     pk = {p["code"]: p for p in data["packages"]}
     changed = False
@@ -119,6 +169,31 @@ def apply_cmd(data, cmd):
         else:
             data.pop("gh", None)
         changed = True
+    for code, aut in (cmd["aut"].items() if isinstance(cmd.get("aut"), dict) else []):   # célautomata kézzel megadva
+        code = norm(code)
+        if code in pk and not aut and "aut" in pk[code]:
+            del pk[code]["aut"]
+            changed = True
+        elif code in pk and isinstance(aut, (str, int)) and locker_id(aut, True):
+            pk[code]["aut"] = locker_id(aut, True)
+            changed = True
+    for code, v in (cmd["dropped"].items() if isinstance(cmd.get("dropped"), dict) else []):   # beraktuk az automatába
+        p = pk.get(norm(code))
+        if p is None:
+            continue
+        if v is None:
+            changed |= p.pop("dropped", None) is not None
+        elif valid_drop(p, v):
+            p["dropped"] = valid_drop(p, v)
+            changed = True
+    if "shop" in cmd:                       # a saját raktár helye a térképhez (titkosítva marad a listában)
+        shop = cmd["shop"]
+        if shop is None or shop == "" or shop == {}:
+            data.pop("shop", None)
+            changed = True
+        elif valid_shop(shop):
+            data["shop"] = {"addr": shop["addr"].strip(), "lat": float(shop["lat"]), "lng": float(shop["lng"])}
+            changed = True
     rm = {norm(c) for c in cmd.get("remove", [])}
     if rm:
         before = len(data["packages"])
@@ -280,7 +355,8 @@ def create_parcels(key, data, jobs):
         note = j.get("note") or j.get("nev", "")
         if not any(p["code"] == code for p in data["packages"]):
             data["packages"].append({"code": code, "note": note, "src": "címke", "added": now().isoformat(),
-                                     "status": "CREATE", **({"bl": str(j["bl"])} if j.get("bl") else {})})
+                                     "status": "CREATE", **({"bl": str(j["bl"])} if j.get("bl") else {}),
+                                     **({"aut": str(j["aut"])} if j.get("aut") else {})})
         if j.get("bl"):
             data.setdefault("blDone", {})[str(j["bl"])] = code
         pdf = None
@@ -391,6 +467,128 @@ def bl_sync(data):
     print(f"BrickLink: {len(out)} nyitott rendelés.")
 
 
+# ---------- nyilvános csomagkövetés ----------
+# a státuszkódok csoportjai – ugyanaz, mint a terkep.js-ben (DROPPED: mi jelöltük, hogy az automatában van)
+T_ORIGIN = {"DROPPED", "C2CIN", "MPSIN", "C2BIN", "WBXIN"}
+T_TODEPO = {"OPEROUT", "COLLECTED", "COLLECTSENT", "WBXOUT"}
+T_DEPO = {"SORTIN", "INWAREHOUSE", "HDDEPO", "MISSORT"}
+T_TOLOCK = {"SORTOUT", "HDSENT", "HDINTRANSIT", "HDCOURIER", "RESENT", "REDIRECT", "PREREDIRECT"}
+T_LOCKER = {"OPERIN", "EXTOPERIN", "PREPAREDFORPD"}
+T_DONE = {"RECEIVE", "HDRECEIVE"}
+T_BACK = {"RETURNDELIVERED", "BACKTOSENDER", "RETURN", "RETURNED", "RETURNCOURIER", "EXTRETURN", "HDRETURN"}
+T_PROBLEM = {"OVERTIMEOUT", "OVERTIMED", "HDUNDELIVERABLE", "BACKLOGINFULL", "BACKLOGINFAIL", "EMPTYSLOT", "DESTROYED"}
+
+
+def track_norm(number):
+    """Ugyanaz, mint a rendeles.js norm() függvénye: szóköz, kötőjel, # és a BL előtag nem számít."""
+    s = re.sub(r"[^A-Z0-9]", "", str(number or "").upper())
+    return re.sub(r"^(?:BRICKLINK|BL)(?=\d)", "", s)
+
+
+def track_derive(number):
+    return hashlib.pbkdf2_hmac("sha256", number.encode(), TRACK_SALT, ROUNDS, 48)
+
+
+def track_stage(status):
+    for stage, codes in (("drop", T_ORIGIN), ("todepot", T_TODEPO), ("depot", T_DEPO), ("tolocker", T_TOLOCK),
+                         ("locker", T_LOCKER), ("done", T_DONE), ("back", T_BACK), ("problem", T_PROBLEM)):
+        if status in codes:
+            return stage
+    return "label" if not status or status == "CREATE" else "transit"
+
+
+def locker_id(v, own=False):
+    """Automata azonosítója (pl. hu5689 vagy 1568263). A Foxpost állapotaiban lévő 1–3 jegyű értékről nem
+    tudni biztosan, hogy az-e; amit mi választottunk ki (own), az igen."""
+    v = str(v or "").strip()
+    return v if re.fullmatch(r"[A-Za-z]{1,4}\d{1,8}|\d{%d,10}" % (1 if own else 4), v) else None
+
+
+def track_parcel(p):
+    """Egy csomag nyilvános adatai. A Foxpost szövegeit (sn, n) szándékosan nem másoljuk: csak a kód és az idő megy át."""
+    hs, hist, status = list(p.get("history") or []), [], p.get("status")
+    mark = p.get("dropped")
+    if mark:                                   # a bejelölt feladás eseményként; a Foxpost eseménye felülírja
+        fox = foxpost_events(p)
+        first = when(fox[-1].get("d")) if fox else None
+        if not any(h["s"] in T_ORIGIN for h in fox) and not (first and first < when(mark["at"])):
+            k = next((i for i, h in enumerate(hs) if h.get("s") == "CREATE"), len(hs))
+            hs.insert(k, {"s": "DROPPED", "d": mark["at"], "st": mark["apm"]})
+        if not fox and status in (None, "CREATE"):
+            status = "DROPPED"
+    for h in hs:
+        s, d = str(h.get("s") or ""), str(h.get("d") or "")
+        if re.fullmatch(r"[A-Z0-9_]{2,24}", s) and re.fullmatch(r"\d{4}-\d\d-\d\d[T ][\d:.]{5,12}(?:Z|[+-]\d\d:?\d\d)?", d):
+            hist.append({"s": s, "d": d})
+    at = lambda codes, seq: next((h.get("st") for h in seq if h.get("s") in codes), None)
+    out = {"v": 1, "stage": track_stage(status), "history": hist[:30]}
+    dest = locker_id(p.get("aut"), True) or locker_id(at(T_LOCKER | T_DONE, hs))
+    drop = (locker_id(mark["apm"], True) if mark else None) or locker_id(at(T_ORIGIN, hs[::-1])) or locker_id(at(T_TODEPO, hs[::-1]))   # „feladva” esemény nem mindig van
+    if dest:
+        out["dest"] = dest
+    if drop:
+        out["drop"] = drop
+    return out
+
+
+def track_wanted(data):
+    """{normalizált szám: nyilvános tartalom} – csomagszám és rendelésszám szerint."""
+    want, lim = {}, now() - timedelta(days=TRACK_DAYS)
+    expired = set()
+    for p in data["packages"]:
+        orders = [track_norm(x) for x in (p.get("bl"), p.get("ord")) if x]
+        if p.get("final") and p.get("finalAt") and datetime.fromisoformat(p["finalAt"]) < lim:
+            expired.update(orders)
+            continue
+        base, tail = track_parcel(p), norm(p["code"])[-4:]
+        for o in orders:
+            want[o] = {**base, "kind": "order", "parcel": tail}
+        for c in {track_norm(p["code"]), track_norm(p.get("clFox"))} - {""}:
+            want[c] = {**base, "kind": "parcel"}
+    for o in data.get("orders") or []:         # nyitott BrickLink rendelés, csomag nélkül
+        n = track_norm(o.get("id"))
+        if n and n not in want and n not in expired:
+            want[n] = {"v": 1, "kind": "order", "history": [],
+                       "stage": "packed" if o.get("status") in ("PACKED", "READY") or n in (data.get("blDone") or {}) else "order"}
+    return {k: v for k, v in want.items() if len(k) >= 5}
+
+
+def track_sync(data, out=None):
+    """data/t frissítése. Csak azt a fájlt írja újra, amelynek a tartalma változott; a lejártakat törli.
+    Igazat ad vissza, ha az azonosítók gyorsítótára (data["trk"], a titkosított listában) változott."""
+    out = Path(out or TRACK_OUT)
+    want, cache = track_wanted(data), data.get("trk") or {}
+    ids, new, wrote = set(), {}, 0
+    for num, pub in want.items():
+        raw = base64.b64decode(cache[num]) if num in cache else track_derive(num)
+        new[num] = base64.b64encode(raw).decode()
+        key, fid = raw[:32], raw[32:].hex()
+        ids.add(fid)
+        if not set(pub) <= TRACK_KEYS:
+            raise ValueError("nem engedélyezett mező")
+        f, old = out / f"{fid}.json", None
+        if f.exists():
+            try:
+                b = json.loads(f.read_text())
+                old = json.loads(AESGCM(key).decrypt(base64.b64decode(b["iv"]), base64.b64decode(b["ct"]), None))
+            except Exception:
+                old = None
+        if old and {k: v for k, v in old.items() if k != "updated"} == pub:
+            continue
+        iv, ct = seal(key, {**pub, "updated": now().isoformat()})
+        out.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps({"v": 1, "iv": base64.b64encode(iv).decode(), "ct": base64.b64encode(ct).decode()}))
+        wrote += 1
+    gone = [f for f in out.glob("*.json") if f.stem not in ids] if out.exists() else []
+    for f in gone:
+        f.unlink()
+    if wrote or gone:
+        print(f"Csomagkövetés: {wrote} fájl írva, {len(gone)} törölve.")
+    changed = new != (data.get("trk") or {})
+    data["trk"] = new
+    return changed
+
+
 def main():
     pw = os.environ.get("PKG_PASSWORD", "").strip()
     if not pw:
@@ -413,12 +611,17 @@ def main():
     cancel_parcels(key, data, cmd.get("cancel"))
     bl_sync(data)
     refresh(data)
+    try:
+        trk = track_sync(data)
+    except Exception as e:                  # a nyilvános követés hibája ne állítsa meg a csomagfigyelőt
+        print(f"A csomagkövetés frissítése nem sikerült ({type(e).__name__}).")
+        trk = False
     # a "checked" mezőkön kívül változott-e valami?
     strip = lambda ps: json.dumps([{k: v for k, v in p.items() if k != "checked"} for p in ps or []],
                                   sort_keys=True, ensure_ascii=False)
     changed = strip(json.loads(old)) != strip(data["packages"]) or old_orders != json.dumps(data.get("orders"), sort_keys=True)
     stale = not old_checked or datetime.fromisoformat(old_checked) < now() - timedelta(hours=3)
-    if changed or stale or cmd or os.environ.get("PKG_FORCE") == "true":
+    if changed or stale or cmd or trk or os.environ.get("PKG_FORCE") == "true":
         save(key, fid, data)
         print("Mentve." if changed else "Mentve (időbélyeg).")
     else:

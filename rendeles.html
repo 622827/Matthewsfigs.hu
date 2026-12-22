@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hol tart a rendelésem? – Matthew's Fig Supply Co.</title>
+<meta name="description" content="Csomagkövetés csomagszámmal vagy rendelési számmal, és lépésről lépésre: így rendelhetsz a Matthew's Fig Supply Co.-tól.">
+<meta property="og:title" content="Hol tart a rendelésem? – Matthew's Fig Supply Co.">
+<meta property="og:description" content="Írd be a csomagszámot vagy a rendelési számot, és megmutatjuk, hol jár a csomagod.">
+<meta property="og:image" content="https://matthewsfigs.hu/assets/hero.jpg">
+<link rel="icon" href="assets/logo-round.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=202612221000">
+<link rel="stylesheet" href="raktar.css?v=202612221000">
+<style>
+  [hidden]{display:none!important}
+  .cat-hero{padding:48px 0 36px}
+  .trk__note{margin:14px 0 0;font-size:15px;max-width:62ch}
+  .trk__note b{color:var(--gold)}
+  .trk__note a{color:var(--gold);font-weight:700}
+  .rk{padding:36px 0 72px}
+  .rk h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:18px}
+  .rk .whd__body{grid-template-columns:minmax(0,1fr) 340px}
+  .rk .whd__stage::before{content:"";display:block;padding-top:62%}
+  #rkBox{scroll-margin-top:84px}
+  .rk #whSvg{position:absolute;inset:0;height:100%}
+  .rk__top{position:absolute;inset:12px 12px auto;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+  .rk__top > *{pointer-events:auto}
+  .rk__stock{margin:0;background:rgba(255,253,244,.9);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--muted)}
+  .rk__stock b{color:var(--green)}
+  .rk__btns{display:flex;gap:6px;margin-left:auto}
+  .wh-n .rk__stock{background:rgba(8,26,15,.78);border-color:rgba(255,205,3,.22);color:rgba(247,243,227,.8)} .wh-n .rk__stock b{color:var(--gold)}
+  .rk .wh-it{cursor:default;pointer-events:none}
+  .rk__side{border-left:1.5px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:12px;background:var(--card);min-width:0}
+  .wh-n .rk__side{background:#0e2918;border-color:rgba(247,243,227,.12)}
+  .rk__steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .rk__steps button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 12px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;font:15px/1.4 var(--body);color:var(--muted);cursor:pointer}
+  .rk__steps button:hover{border-color:var(--gold)}
+  .rk__steps i{grid-row:span 2;display:grid;place-items:center;align-self:start;width:34px;height:34px;border-radius:9px;background:var(--cream);color:var(--green);font:800 17px var(--display);font-style:normal}
+  .rk__steps b{font-family:var(--display);font-size:18px;color:var(--green);line-height:1.2}
+  .rk__steps button[aria-current]{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,205,3,.35)}
+  .rk__steps button[aria-current] i{background:var(--gold)}
+  .wh-n .rk__steps button{background:#12321b;border-color:rgba(247,243,227,.16);color:rgba(247,243,227,.75)} .wh-n .rk__steps b{color:var(--cream)}
+  .wh-n .rk__steps button[aria-current]{border-color:var(--gold)}
+  .rk__txt{display:none}
+  .rk__small{margin:0;font-size:12.5px;color:var(--muted)} .wh-n .rk__small{color:rgba(247,243,227,.65)}
+  .rk .order__cta{margin-top:22px}
+  .rk__soon{margin:18px 0 0;font-size:16px;color:var(--green)}
+  /* találat */
+  .rk__res{display:grid;gap:10px;align-content:start}
+  .rk__res h2{font-size:27px;margin:0;line-height:1.15}
+  .rk__res p{margin:0;font-size:15px;color:var(--ink)}
+  .rk__res .rk__no{font-size:13px;font-weight:700;color:var(--muted);overflow-wrap:anywhere}
+  .rk__res .rk__small{font-size:12.5px;color:var(--muted)}
+  .rk__when{font-weight:700;color:var(--green)!important}
+  .rk__hist{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13.5px}
+  .rk__hist li{display:grid;grid-template-columns:108px minmax(0,1fr);gap:8px;border-top:1px solid var(--line);padding-top:6px;color:var(--ink)}
+  .rk__hist time{color:var(--muted);font-variant-numeric:tabular-nums}
+  .rk__hist li:first-child span{font-weight:700;color:var(--green)}
+  .rk__res h3{font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+  .rk__links{display:flex;flex-wrap:wrap;gap:8px}
+  .rk__links .btn{padding:9px 16px;font-size:14px;box-shadow:none}
+  .wh-n .rk__res h2,.wh-n .rk__res p,.wh-n .rk__hist li,.wh-n .rk__hist li:first-child span,.wh-n .rk__when{color:var(--cream)!important}
+  .wh-n .rk__res .rk__no,.wh-n .rk__hist time,.wh-n .rk__res h3{color:rgba(247,243,227,.65)!important}
+  .wh-n .rk__hist li{border-color:rgba(247,243,227,.14)}
+  .rk .whd__track{border-top:1.5px solid var(--line);padding:20px 18px 16px}
+  .rk .whmap__map{height:380px}
+  @media (max-width:980px){
+    .rk .whd__body{grid-template-columns:1fr}
+    .rk__side{border-left:0;border-top:1.5px solid var(--line)}
+    .is-found .rk__side{order:-1;border-top:0;border-bottom:1.5px solid var(--line)}
+  }
+  @media (max-width:760px){
+    .cat-hero{padding:34px 0 28px}
+    .rk{padding:22px 0 52px}
+    .rk .whmap__map{height:320px}
+    .rk__side{padding:12px}
+    .rk__stock{font-size:12px;padding:5px 11px;max-width:60%;border-radius:14px}
+    .rk__steps{grid-template-columns:repeat(5,auto);gap:4px}
+    .rk__steps button{grid-template-columns:1fr;justify-items:center;text-align:center;gap:5px;padding:9px 3px;border-radius:12px;height:100%}
+    .rk__steps button span{display:none}
+    .rk__steps i{grid-row:auto;width:28px;height:28px;font-size:15px}
+    .rk__steps b{font-family:var(--body);font-size:clamp(9.5px,2.75vw,12px);font-weight:700}
+    .rk .wh__steps li{font-size:clamp(9.5px,2.7vw,12px)}
+    .rk__txt{display:block;margin:0;font-size:15px;min-height:3em;color:var(--ink)} .wh-n .rk__txt{color:var(--cream)}
+  }
+</style>
+</head>
+<body data-page="order">
+
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="index.html">
+      <img src="assets/logo-round.png" alt="" width="44" height="44">
+      <span>Matthew's <em>Fig Supply Co.</em></span>
+    </a>
+    <nav class="nav">
+      <a href="szettek.html" class="nav__main" data-i18n="nav.sets">Szettek</a>
+      <a href="figurak.html" class="nav__main" data-i18n="nav.figs">Figurák</a>
+      <a href="index.html#rolunk" data-i18n="nav.about">Rólunk</a>
+      <a href="index.html#beszerzes" data-i18n="nav.sourcing">Beszerzés</a>
+      <a href="rendeles.html" class="is-current" aria-current="page" data-i18n="nav.order">Rendelés</a>
+      <a href="index.html#kapcsolat" data-i18n="nav.contact">Kapcsolat</a>
+    </nav>
+    <a class="inv-btn" href="befektetoknek.html" aria-label="Befektetőknek" title="Befektetőknek" data-i18n="nav.inv">Befektetőknek</a>
+    <button class="lang" id="langBtn" aria-label="Nyelv / Language">EN</button>
+  </div>
+</header>
+
+
+<section class="cat-hero">
+  <div class="wrap">
+    <p class="kicker" data-i18n="trk.kicker">Rendelés</p>
+    <h1 data-i18n="trk.title">Hol tart a rendelésem?</h1>
+    <p class="cat-hero__lead" data-i18n="trk.lead">Írd be a csomagszámot vagy a rendelési számot, és megmutatjuk, hol jár a csomagod.</p>
+    <form class="bigsearch" id="trkForm" role="search">
+      <input id="trkNo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" required placeholder="Csomagszám vagy rendelési szám" data-i18n-ph="trk.ph" aria-label="Csomagszám vagy rendelési szám" data-i18n-aria="trk.ph">
+      <button class="btn btn--gold" id="trkGo" type="submit" data-i18n="trk.go">Megnézem</button>
+    </form>
+    <p class="trk__note" id="trkNote" role="status" hidden></p>
+  </div>
+</section>
+
+<section class="rk" id="rk">
+  <div class="wrap">
+    <h2 id="rkTitle" data-i18n="ord.title">Így rendelhetsz</h2>
+    <div class="whd" id="rkBox">
+      <div class="whd__body">
+        <div class="whd__stage" id="rkStage">
+          <div class="rk__top">
+            <p class="rk__stock" id="rkStock" hidden></p>
+            <div class="rk__btns" role="group" aria-label="A kép vezérlői" data-i18n-aria="rk.ctrl">
+              <button class="whd__btn" id="rkPlay" type="button" title="Mozgás leállítása" aria-label="Mozgás leállítása"></button>
+              <button class="whd__btn" id="rkNight" type="button" aria-pressed="false" title="Éjszakai nézet" aria-label="Éjszakai nézet" data-i18n-aria="rk.night"></button>
+            </div>
+          </div>
+          <svg id="whSvg" viewBox="0 92 908 563" role="img" aria-label="Rajz a raktárunkról: polcok, csomagolóasztal, dokkok, kamionok és csomagautomata" data-i18n-aria="rk.svg"></svg>
+          <div class="whd__map">
+            <button type="button" data-zoom="in" data-ic="plus" title="Nagyítás" aria-label="Nagyítás" data-i18n-aria="rk.in"></button>
+            <button type="button" data-zoom="out" data-ic="minus" title="Kicsinyítés" aria-label="Kicsinyítés" data-i18n-aria="rk.out"></button>
+            <button type="button" data-zoom="reset" data-ic="reset" title="Az egész raktár" aria-label="Az egész raktár" data-i18n-aria="rk.reset"></button>
+          </div>
+        </div>
+        <div class="rk__side">
+          <div id="rkHow">
+            <ol class="rk__steps" id="rkSteps" aria-label="Egy rendelés lépései" data-i18n-aria="rk.steps">
+              <li><button type="button"><i aria-hidden="true">1</i><b data-i18n="ord.s1t">Válassz</b><span data-i18n="ord.s1">Böngészd a kínálatot itt a weboldalon.</span></button></li>
+              <li><button type="button"><i aria-hidden="true">2</i><b data-i18n="ord.s2t">Rendelj</b><span data-i18n="ord.s2">Kattints a termékre, és Messengeren lefoglaljuk neked.</span></button></li>
+              <li><button type="button"><i aria-hidden="true">3</i><b data-i18n="ord.s3pt">Csomagoljuk</b><span data-i18n="ord.s3p">Gondos csomagolás, a figurákat egyenként átnézzük.</span></button></li>
+              <li><button type="button"><i aria-hidden="true">4</i><b data-i18n="ord.s4t">Feladjuk</b><span data-i18n="ord.s4">Foxpost-csomagautomatába küldjük. Ha személyesen veszed át, ez a lépés kimarad.</span></button></li>
+              <li><button type="button"><i aria-hidden="true">5</i><b data-i18n="ord.s3t">Megkapod</b><span data-i18n="ord.s5">Átveszed a Foxpost-automatából vagy személyesen Budapesten.</span></button></li>
+            </ol>
+          </div>
+          <p class="rk__txt" id="rkTxt" aria-live="polite"></p>
+          <div class="rk__res" id="rkRes" hidden></div>
+          <p class="rk__small" data-i18n="ord.note">A kép illusztráció, nem kamerakép.</p>
+        </div>
+      </div>
+      <div class="whd__track" id="rkTrack" hidden><div id="rkLine"></div><div class="whmap" id="rkMap"></div></div>
+    </div>
+    <p class="rk__soon" id="rkSoon"><b data-i18n="news.title">Január 5-től indul a webshopunk!</b> <span data-i18n="news.lead">Hamarosan közvetlenül itt, a weboldalon is rendelhetsz, így nem kell külön írnod nekünk Facebookon.</span></p>
+    <div class="order__cta">
+      <a class="btn btn--gold" href="szettek.html" data-i18n="ord.bl">Kínálat</a>
+      <a class="btn btn--line" href="https://m.me/100091130775442" target="_blank" rel="noopener" data-request data-i18n="ord.msg">Figurák rendelése</a>
+    </div>
+  </div>
+</section>
+
+<footer class="foot" id="kapcsolat">
+  <div class="wrap foot__in">
+    <div>
+      <img src="assets/logo-round.png" alt="Matthew's Fig Supply Co." width="88" height="88">
+    </div>
+    <div>
+      <h3 data-i18n="foot.contact">Kapcsolat</h3>
+      <p><b>Csikós Máté</b> (tulajdonos)<br><a href="tel:+36203133292">+36&nbsp;20&nbsp;313&nbsp;3292</a></p>
+      <p>Bartók Béla út 10–12.<br>1111 Budapest</p>
+      <p><a href="https://www.facebook.com/profile.php?id=100091130775442" target="_blank" rel="noopener">Facebook</a> · <a href="https://m.me/100091130775442" target="_blank" rel="noopener">Messenger</a></p>
+      <p><a href="rendeles.html" data-i18n="foot.order">Rendelés és csomagkövetés</a></p>
+      <p><a href="befektetoknek.html" class="foot__inv" data-i18n="foot.inv">Befektetőknek</a></p>
+      <p class="foot__legal"><a href="aszf.html" data-i18n="foot.aszf">ÁSZF</a> · <a href="adatkezeles.html" data-i18n="foot.privacy">Adatkezelés</a> · <a href="impresszum.html" data-i18n="foot.imprint">Impresszum</a></p>
+    </div>
+    <p class="legal" data-i18n="foot.legal">A LEGO® a LEGO Group védjegye, amely nem szponzorálja, nem engedélyezi és nem támogatja ezt az oldalt.</p>
+  </div>
+</footer>
+
+<script src="shop.js?v=202611091850"></script>
+<script src="app.js?v=202612221000"></script>
+<script src="request.js?v=202611091850" defer></script>
+<script src="raktar.js?v=202612221000"></script>
+<script src="terkep.js?v=202612221000"></script>
+<script src="rendeles.js?v=202612221000"></script>
+<script src="anim.js?v=202611091850" defer></script>
+</body>
+</html>
