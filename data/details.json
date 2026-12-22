@@ -1,6 +1,6 @@
 {
  "_info": "BrickLink katalógusadatok (scripts/catalog_details.py). Tényadatok, a termékoldal adattáblázatához.",
- "updated": "2026-12-21T18:49:34+00:00",
+ "updated": "2026-12-22T01:16:49+00:00",
  "items": {
   "10066-1": {
    "type": "SET",
@@ -3907,6 +3907,43 @@
    ],
    "desc_en": "",
    "subtheme": "Employee gift"
+  },
+  "40558-1": {
+   "type": "SET",
+   "name": "Clone Trooper Command Station blister pack",
+   "year": 2022,
+   "category": "Star Wars",
+   "weight_g": 82.0,
+   "dims_cm": [
+    15.0,
+    25.1,
+    3.0
+   ],
+   "fetched": "2026-12-22",
+   "pieces": 55,
+   "minifigs": [
+    {
+     "no": "sw1146",
+     "name": "Clone Trooper Commander (Phase 1) - Bright Light Orange Arms, Nougat Head",
+     "qty": 1,
+     "sets": 3
+    },
+    {
+     "no": "sw1189",
+     "name": "Clone Trooper (Phase 1) - Nougat Head, Printed Legs and Boots",
+     "qty": 2,
+     "sets": 1
+    }
+   ],
+   "ucs": false,
+   "versions": [],
+   "desc_en": "Children can mastermind Clone Trooper missions with this LEGO® Star Wars™ Clone Trooper Command Station (40558) for ages 6 and up. The command station has fold-up ramps, plus a weapon rack with 2 blaster rifles. There are also 3 LEGO minifigures – Clone Commander and 2 Clone Troopers – each with weapons for battle play. This quick-build, easily portable set makes a fun holiday gift, birthday present or surprise treat for creative kids to start or expand their LEGO Star Wars collections.• Mini builds for battle action – Inspire kids’ creativity with this LEGO® Star Wars™ Clone Trooper Command Station (40558), featuring fold-up ramps, plus a weapon rack with 2 blaster rifles\n• 3 LEGO® minifigures for roleplay – Clone Commander with a blaster pistol and 2 Clone Troopers, each with a blaster rifle. This 66-piece building toy is for ages 6 and up\n• Portable play – The command station measures over 3 in. (8 cm) high, 3 in. (7 cm) wide and 3 in. (7 cm) deep. The whole set can fit in a child’s backpack for play on the go",
+   "subtheme": "Episode II",
+   "figs_value_huf": 9275,
+   "gallery": [
+    "https://img.bricklink.com/ItemImage/ON/0/40558-1.png",
+    "https://img.bricklink.com/ItemImage/SN/0/40558-1.png"
+   ]
   },
   "40658-1": {
    "type": "SET",
@@ -14567,6 +14604,43 @@
    "desc_en": "Relive classic Star Wars™ moments as you build this exceptionally detailed R2-D2 LEGO® droid figure. The brilliant new-for-May-2021 design is packed with authentic details, including a retractable mid-leg, rotating head, opening and extendable front hatches, a periscope that can be pulled up and turned, and Luke Skywalker’s lightsaber hidden in a compartment in the head.\nBuild and display\nThis cool construction model comes with a buildable display stand, featuring an information plaque, R2-D2 LEGO droid figure and an exclusive Lucasfilm 50th anniversary LEGO brick, to complete an awesome centrepiece for your home or workplace.\nSpecial gift\nPart of a premium-quality collection of LEGO Star Wars building kits for adults, this set would make a wonderful gift for yourself, Star Wars fans and advanced LEGO builders.\n• Build and display this fantastically detailed, new-for-May-2021, LEGO® brick model of an iconic character from the Star Wars™ saga: R2-D2 (75308).\n• Authentic features include a retractable mid-leg, rotating head, opening and extendable front hatches and adjustable periscope, plus a lightsaber hidden in a compartment in the head.\n• Includes a buildable display stand with an information plaque, LEGO® Star Wars™ R2-D2 LEGO droid figure and a special Lucasfilm 50th anniversary LEGO brick.\n• This premium-quality set is part of a series of collectible LEGO® Star Wars™ build-to-display models.\n• Offering a challenging and rewarding build, this 2,315-piece set makes an awesome birthday present, holiday gift or surprise treat for any Star Wars™ connoisseur and LEGO® Star Wars lover.\n• Measuring over 12.5 in. (31 cm) high, 7.5 in. (19 cm) wide and 6 in. (15 cm) deep, this collectible, brick-built R2-D2 model makes an impressive centrepiece in a home or workplace.\n• Thinking of buying this set for a Star Wars™ memorabilia collector who is new to LEGO® building? Don’t worry. It comes with clear instructions so they can tackle this complex build with confidence.\n• Collectible LEGO® Star Wars™ sets for adults are designed for discerning hobbyists who enjoy DIY projects to disconnect from their day-to-day lives in a mindful, creative and fun way.\n• LEGO® components meet rigorous industry standards to ensure compatibility and a simple, secure connection every time.\n• LEGO® bricks and pieces are tested in almost every way imaginable to make sure that they satisfy stringent global safety standards.",
    "subtheme": "Miscellaneous"
   },
+  "75309-1": {
+   "type": "SET",
+   "name": "Republic Gunship - UCS",
+   "year": 2021,
+   "category": "Star Wars",
+   "weight_g": 5620.0,
+   "dims_cm": [
+    57.9,
+    47.5,
+    16.5
+   ],
+   "fetched": "2026-12-22",
+   "pieces": 3323,
+   "minifigs": [
+    {
+     "no": "sw1146",
+     "name": "Clone Trooper Commander (Phase 1) - Bright Light Orange Arms, Nougat Head",
+     "qty": 1,
+     "sets": 3
+    },
+    {
+     "no": "sw1165",
+     "name": "Mace Windu (Dark Tan Legs, Open Mouth)",
+     "qty": 1,
+     "sets": 1
+    }
+   ],
+   "ucs": true,
+   "versions": [],
+   "desc_en": "Spark memories of the epic Battle of Geonosis in Star Wars: The Clone Wars with this Ultimate Collector Series build-and-display model of a Republic Gunship (75309). Authentic features of a Low Altitude Assault Transport (LAAT) vehicle are beautifully reproduced in LEGO® bricks, including the pilot cockpits, swing-out spherical gun turrets, 2 cannons on top, super-long wings, opening sides and rear hatch and interior details.\nFirst choice for LEGO fans\nVoted for by LEGO fans to become an Ultimate Collector Series set, this awesome buildable model has a display stand with an information plaque, plus Clone Trooper Commander and Mace Windu LEGO minifigures. Step-by-step instructions are included so you can immerse yourself in the building challenge and enjoy the fun, creative process.\nImpressive gift\nPart of a collection of LEGO Star Wars™ building kits for adults, this premium-quality set makes a special gift for yourself, Star Wars enthusiasts or passionate LEGO fans in your life.\n• Enjoy quality time creating the first-ever Ultimate Collector Series version of a Republic Gunship (75309), just like those seen during the Battle of Geonosis in Star Wars: The Clone Wars.\n• This build-and-display model is packed with authentic features including 2 pilot cockpits, swing-out spherical gun turrets, 2 cannons, super-long wings and opening sides and rear hatch.\n• The display stand has an information plaque and spaces for 2 included LEGO® Star Wars™ minifigures: Clone Trooper Commander with a blaster and Mace Windu with a lightsaber.\n• The Star Wars™ Republic Gunship was voted for by LEGO® fans as their top choice to become the next Ultimate Collector Series (UCS) set in an online poll. So, by popular demand, here it is!\n• This premium-quality set offers an immersive, rewarding building challenge and makes the best birthday or holiday gift for yourself, a devoted Star Wars™ fan or passionate LEGO® enthusiast.\n• Measuring over 13 in. (33 cm) high, 27 in. (68 cm) long and 29 in. (74 cm) wide, including the stand, this is a LEGO® Star Wars™ collectible you’ll want to photograph and share with others.\n• This 3,292-piece building kit comes with illustrated, step-by-step instructions so even a Star Wars™ fan who’s a newcomer to LEGO® sets can take on the complex build with confidence.\n• This LEGO® Star Wars™ set for adults is part of a collection of building kits designed for you, the discerning hobbyist, who enjoys hands-on, creative DIY projects to unwind in your spare time.\n• LEGO® components comply with stringent industry standards, meaning they are consistent, compatible and connect securely for robust builds.\n• LEGO® bricks and pieces are dropped, heated, crushed, twisted and analysed to ensure that they satisfy rigorous global safety standards.",
+   "subtheme": "Ultimate Collector Series",
+   "figs_value_huf": 9854,
+   "gallery": [
+    "https://img.bricklink.com/ItemImage/ON/0/75309-1.png",
+    "https://img.bricklink.com/ItemImage/SN/0/75309-1.png"
+   ]
+  },
   "75310-1": {
    "type": "SET",
    "name": "Duel on Mandalore",
@@ -15413,6 +15487,32 @@
    ],
    "desc_en": "Begin a creative mission to recreate a legendary Star Wars: A New Hope scene with this Death Star Trash Compactor Diorama (75339) set. It is packed with authentic details, including moving walls and a dianoga’s head. Place Luke Skywalker and Han Solo (both dressed as Stormtroopers), Princess Leia and Chewbacca inside Garbage Compactor 3263827, and C-3PO and R2-D2 at the compactor’s controls trying to switch it off. Attach the plaque with Han Solo’s dry quip (‘‘One thing's for sure. We’re all gonna be a lot thinner.”) to complete a nostalgic display piece.\nFor your building pleasure\nA delightful gift for yourself, other fans of the classic Star Wars™ trilogy and experienced LEGO® builders, the set includes step-by-step instructions to guide the complex build.\nGalaxy of joy\nIt began a long time ago, in a galaxy far, far away. Now the saga continues in your living room with a collection of top-quality LEGO Star Wars sets for adults, including other buildable dioramas depicting classic scenes.\n• Awaken your creative Force – Build the drama of a classic Star Wars: A New Hope scene with this Death Star Trash Compactor Diorama (75339) build-and-display model\n• 6 beloved characters bring the scene to life – 5 LEGO® minifigures: Luke Skywalker and Han Solo dressed as Stormtroopers, Princess Leia, Chewbacca and C-3PO, plus an R2-D2 LEGO droid figure\n• Authentic details – Includes moving walls, a dianoga’s head, compactor control panel, plus a plaque with Han Solo’s “One thing's for sure. We’re all gonna be a lot thinner.” line\n• Expand your collection – This set is part of a collectible series of buildable LEGO® Star Wars™ diorama models, each depicting an iconic Star Wars moment, to spark nostalgia for any fan\n• Gift idea for adults – Treat yourself or give this 802-piece set as a Christmas gift or birthday present to a friend who has a passion for Star Wars™ or is an experienced LEGO® builder\n• Built for display – This buildable Star Wars™ memorabilia measures over 10 cm (4 in.) high, 22 cm (8.5 in.) wide and 15 cm (6 in.) deep\n• Illustrated instructions – Step-by-step instructions are included to guide you through this complex build\n• From a galaxy far, far away to your home – LEGO® Star Wars™ sets for adults are designed for creative people like you who enjoy fun, hands-on projects to unwind\n• Quality assurance – Since 1958, LEGO® components have met rigorous industry standards to ensure that they connect simply and securely\n• Safety first – LEGO® bricks and pieces are dropped, heated, crushed, twisted and analysed to make sure that they satisfy strict global safety standards",
    "subtheme": "Diorama Collection"
+  },
+  "75340-3": {
+   "type": "SET",
+   "name": "Advent Calendar 2022, Star Wars (Day  2) - Clone Trooper Commander",
+   "year": 2022,
+   "category": "Holiday & Event",
+   "weight_g": 5.0,
+   "dims_cm": null,
+   "fetched": "2026-12-22",
+   "pieces": 1,
+   "minifigs": [
+    {
+     "no": "sw1146",
+     "name": "Clone Trooper Commander (Phase 1) - Bright Light Orange Arms, Nougat Head",
+     "qty": 1,
+     "sets": 3
+    }
+   ],
+   "ucs": false,
+   "versions": [],
+   "desc_en": "",
+   "subtheme": "",
+   "figs_value_huf": 2586,
+   "gallery": [
+    "https://img.bricklink.com/ItemImage/SN/0/75340-3.png"
+   ]
   },
   "75340-6": {
    "type": "SET",
@@ -31664,6 +31764,7 @@
   "sw1159": 2,
   "sw1160": 1,
   "sw1161": 2,
+  "sw1165": 1,
   "sw1175": 1,
   "sw1176": 1,
   "sw1177": 1,
@@ -31672,6 +31773,7 @@
   "sw1180": 2,
   "sw1181": 2,
   "sw1182": 1,
+  "sw1189": 1,
   "sw1191": 1,
   "sw1196": 2,
   "sw1201": 5,
@@ -36112,6 +36214,11 @@
    "cond": "N",
    "at": "2026-12-09"
   },
+  "sw1146": {
+   "eur": 7.06,
+   "cond": "N",
+   "at": "2026-12-22"
+  },
   "sw1148": {
    "eur": 12.28,
    "cond": "N",
@@ -36162,6 +36269,11 @@
    "cond": "N",
    "at": "2026-12-09"
   },
+  "sw1165": {
+   "eur": 19.84,
+   "cond": "N",
+   "at": "2026-12-22"
+  },
   "sw1175": {
    "eur": 29.78,
    "cond": "N",
@@ -36201,6 +36313,11 @@
    "eur": 4.22,
    "cond": "N",
    "at": "2026-12-09"
+  },
+  "sw1189": {
+   "eur": 9.13,
+   "cond": "N",
+   "at": "2026-12-22"
   },
   "sw1191": {
    "eur": 6.27,
