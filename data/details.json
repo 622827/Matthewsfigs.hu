@@ -1,6 +1,6 @@
 {
  "_info": "BrickLink katalógusadatok (scripts/catalog_details.py). Tényadatok, a termékoldal adattáblázatához.",
- "updated": "2026-12-22T01:16:49+00:00",
+ "updated": "2026-12-22T22:36:58+00:00",
  "items": {
   "10066-1": {
    "type": "SET",
@@ -27497,6 +27497,25 @@
     }
    ]
   },
+  "sw0221": {
+   "type": "MINIFIG",
+   "name": "Clone Trooper Gunner (Phase 1) - Large Eyes",
+   "year": 2009,
+   "category": "Star Wars",
+   "weight_g": 3.71,
+   "dims_cm": null,
+   "fetched": "2026-12-22",
+   "sets": [
+    {
+     "no": "8014-1",
+     "name": "Clone Walker Battle Pack"
+    },
+    {
+     "no": "8039-1",
+     "name": "Venator-Class Republic Attack Cruiser"
+    }
+   ]
+  },
   "sw0222": {
    "type": "MINIFIG",
    "name": "Assassin Droid - Black (Elite)",
@@ -27600,6 +27619,21 @@
     {
      "no": "7749-1",
      "name": "Echo Base"
+    }
+   ]
+  },
+  "sw0258": {
+   "type": "MINIFIG",
+   "name": "Hoth Officer",
+   "year": 2010,
+   "category": "Star Wars",
+   "weight_g": 4.55,
+   "dims_cm": null,
+   "fetched": "2026-12-22",
+   "sets": [
+    {
+     "no": "8083-1",
+     "name": "Rebel Trooper Battle Pack"
     }
    ]
   },
@@ -28052,6 +28086,21 @@
     {
      "no": "9516-1",
      "name": "Jabba's Palace"
+    }
+   ]
+  },
+  "sw0425": {
+   "type": "MINIFIG",
+   "name": "Hoth Rebel Trooper Tan Uniform (Moustache)",
+   "year": 2012,
+   "category": "Star Wars",
+   "weight_g": 4.53,
+   "dims_cm": null,
+   "fetched": "2026-12-22",
+   "sets": [
+    {
+     "no": "9509-13",
+     "name": "Advent Calendar 2012, Star Wars (Day 12) - Hoth Rebel Trooper"
     }
    ]
   },
@@ -29579,6 +29628,21 @@
     {
      "no": "912285-1",
      "name": "Darth Maul foil pack"
+    }
+   ]
+  },
+  "sw1156": {
+   "type": "MINIFIG",
+   "name": "Greef Karga - Black Magistrate Robe, Dark Brown Printed Legs, Gray Beard",
+   "year": 2021,
+   "category": "Star Wars",
+   "weight_g": 4.0,
+   "dims_cm": null,
+   "fetched": "2026-12-22",
+   "sets": [
+    {
+     "no": "75311-1",
+     "name": "Imperial Armored Marauder"
     }
    ]
   },
@@ -31330,6 +31394,7 @@
   "sw0217a": 1,
   "sw0219": 2,
   "sw0220": 3,
+  "sw0221": 2,
   "sw0222": 3,
   "sw0224": 3,
   "sw0226": 1,
@@ -31465,6 +31530,7 @@
   "sw0412": 1,
   "sw0415": 3,
   "sw0416": 1,
+  "sw0425": 1,
   "sw0435": 1,
   "sw0437": 1,
   "sw0438": 1,
@@ -31761,6 +31827,7 @@
   "sw1152": 1,
   "sw1153": 1,
   "sw1155": 2,
+  "sw1156": 1,
   "sw1159": 2,
   "sw1160": 1,
   "sw1161": 2,
