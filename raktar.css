@@ -36,6 +36,7 @@
 .whd__kpis{position:absolute;top:12px;left:12px;right:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;z-index:2;pointer-events:none}
 .whk{display:flex;gap:8px;align-items:center;min-width:0;background:rgba(255,253,244,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(227,220,192,.9);border-radius:14px;padding:9px 12px;box-shadow:0 12px 26px -16px rgba(10,33,17,.5);pointer-events:auto;transition:box-shadow .3s}
 .whk > div{min-width:0}
+.whk.is-act{cursor:pointer;transition:border-color .15s,transform .15s} .whk.is-act:hover,.whk.is-act:focus-visible{border-color:var(--gold);transform:translateY(-1px)}
 .whk__i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--green);color:var(--gold);font-style:normal}
 .whk__l{display:block;font-size:12px;font-weight:600;color:var(--muted);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .whk b{display:flex;align-items:baseline;gap:6px;font-family:var(--display);font-size:22px;color:var(--green);line-height:1.15;white-space:nowrap}
@@ -224,6 +225,7 @@
   .whd__foot{grid-template-columns:1fr}
 }
 @media (max-width:760px){
+  .whp__tomap{display:none}   /* telefonon a térkép a lapon van */
   .wh-sec{padding:14px 0 20px}
   .whd{border-radius:16px}
   .whd__top{padding:10px 12px;gap:8px}

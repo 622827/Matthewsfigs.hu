@@ -190,7 +190,7 @@
   .wh-n .whdest .linkbtn,.wh-n .whmap__card .linkbtn{color:var(--gold)} .wh-n .whdest__l button,.wh-n .whdest .field{background:#12321b;color:var(--cream);border-color:rgba(247,243,227,.2)}
   @media (max-width:720px){ .shopf form{grid-template-columns:1fr} }
 </style>
-<link rel="stylesheet" href="raktar.css?v=202612221400">
+<link rel="stylesheet" href="raktar.css?v=202612221420">
 </head>
 <body>
 
@@ -385,7 +385,7 @@
 </footer>
 
 <script src="raktar.js?v=202612221215"></script>
-<script src="terkep.js?v=202612221345"></script>
+<script src="terkep.js?v=202612221420"></script>
 <script>
 (() => {
   const REPO = "622827/Matthewsfigs.hu", WF = "packages.yml";
@@ -869,6 +869,7 @@
   const pkLabel = p => { if (p.status === "DROPPED") return "Feladva"; const k = cat(p), cur = p.history && p.history[0]; return k === "problem" && cur ? strip(cur.sn) || CAT_LABEL.problem : CAT_LABEL[k]; };
   const pkChip = p => ({ create: "k-ready", transit: "k-road", locker: "k-load", problem: "k-bad", done: "k-free" }[cat(p)]);
   const oText = o => nrmT([o.id, "bl " + o.id, unent(o.name), o.buyer, ...(o.items || []).map(x => `${x.no} ${unent(x.name)}`)].join(" "));
+  const pkName = p => p.note || `Csomag …${String(p.code).slice(-4)}`;   // név nélkül a szám vége
   const nOf = o => (o.items || []).reduce((s, i) => s + (+i.qty || 1), 0);
   function whItem(kind, x, loc) {
     if (kind === "o") {
@@ -877,7 +878,7 @@
       return k;
     }
     const k = "p:" + x.code, cur = x.history && x.history[0];
-    WH.items[k] = { kind: "p", p: x, loc: loc || (WH.items[k] && WH.items[k].loc) || pkLabel(x), t: x.note || x.code, l: [x.code, pkLabel(x) + (cur && cur.d ? ` · ${fmt(cur.d)}` : "")], s: nrmT(`${x.code} ${x.note} ${x.bl ? "bl " + x.bl : ""}`), st: x.status + (cur ? cur.d : "") };
+    WH.items[k] = { kind: "p", p: x, loc: loc || (WH.items[k] && WH.items[k].loc) || pkLabel(x), t: pkName(x), l: [x.code, pkLabel(x) + (cur && cur.d ? ` · ${fmt(cur.d)}` : "")], s: nrmT(`${x.code} ${x.note} ${x.bl ? "bl " + x.bl : ""}`), st: x.status + (cur ? cur.d : "") };
     return k;
   }
   const hit = (k, body) => { const it = WH.items[k];
@@ -906,7 +907,7 @@
     return s;
   }
   function whDockItem(i, d) {
-    const k = "d:" + i, what = d.p ? (d.p.note || d.p.code) : d.o ? unent(d.o.name || d.o.buyer) : "";
+    const k = "d:" + i, what = d.p ? pkName(d.p) : d.o ? unent(d.o.name || d.o.buyer) : "";
     WH.items[k] = { kind: "dock", i, d, t: `Dokk ${i + 1}`, l: [d.c[1], what], s: nrmT(`dokk ${i + 1} ${d.c[1]} ${what}`) };
     return k;
   }
@@ -962,10 +963,10 @@
   function whKpis() {
     const m = WH.m; if (!m) return;
     const dr = m.road.filter(p => p.status === "DROPPED").length, tr = m.road.filter(p => cat(p) === "transit").length - dr, bad = m.road.length - tr - dr, dl = whDelivery(), inv = WH.inv;
-    const kc = (id, i, l, sub, extra = "") => `<div class="whk" id="${id}" title="${esc(l + (sub ? " – " + sub : ""))}"><i class="whk__i">${ic(i, 16)}</i><div><span class="whk__l">${l}</span><b><em class="num" id="${id}N">${WH.kv[id + "N"] ?? 0}</em>${extra}</b>${sub ? `<small>${sub}</small>` : ""}</div></div>`;
+    const kc = (id, i, l, sub, extra = "", act = "") => `<div class="whk${act ? " is-act" : ""}" id="${id}" title="${esc(l + (sub ? " – " + sub : ""))}"${act ? ` role="button" tabindex="0" ${act}` : ""}><i class="whk__i">${ic(i, 16)}</i><div><span class="whk__l">${l}</span><b><em class="num" id="${id}N">${WH.kv[id + "N"] ?? 0}</em>${extra}</b>${sub ? `<small>${sub}</small>` : ""}</div></div>`;
     $("whKpis").innerHTML = (inv ? kc("whkInv", "stock", "Raktárkészlet", `${inv.lots.toLocaleString("hu-HU")} féle tétel`, " <small style='display:inline'>db</small>") : "")
-      + kc("whkOpen", "orders", "Nyitott rendelések", m.staged.length ? `${m.staged.length} becsomagolva` : "BrickLink")
-      + kc("whkRoad", "truck", "Csomagok úton", [bad ? `${bad} gond` : "", m.locker.length ? `${m.locker.length} átvehető` : "", dr ? `${dr} feladva` : "", m.dock.length ? `${m.dock.length} feladásra vár` : ""].filter(Boolean).slice(0, 2).join(" · ") || "Foxpost")
+      + kc("whkOpen", "orders", "Nyitott rendelések", m.staged.length ? `${m.staged.length} becsomagolva` : "BrickLink", "", `data-nav="ord"`)
+      + kc("whkRoad", "truck", "Csomagok úton", [bad ? `${bad} gond` : "", m.locker.length ? `${m.locker.length} átvehető` : "", dr ? `${dr} feladva` : "", m.dock.length ? `${m.dock.length} feladásra vár` : ""].filter(Boolean).slice(0, 2).join(" · ") || "Foxpost", "", m.act.length ? "data-tomap" : "")
       + (dl ? kc("whkDel", "clock", "Átl. kézbesítés", `${dl.n} csomag · 30 nap`, ` <small style="display:inline">nap</small>${dl.d != null && Math.abs(dl.d) >= .05 ? `<u class="${dl.d < 0 ? "dn" : "up"}">${dl.d < 0 ? "▼" : "▲"} ${hun(Math.abs(dl.d))}</u>` : ""}`) : "");
     $("whKpis").querySelectorAll("em").forEach(e => e.style.fontStyle = "normal");
     if (inv) countUp($("whkInvN"), inv.qty);
@@ -991,7 +992,7 @@
       const ord = m.open.slice(0, 5), act = m.act.slice(0, 4);
       el.innerHTML = head("home", "Áttekintés", "Raktár most", false) + `<p class="whp__hint">Kattints egy dobozra, kamionra, dokkra vagy targoncára a részletekért.</p>`
         + `<h4>Legújabb nyitott rendelések</h4>` + (ord.length ? `<ul class="whp__pick">${ord.map(o => `<li><button type="button" data-sel="o:${esc(o.id)}"><span>${esc(unent(o.name || o.buyer))}<small>BL #${esc(o.id)} · ${nOf(o)} darab</small></span><span class="wh-chip k-load">${esc(BLST[o.status] || o.status)}</span></button></li>`).join("")}</ul>` : `<p class="whp__hint">Nincs nyitott rendelés.</p>`)
-        + `<h4>Aktív csomagok</h4>` + (act.length ? `<ul class="whp__pick">${act.map(p => `<li><button type="button" data-sel="p:${esc(p.code)}"><span>${esc(p.note || p.code)}<small>${esc(p.code)}</small></span><span class="wh-chip ${pkChip(p)}">${esc(pkLabel(p))}</span></button></li>`).join("")}</ul>` : `<p class="whp__hint">Nincs úton lévő csomag.</p>`);
+        + `<h4>Aktív csomagok</h4>` + (act.length ? `<ul class="whp__pick">${act.map(p => `<li><button type="button" data-sel="p:${esc(p.code)}"><span>${esc(pkName(p))}<small>${esc(p.code)}</small></span><span class="wh-chip ${pkChip(p)}">${esc(pkLabel(p))}</span></button></li>`).join("")}</ul>` : `<p class="whp__hint">Nincs úton lévő csomag.</p>`);
       return whBars();
     }
     if (it.kind === "o") {
@@ -1004,14 +1005,14 @@
         + `<div class="whp__acts"><button class="btn btn--gold" type="button" data-label="${esc(o.id)}">Címke készítése</button><button class="btn btn--line" type="button" data-go="${esc(k)}">Ugrás a rendeléshez</button></div><p class="whp__msg" id="whMsg" role="status"></p>`;
     } else if (it.kind === "p") {
       const p = it.p, h = p.history || [];
-      el.innerHTML = head("truck", `Foxpost csomag · ${esc(p.code)}`, esc(p.note || p.code))
+      el.innerHTML = head("truck", `Foxpost csomag · ${esc(p.code)}`, esc(pkName(p)))
         + `<div class="whp__row"><span class="wh-chip ${pkChip(p)}">${esc(pkLabel(p))}</span><span>${ic("pin", 14)}${esc(whWhere(p))}</span></div>`
         + bar(stepOf(p) * 20) + `<ol class="whp__st">${["Címke", "Feladva", "Úton", "Automata", "Átvéve"].map((x, j) => `<li class="${j < stepOf(p) ? "on" : ""}">${x}</li>`).join("")}</ol>`
         + `<div class="whp__map" id="whMapSheet"></div>`
         + `<div class="whdest" id="whDest" data-code="${esc(p.code)}"><p><small>Célautomata</small><b id="whDestNow">${p.aut ? "…" : "nincs megadva"}</b></p><button class="linkbtn" type="button" id="whDestOpen">${p.aut ? "Módosítás" : "Célautomata megadása"}</button><div id="whDestBox" hidden><input class="field" id="whDestQ" autocomplete="off" placeholder="Név, város vagy cím" aria-label="Célautomata keresése"><div class="whdest__l" id="whDestList"></div></div></div><p class="whp__msg" id="whDestMsg" role="status"></p>`
         + `<dl class="whp__dl"><div><dt>Csomagszám</dt><dd>${esc(p.code)}</dd></div>${p.bl ? `<div><dt>Rendelés</dt><dd>BL #${esc(p.bl)}</dd></div>` : ""}${p.added ? `<div><dt>Hozzáadva</dt><dd>${esc(fmt(p.added))}</dd></div>` : ""}${p.eta && cat(p) !== "done" ? `<div><dt>Foxpost szerint várható</dt><dd>${esc(p.eta)}</dd></div>` : ""}</dl>`
         + `<h4>Előzmények</h4>` + (h.length ? `<ul class="whp__hist">${h.slice(0, 6).map(x => `<li><time>${esc(fmt(x.d))}</time><span>${esc(strip(x.sn) || x.s)}</span></li>`).join("")}</ul>` : `<p class="whp__hint">Még nincs állapotinformáció a Foxposttól.</p>`)
-        + `${dropBtn(p)}<div class="whp__acts"><button class="btn ${waits(p) ? "btn--line" : "btn--gold"}" type="button" data-go="${esc(k)}">Ugrás a csomaghoz</button><a class="btn btn--line" href="https://foxpost.hu/csomagkovetes?code=${encodeURIComponent(p.code)}" target="_blank" rel="noopener">Foxpost ↗</a></div>`;
+        + `${dropBtn(p)}<div class="whp__acts">${cat(p) !== "done" ? `<button class="btn ${waits(p) ? "btn--line" : "btn--gold"} whp__tomap" type="button" data-tomap>Mutasd a térképen</button>` : ""}<button class="btn btn--line" type="button" data-go="${esc(k)}">Ugrás a csomaghoz</button><a class="btn btn--line" href="https://foxpost.hu/csomagkovetes?code=${encodeURIComponent(p.code)}" target="_blank" rel="noopener">Foxpost ↗</a></div>`;
     } else if (it.kind === "dock") {
       const d = it.d, ik = d.p ? "p:" + d.p.code : d.o ? "o:" + d.o.id : null, inner = ik && WH.items[ik];
       el.innerHTML = head("dock", "Rakodódokk", `Dokk ${it.i + 1}`) + `<div class="whp__row"><span class="wh-chip ${d.c[0]}">${d.c[1]}</span>${d.s ? `<span>${esc(d.s)}</span>` : ""}</div>`
@@ -1058,7 +1059,7 @@
     const prevW = changed ? 0 : parseFloat(($("whTrack").querySelector(".wh__steps > s") || {}).style?.width) || 0;
     $("whTrack").innerHTML = `<div class="wh__th"><b>Csomagkövetés</b><span>${n} aktív csomag</span>${n > 1 ? `<span class="wh__nav"><button type="button" data-step="-1" aria-label="Előző csomag">${CHEV(-1)}</button><small class="num">${i + 1}/${n}</small><button type="button" data-step="1" aria-label="Következő csomag">${CHEV(1)}</button></span>` : ""}</div>
       <ol class="wh__steps"><s style="width:${prevW}%"></s>${STEPS.map((t, j) => `<li class="${j < cur ? "is-done" : j === cur ? (k === "problem" ? "is-cur is-bad" : "is-cur") : ""}"${j === cur ? ` aria-current="step"` : ""}><i>${j < cur ? "✓" : j === cur && k === "problem" ? "!" : j + 1}</i>${t}</li>`).join("")}</ol>
-      <div class="whlive"><span class="whlive__i">${ic("truck", 20)}</span><b><button class="linkbtn" type="button" data-sel="p:${esc(p.code)}">${esc(p.code)}</button></b><span class="wh-chip ${pkChip(p)}">${esc(pkLabel(p))}</span><small>Címzett: ${esc(p.note || "–")} · ${esc(whWhere(p))}</small><em data-ago="${esc(h && h.d || p.added || "")}">${h && h.d ? "frissítve " + esc(ago(h.d)) : ""}</em></div>`;
+      <div class="whlive"><span class="whlive__i">${ic("truck", 20)}</span><b><button class="linkbtn" type="button" data-sel="p:${esc(p.code)}">${esc(p.code)}</button></b><span class="wh-chip ${pkChip(p)}">${esc(pkLabel(p))}</span><small>${p.note ? `Címzett: ${esc(p.note)} · ` : ""}${esc(whWhere(p))}</small><em data-ago="${esc(h && h.d || p.added || "")}">${h && h.d ? "frissítve " + esc(ago(h.d)) : ""}</em></div>`;
     requestAnimationFrame(() => { const sEl = $("whTrack").querySelector(".wh__steps > s"); if (sEl) sEl.style.width = (cur * 20) + "%"; });
     if (MAP.code !== p.code || !MAP.shown) whMapShow(p); else whMapTick();
   }
@@ -1094,7 +1095,7 @@
     WH.sel = k && WH.items[k] ? k : null;
     const it = WH.sel && WH.items[WH.sel];
     const tp = it && (it.kind === "p" ? it.p : it.kind === "dock" ? it.d.p : null);   // dokknál a benne álló csomagot követjük
-    if (tp && cat(tp) !== "done") WH.trk = tp.code;
+    if (tp && cat(tp) !== "done") { WH.trk = tp.code; if (MAP.code === tp.code && MAP.shown) MAP.intro(); }
     whTip(null); whMarks(); whPanel(); whTrack(); whList();
   }
   function whTip(g) {
@@ -1179,7 +1180,7 @@
     host: () => { const sheet = $("whMapSheet"), it = WH.sel && WH.items[WH.sel];
       return sheet && matchMedia("(max-width:760px)").matches && it && it.kind === "p" && it.p.code === MAP.code ? sheet : $("whMapHome"); },
     night: () => WH.night, lang: () => "hu", ago, shop: shopNow, durations: whDurations,
-    lines: p => `<span>Címzett: ${esc(p.note || "–")}</span>`,
+    lines: p => p.note ? `<span>Címzett: ${esc(p.note)}</span>` : "",
     homeHint: () => shopNow() ? "" : `<span>A raktár helye nincs megadva. <button class="linkbtn" type="button" data-shopset>Beállítom a címét</button></span>` });
   const whMapPlace = () => MAP.place(), whMapShow = p => MAP.show(p), whMapTick = () => MAP.tick(), mapFocus = w => MAP.focus(w);
 
@@ -1198,6 +1199,7 @@
       if (t.closest("[data-close]")) return whSelect(null);
       const st = t.closest("[data-step]"); if (st) { const a = WH.m.act, n = a.length, i = Math.max(0, a.findIndex(p => p.code === WH.trk)); WH.trk = a[(i + +st.dataset.step + n) % n].code; if (WH.sel && /^[pd]:/.test(WH.sel)) WH.sel = "p:" + WH.trk; whSelect(WH.sel); return; }
       const tb = t.closest("[data-tab]"); if (tb) { WH.tab = tb.dataset.tab; whList(); return; }
+      if (t.closest("[data-tomap]")) { $("whMapHome").scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "center" }); MAP.intro(); return; }
       const mg = t.closest("[data-mapgo]"); if (mg) return mapFocus(mg.dataset.mapgo);
       const mc = t.closest(".whmap__card"); if (mc && matchMedia("(max-width:760px)").matches) { mc.classList.toggle("open"); mc.setAttribute("aria-expanded", mc.classList.contains("open")); return; }
       if (t.closest("#whDestOpen")) { const b = $("whDestBox"); b.hidden = !b.hidden; if (!b.hidden) $("whDestQ").focus(); return; }
@@ -1206,7 +1208,7 @@
       const go = t.closest("[data-go]"); if (go) return whGo(go.dataset.go);
       const sl = t.closest("[data-sel]"); if (sl && !svg.contains(sl)) return whSelect(sl.dataset.sel);
       const nv = t.closest("[data-nav]"); if (nv) {
-        document.querySelectorAll("#whNav button").forEach(b => b.setAttribute("aria-current", b === nv));
+        document.querySelectorAll("#whNav button").forEach(b => b.setAttribute("aria-current", b.dataset.nav === nv.dataset.nav));
         const el = { wh: $("whSec"), ord: $("blBox").hidden ? null : $("blBox"), pkg: $("tabs"), stat: $("kpis"), set: $("tokHint") }[nv.dataset.nav];
         const fl = el || (nv.dataset.nav === "inv" ? $("whkInv") : null) || $("whKpis").firstElementChild;
         if (el) el.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: nv.dataset.nav === "wh" ? "start" : "center" });
@@ -1214,6 +1216,7 @@
       }
     });
     $("whNight").addEventListener("click", () => DN.toggle());
+    $("whKpis").addEventListener("keydown", e => { const c = e.target.closest(".is-act"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); c.click(); } });
     let qT = null;
     $("whQ").addEventListener("input", () => { clearTimeout(qT); qT = setTimeout(() => { WH.q = $("whQ").value.trim(); $("q").value = WH.q; render(); whCards(); }, 120); });
     // élő óra és „frissítve” sor; a térképen a furgon 30 mp-enként halad

@@ -1,7 +1,7 @@
 /* Foxpost-csomagok állapota és a taxi-stílusú térkép (MapLibre GL + OpenFreeMap, kulcs nélkül, lustán betöltve).
    Közös a csomagoldalon (csomagok.html) és a nyilvános rendelésoldalon (rendeles.html). Vásárlói adatot nem tartalmaz és nem tölt be.
 
-   MFTerkep.create(o) → { show(p), tick(), place(), theme(), focus(mit), hide(), code, shown }
+   MFTerkep.create(o) → { show(p), tick(), place(), theme(), focus(mit), intro(), hide(), code, shown }
      p: { code, status, history: [{ s, d, st?, n? }], aut?, drop? } – a legfrissebb állapot elöl
      o.host() → ide kerül a térkép · o.night() · o.ago(d) · o.durations() → { A, W, B, realA, realB }
      o.shop() → { addr, lat, lng } | null – a saját raktár csak belépés után ismert; nélküle az útvonal a feladási automatánál kezdődik
@@ -179,6 +179,14 @@ window.MFTerkep = (() => {
       Object.entries(h).forEach(([d, x]) => { const v = String(x).trim() || T("closed"), l = g[g.length - 1]; if (l && l.v === v) l.b = D[d] || d; else g.push({ a: D[d] || d, b: null, v }); });
       return T("open") + " " + g.map(x => `${x.a}${x.b ? "–" + x.b : ""} ${x.v}`).join(" · ");
     };
+    // csomagváltás: teljes útvonal, majd ráközelít a csomagra. Így akkor is látszik a váltás, ha két csomag ugyanott jár
+    function intro() {
+      if (!MAP.map || !MAP.d) return;
+      if (mapPos().st.home) return focus("now");
+      focus("route"); if (RM) return;
+      const id = MAP.fly, m = MAP.map;
+      setTimeout(() => { if (MAP.fly === id && MAP.shown && !m.isMoving()) focus("now"); }, 4200);
+    }
     async function show(p) {
       MAP.code = p.code; MAP.shown = true;
       const w = mapBox(); place();
@@ -193,6 +201,8 @@ window.MFTerkep = (() => {
         if (/[?&]debug\b/.test(location.search)) { const c = w.querySelector(".whmap__map"); c.whMap = MAP.map; c.whPts = () => MAP.d ? MAP.d.P.pts.map(x => [x.name, [x.lng, x.lat]]) : []; }   // csak ?debug esetén (tesztekhez)
         const far = () => w.querySelector(".whmap__map").classList.toggle("far", MAP.map.getZoom() < 9);   // távolról csak az aktuális pont címkéje látszik
         MAP.map.on("zoom", far);
+        const mine = () => { MAP.fly = (MAP.fly || 0) + 1; };   // ha közben te mozgatod a térképet, nem viszi el alólad (a sima oldalgörgetés nem számít annak)
+        MAP.map.on("mousedown", mine); MAP.map.on("wheel", e => (e.originalEvent.ctrlKey || e.originalEvent.metaKey) && mine()); MAP.map.on("touchstart", e => e.originalEvent.touches.length > 1 && mine());
         MAP.ready = new Promise(ok => MAP.map.on("load", () => {
           const m = MAP.map;
           try { m.addLayer({ id: "wh-3d", type: "fill-extrusion", source: "openmaptiles", "source-layer": "building", minzoom: 14.5,
@@ -228,7 +238,8 @@ window.MFTerkep = (() => {
       }
       MAP.vanPos = null; MAP.clus && MAP.clus.forEach(c => c.remove()); MAP.clus = [];
       tick();
-      focus("now");   // kiválasztáskor a kamera a csomag aktuális helyére repül
+      if (MAP.seen && MAP.seen !== p.code) intro(); else focus("now");   // első megnyitáskor a csomag helyére repül; másik csomagra váltva előbb a teljes útvonal látszik
+      MAP.seen = p.code;
     }
     // a túl közeli (28 px-nél közelebbi) pontok egy közös jelölőbe olvadnak; rákattintva szétnyílnak
     const town = x => { const t = String(x.addr || "").match(/\d{4}\s+([A-ZÁÉÍÓÖŐÚÜŰ][^\s,]+)/); return t ? t[1] : x.k === "depot" ? String(x.dn || "").replace(/\s*Depo$/i, "") : x.name; };
@@ -296,9 +307,10 @@ window.MFTerkep = (() => {
       $c(".whmap__card").innerHTML = html + btns;
     }
     // a kártya és a vezérlők ne takarják a célpontot: minden kameramozgás ennyi szabad helyet hagy
-    function mapPad() {
+    function mapPad(route) {
       const card = $c(".whmap__card"), narrow = matchMedia("(max-width:760px)").matches;
       return narrow ? { top: (card ? card.offsetHeight : 40) + 24, left: 36, right: 64, bottom: 40 }
+                    : route ? { top: 44, left: (card ? card.offsetWidth : 280) + 90, right: 70, bottom: 48 }   // teljes útvonalnál nagyobb legyen a kép
                     : { top: 40, left: (card ? card.offsetWidth : 280) + 100, right: 150, bottom: 48 };   // a címkék fél szélessége is beleférjen
     }
     // a kamera: „hol van most?”, célautomata, egy pont, teljes útvonal – animált repüléssel (csökkentett mozgásnál ugrással)
@@ -319,7 +331,7 @@ window.MFTerkep = (() => {
         (near ? P.pts.slice(0, 2) : P.pts).forEach(c => b.extend([c.lng, c.lat])); if (!near) MAP.legs.flat().forEach(c => b.extend(c));
         mapCard("now"); MAP.fly = (MAP.fly || 0) + 1;
         m.stop(); m.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });   // a flyTo paddingja megmarad – itt nullázzuk, különben összeadódna
-        m.fitBounds(b, { padding: mapPad(), maxZoom: 15, pitch: 0, bearing: 0, ...(RM ? { animate: false } : { duration: 2800, curve: 1.5, essential: true }) });
+        m.fitBounds(b, { padding: mapPad(!near), maxZoom: 15, pitch: 0, bearing: 0, ...(RM ? { animate: false } : { duration: 2800, curve: 1.5, essential: true }) });
         return;
       }
       if (what === "dest" && P.dest) return focus(P.pts.length - 1);
@@ -334,7 +346,7 @@ window.MFTerkep = (() => {
       mapCard("now");
     }
 
-    return { show, tick, place, hide, focus, theme: mapTheme, get code() { return MAP.code; }, get shown() { return MAP.shown; }, get ready() { return !!MAP.map; } };
+    return { show, tick, place, hide, focus, intro, theme: mapTheme, get code() { return MAP.code; }, get shown() { return MAP.shown; }, get ready() { return !!MAP.map; } };
   }
 
   return { DONE, LOCKER, PROBLEM, LG, cat, tOf, nrmT, apmList, create };
