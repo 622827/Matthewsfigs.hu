@@ -91,9 +91,10 @@ function blBeir_(L, r, o, f, items) {
   var hand = kez_(o), p = { blStatus: f.blStatus, blSig: f.blSig, blDetail: new Date() }, from = o.status;
   BL_MEZO.forEach(function (k) { if (k !== 'items' && k !== 'status' && !hand[k] && f[k] != null && f[k] !== '') p[k] = f[k]; });
   if (hand.track) delete p.carrier;
+  if (!nyitott_(o.status) && o.statusAt && Date.now() - o.statusAt > megorzes_().csomagEv * EV) delete p.track;   // a lejárt csomagkövetést nem hozza vissza
   if (!hand.status && f.status !== o.status) {
-    // a Foxpost már előrébb vihette: a BrickLink nem húzza vissza, csak a lemondás és a valódi továbblépés számít
-    if (f.status === 'Lemondva' || rang_(f.status) > rang_(o.status) || !o.fxStatus && !o.shippedAt || o.status === 'Lemondva') { p.status = f.status; p.statusAt = f.statusAt || new Date(); }
+    // amit itt vagy a Foxpost már előrébb vitt, azt a BrickLink nem húzza vissza: visszafelé csak a tőle kapott állapot változhat
+    if (f.status === 'Lemondva' || o.status !== 'Lemondva' && rang_(f.status) > rang_(o.status) || o.status === blAllapot_(o.blStatus, !!o.paidAt)) { p.status = f.status; p.statusAt = f.statusAt || new Date(); }
   }
   if (f.shippedAt && !o.shippedAt) p.shippedAt = f.shippedAt;
   if (items && !hand.items) { p.itemsText = tetelSzoveg_(items); p.pcs = items.reduce(function (s, x) { return s + x.qty; }, 0); }
@@ -166,7 +167,7 @@ function blReszletek_(jobs, t0, ms) {
   var P = PropertiesService.getScriptProperties(), done = 0, bad = 0, err = '', rossz = json_(prop_('BL_ROSSZ'), {}), rosszV = false;
   while (jobs.length && Date.now() - t0 < ms && blHasznalt_() < BL_NAPI && bad < 3) {
     var got = [];
-    while (jobs.length && got.length < 10 && Date.now() - t0 < ms && bad < 3) {
+    while (jobs.length && got.length < 10 && Date.now() - t0 < ms && bad < 3 && blHasznalt_() < BL_NAPI) {
       var j = jobs.shift(), x = blReszlet_(j.id, j.items);
       if (x.ok) { got.push({ id: j.id, d: x.d, items: x.items }); bad = 0; }
       else if (x.code >= 400 && x.code < 500 && x.code !== 401 && x.code !== 403 && x.code !== 429) {   // ezt az egyet nem adja ki (pl. törölt rendelés)

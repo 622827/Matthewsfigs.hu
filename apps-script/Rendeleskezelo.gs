@@ -248,14 +248,14 @@ const ADMIN_ = {
   drop: feladva_,
   mailPreview: function (o) { return { mail: feladasLevel_(rend_(o.no).o), dry: proba_() }; },
   mailSend: function (o) { var m = levelKuld_(String(o.no), !!o.again); return { mail: m, order: reszlet_(rend_(o.no)) }; },
-  label: cimke_, labelPdf: function (o) { return { pdf: cimkePdf_(rend_(o.no).o.track) }; }, labelCancel: cimkeTorol_,
+  label: function (o) { return cimke_(o); }, labelPdf: function (o) { return { pdf: cimkePdf_(rend_(o.no).o.track) }; }, labelCancel: function (o) { return cimkeTorol_(o); },
   quick: gyors_, attach: csatol_,
   refresh: function (o) { frissit_(String(o.no)); return { order: reszlet_(rend_(o.no)) }; },
   messages: function (o) { var x = rend_(o.no).o; return { messages: x.src === 'BrickLink' ? blUzenetek_(x.ext) : [] }; },
   follow: function (o) { zarban_(function () { var x = rend_(o.no), m = kez_(x.o); delete m[o.field]; rendIr_(x.L, x.r, x.o, { hand: Object.keys(m).join(', '), blSig: '' }); });   // a kézi javítás elengedése
     frissit_(String(o.no)); return { order: reszlet_(rend_(o.no)) }; },
   stockPlan: function (o) { return { plan: (o.items || []).slice(0, 60).map(function (x) { return lotTerv_(x.type, String(x.item || ''), x.cond, darab_(x.qty)); }), dry: proba_() }; },
-  stockFix: keszletRendez_,
+  stockFix: function (o) { return keszletRendez_(o); },   // a másik fájlban lévő függvényre csak híváskor hivatkozunk: a fájlok betöltési sorrendje így mindegy
   sync: function () { var r = blSzinkron_(60e3); fxMind_(40e3); keszletFuttat_(null, 20e3); return { sync: r }; },
   exportRows: export_,
   packages: csomagLista_,
@@ -349,7 +349,8 @@ function figyelmeztetes_(all) {
   var by = {}; all.forEach(function (x) { by[x.no] = x; });
   mind_(M).forEach(function (row) { var m = obj_(M, row); if (m.state === 'ellenőrizni' || m.state === 'hiány') { if (m.state === 'hiány' && now - m.at > 3 * NAP) return;
     add(by[m.no] || { no: m.no, name: '', src: '' }, 'keszlet', m.state === 'hiány' ? m.item.replace(/-1$/, '') + ': nem volt elég a BrickLinken (' + -m.delta + ' db hiányzik)' : m.item.replace(/-1$/, '') + ': ' + (m.err || 'nézd meg a BrickLink-készletet'), 'open', 10); } });
-  out.sort(function (a, b) { return b.w - a.w; });
+  var ido = function (x) { return by[x.no] && +by[x.no].date || 0; };
+  out.sort(function (a, b) { return b.w - a.w || ido(b) - ido(a); });
   return { n: out.length, list: out.slice(0, 100) };
 }
 function szemelyes_(o) { return /személyes|pickup|local pick/i.test(o.ship); }
@@ -444,7 +445,11 @@ function fizetve_(x, who) {
   var p = { paidAt: new Date() }; if (rang_(x.o.status) < 2) p.status = 'Fizetve';
   kezJel_(x.o, p); rendIr_(x.L, x.r, x.o, p); naplo_(x.o.no, who, 'Fizetve');
 }
-function kezJel_(o, p) { if (o.src !== 'BrickLink') return; var h = kez_(o); Object.keys(p).forEach(function (k) { if (BL_MEZO.indexOf(k) > -1) h[k] = 1; }); p.hand = Object.keys(h).join(', '); }
+/**
+ * Kézi módosítás jele, mezőnként: ezt a BrickLink-szinkron többé nem írja felül. A munkafolyamat gombjai (Fizetve, Csomagolva, Beraktam …) az állapotot nem jelölik:
+ * onnan a BrickLink előre léptetheti a rendelést, vissza soha. Az állapotlistából kézzel választott állapot viszont jelölt, az úgy marad (allapotJel).
+ */
+function kezJel_(o, p, allapotJel) { if (o.src !== 'BrickLink') return; var h = kez_(o); Object.keys(p).forEach(function (k) { if (BL_MEZO.indexOf(k) > -1 && (k !== 'status' || allapotJel)) h[k] = 1; }); p.hand = Object.keys(h).join(', '); }
 function allapotot_(o) {
   var to = String(o.to || ''), no = String(o.no || '');
   if (rang_(to) < 0) throw new Kerdes_('Ismeretlen állapot.');
@@ -455,7 +460,7 @@ function allapotot_(o) {
     if (to === 'Fizetve' && !x.o.paidAt) p.paidAt = new Date();
     if (to === 'Átvéve' && !x.o.paidAt) p.paidAt = new Date();
     if ((to === 'Feladva' || to === 'Úton') && !x.o.shippedAt) p.shippedAt = new Date();
-    kezJel_(x.o, p); rendIr_(x.L, x.r, x.o, p); naplo_(no, KI_, 'Állapot: ' + to, 'előtte: ' + from);
+    kezJel_(x.o, p, !!o.hand || rang_(to) < rang_(from)); rendIr_(x.L, x.r, x.o, p); naplo_(no, KI_, 'Állapot: ' + to, 'előtte: ' + from);
     if (to === 'Lemondva' || from === 'Lemondva') keszletEgyeztet_(x.o, tetelek_(no));
   });
   keszletFuttat_(no, 40e3);
@@ -609,6 +614,9 @@ function beallitas() {
   var h = KELL.filter(function (k) { return !prop_(k[0]); });
   if (h.length) out.push('✗ Hiányzik a Szkripttulajdonságok közül:\n' + h.map(function (k) { return '   ' + k[0] + ' – ' + k[1]; }).join('\n'));
   if (eladoHiany_().length) out.push('✗ Az eladó adatai hiányosak: a vevőnek nem megy levél, és a pénztár nem fogad rendelést.');
+  else ['aszf', 'adatkezeles', 'impresszum'].forEach(function (f) {   // a vevő az ÁSZF-et PDF-ben is megkapja: az eladó neve mindenhol egyezzen
+    try { if (UrlFetchApp.fetch(SITE + '/' + f + '.html').getContentText().indexOf(esc_(ELADO.nev)) < 0) out.push('✗ A ' + f + '.html oldalon még nem „' + ELADO.nev + '” szerepel. Indulás előtt javítani kell.'); } catch (err) { hiba_('beállítás', err); }
+  });
   var us = userek_(); out.push(us.length ? '✓ Beléphet: ' + us.map(function (u) { return u.name + ' (' + u.role + ')'; }).join(', ') : '✗ Még senki nem léphet be. Az Admin oldal Rendelések füle kiírja, mit kell az ADMIN_USER_1 sorba másolni.');
   out.push(proba_() ? '• Próbaüzem: a készletlevonás és a vevőnek menő feladási levél csak naplózódik.' : '• Éles mód: a készletlevonás és a vevőnek menő levél működik.');
   var K = blKezdet_(); out.push(K ? '• BrickLink: a ' + Utilities.formatDate(K, 'Europe/Budapest', 'yyyy-MM-dd') + ' óta leadott rendelések jönnek be.' + (prop_('IMPORT_FROM') ? '' : ' A korábbiakhoz az IMPORT_FROM dátumot is meg kell adni.') : '• BrickLink: nincs induló nap (GO_LIVE), ezért semmi nem jön be.');

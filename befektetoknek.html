@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Befektetőknek – Matthew's Fig Supply Co.</title>
+<title>Belépés – Matthew's Fig Supply Co.</title>
 <link rel="icon" href="assets/logo-round.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -112,7 +112,11 @@
   .mcard dd{margin:0;font-weight:700;color:var(--green)}
   .mcard i{font-style:normal;font-weight:700;color:var(--green);border-bottom:2px solid var(--gold);justify-self:start}
   .mcard--err{cursor:default;border-color:#e2b4ae}
-  .mtabs{display:flex;gap:8px;margin:0 0 20px;border-bottom:2px solid var(--line)}
+  .dash-hero--s{padding:24px 0 20px}
+  .dash-hero--s h1{font-size:clamp(28px,4vw,38px)}
+  .dash-hero--s ~ .master{padding-top:18px}
+  @media (max-width:760px){ .dash-hero--s{padding:16px 0} .dash-hero--s #sub{display:none} .dash-hero--s .dash-hero__in{align-items:center;flex-wrap:nowrap} .dash-hero--s .kicker{margin:0} }
+  .mtabs{display:flex;gap:8px;overflow-x:auto;margin:0 0 20px;border-bottom:2px solid var(--line)}
   .mtabs button{all:unset;cursor:pointer;padding:10px 16px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px}
   .mtabs button[aria-selected="true"]{color:var(--green);border-color:var(--gold)}
   .adm{display:grid;gap:18px}
@@ -153,7 +157,7 @@
       <a href="szettek.html" class="nav__main">Szettek</a>
       <a href="figurak.html" class="nav__main">Figurák</a>
     </nav>
-    <a class="inv-btn is-current" href="befektetoknek.html" aria-current="page">Befektetőknek</a>
+    <a class="inv-btn is-current" href="befektetoknek.html" aria-current="page">Admin</a>
   </div>
 </header>
 
@@ -161,8 +165,8 @@
   <section class="lock" id="lock">
     <form class="lock__card" id="lockForm" autocomplete="off">
       <img src="assets/logo-round.png" alt="" width="84" height="84">
-      <h1>Befektetőknek</h1>
-      <p>Írd be a személyes jelszavadat, és megnyílik a közös ügyleteid áttekintése.</p>
+      <h1>Belépés</h1>
+      <p>Írd be a saját jelszavadat. Befektetőként a közös ügyleteinket látod, adminként a rendeléseket is.</p>
       <div class="pw">
         <input id="pw" type="password" placeholder="Jelszó" aria-label="Jelszó" autocomplete="current-password" required>
         <button type="button" id="pwToggle" aria-label="Jelszó mutatása">Mutat</button>
@@ -173,10 +177,10 @@
   </section>
 
   <div id="dash" hidden>
-    <section class="dash-hero">
+    <section class="dash-hero" id="hero">
       <div class="wrap dash-hero__in">
         <div>
-          <p class="kicker">Befektetői áttekintés</p>
+          <p class="kicker" id="kick">Befektetői áttekintés</p>
           <h1 id="hello">Szia!</h1>
           <p id="sub"></p>
         </div>
@@ -387,9 +391,15 @@
     $("go").disabled = true; $("go").textContent = "Ellenőrzés…"; $("err").textContent = "";
     try {
       const data = await unlock($("pw").value);
-      if (!data) { $("err").textContent = "Ehhez a jelszóhoz nem tartozik befektetői oldal. Figyelj a kis- és nagybetűkre."; return; }
-      ADMIN_PW = data.master ? $("pw").value : null;
-      data.master ? await renderMaster(data) : render(data);
+      ORD = null;
+      if (!data) {   // nem befektető és nem a fő admin: lehet, hogy csak a rendeléskezelőhöz van hozzáférése
+        const o = await orderLogin($("pw").value);
+        if (!o.ok) { $("err").textContent = o.code === "throttle" ? o.error : "Ehhez a jelszóhoz nem tartozik oldal. Figyelj a kis- és nagybetűkre."; return; }
+        ORD = o; ADMIN_PW = null; TAB = "ord"; MASTER = null; ONLY = true; showMasterList();
+      } else {
+        ADMIN_PW = data.master ? $("pw").value : null; ONLY = false; TAB = "ord";
+        data.master ? renderMaster(data) : render(data);
+      }
       $("pw").value = "";
       $("lock").hidden = true; $("dash").hidden = false; window.scrollTo(0, 0);
     } catch (err) {
@@ -399,8 +409,9 @@
     }
   });
   $("logout").onclick = () => {
-    $("deals").innerHTML = $("kpis").innerHTML = $("master").innerHTML = "";
-    MASTER = null; ADMIN_PW = null; EDIT = false; CUR = -1; $("back").hidden = true; $("master").hidden = true;
+    if (window.MFRendelesek) MFRendelesek.unmount();
+    $("deals").innerHTML = $("kpis").innerHTML = $("master").innerHTML = ""; $("hero").classList.remove("dash-hero--s"); $("kick").textContent = "Befektetői áttekintés"; $("deals").hidden = false;
+    ORD = ORD_EL = null; MASTER = null; ADMIN_PW = null; EDIT = false; CUR = -1; $("back").hidden = true; $("master").hidden = true;
     $("dash").hidden = true; $("lock").hidden = false; $("pw").focus();
   };
   $("back").onclick = () => showMasterList();
@@ -415,11 +426,35 @@
   let MASTER = null;   // [{name, data}]
   let ADMIN_PW = null; // only after the master (admin) password; never stored
   let CUR = -1, EDIT = false;   // admin editing an investor's page
-  let TAB = "inv";
+  let TAB = "ord", ONLY = false;           // ONLY: csak a rendeléskezelőhöz van hozzáférése
+  // ---------- rendeléskezelő: a rendeleskezelo.js/.css csak belépés után töltődik be ----------
+  let ORD = null, ORD_EL = null, ORD_JS = null;   // ORD: { endpoint, token, session }
+  const orderEndpoint = () => fetch("data/shop.json", { cache: "no-cache" }).then(r => r.json()).then(c => c.endpoint || "").catch(() => "");
+  async function orderToken(password) {     // ugyanaz, mint a rendeleskezelo.js derive() függvénye; a jelszó nem hagyja el a böngészőt
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password.trim()), "PBKDF2", false, ["deriveBits"]);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: new TextEncoder().encode("matthewsfigs.hu/admin-orders/v1"), iterations: ROUNDS, hash: "SHA-256" }, base, 256));
+    return [...bits].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  async function orderLogin(password) {
+    const endpoint = await orderEndpoint(); if (!endpoint) return { ok: false };
+    const token = await orderToken(password), r = await (await fetch(endpoint, { method: "POST", body: JSON.stringify({ type: "admin", action: "login", token }) })).json();
+    return r.ok ? { ok: true, endpoint, token, session: r.session } : r;
+  }
+  const loadOrders = () => ORD_JS ||= new Promise((ok, no) => {
+    const v = "202612221200", c = document.createElement("link"); c.rel = "stylesheet"; c.href = "rendeleskezelo.css?v=" + v; document.head.append(c);
+    const s = document.createElement("script"); s.src = "rendeleskezelo.js?v=" + v; s.onload = ok; s.onerror = () => { ORD_JS = null; no(); }; document.head.append(s);
+  });
+  async function showOrders() {
+    const slot = $("ord"); if (ORD_EL) { slot.append(ORD_EL); return; }
+    const el = ORD_EL = document.createElement("div"); el.innerHTML = `<p class="note">Betöltés…</p>`; slot.append(el);
+    try { const pw = ADMIN_PW, [, o] = await Promise.all([loadOrders(), ORD || Promise.all([orderEndpoint(), orderToken(pw)]).then(([endpoint, token]) => ({ endpoint, token }))]); if (ORD_EL !== el) return; ORD = o; MFRendelesek.mount(el, o); }
+    catch { if (ORD_EL === el) { ORD_EL = null; el.innerHTML = `<p class="note">A rendeléskezelő most nem tölthető be. Frissítsd az oldalt.</p>`; } }
+  }
   async function renderMaster(m) {
+    MASTER = null; showMasterList();       // a rendelések ne várjanak a befektetői oldalak megnyitására
     const loaded = await Promise.all(m.investors.map(async i => ({ name: i.name, pw: i.password, data: await unlock(i.password).catch(() => null) })));
-    MASTER = loaded;
-    showMasterList();
+    if (!ADMIN_PW) return;                  // közben kilépett
+    MASTER = loaded; if (TAB === "inv" && CUR < 0) showMasterList();
   }
   function showMasterList() {
     EDIT = false; CUR = -1;
@@ -428,9 +463,13 @@
     $("back").hidden = true;
     $("kpis").parentElement.hidden = true; $("deals").hidden = true; $("deals").innerHTML = "";
     $("master").hidden = false;
-    const tabs = `<div class="mtabs" role="tablist">
+    $("hero").classList.toggle("dash-hero--s", TAB === "ord"); $("kick").textContent = TAB === "inv" ? "Befektetői áttekintés" : "Admin";
+    const tabs = ONLY ? "" : `<div class="mtabs" role="tablist">
+      <button type="button" role="tab" data-tab="ord" aria-selected="${TAB === "ord"}">Rendelések</button>
       <button type="button" role="tab" data-tab="inv" aria-selected="${TAB === "inv"}">Befektetők</button>
       <button type="button" role="tab" data-tab="adm" aria-selected="${TAB === "adm"}">Admin</button></div>`;
+    if (TAB === "ord") { $("hello").textContent = "Rendelések"; $("sub").textContent = "BrickLink, webshop, Facebook, személyes: minden egy helyen."; $("master").innerHTML = tabs + `<div id="ord"></div>`; wireTabs(); showOrders(); return; }
+    if (TAB === "inv" && !MASTER) { $("master").innerHTML = tabs + `<p class="note">Betöltés…</p>`; wireTabs(); return; }
     if (TAB === "adm") { $("hello").textContent = "Admin"; $("sub").textContent = "Csak az admin jelszóval látható."; $("master").innerHTML = tabs + `<div class="adm" id="adm"><p class="note">Betöltés…</p></div>`; wireTabs(); renderAdmin(); return; }
     $("master").innerHTML = tabs + `<div class="mgrid">` + MASTER.map((x, n) => {
       if (!x.data) return `<div class="mcard mcard--err"><b>${esc(x.name)}</b><span>Az oldal nem nyitható meg (hibás jelszó a listában).</span></div>`;
@@ -445,7 +484,7 @@
     wireTabs();
     $("master").querySelectorAll(".mcard[data-n]").forEach(b => b.onclick = () => {
       $("master").hidden = true; $("deals").hidden = false; $("back").hidden = false;
-      CUR = +b.dataset.n; EDIT = true;
+      CUR = +b.dataset.n; EDIT = true; $("hero").classList.remove("dash-hero--s");
       render(MASTER[CUR].data); window.scrollTo(0, 0);
     });
   }

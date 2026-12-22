@@ -167,7 +167,7 @@
     "map.eta":"Estimated arrival: around {t} (estimate)",
     "map.today":"today",
     "map.tomorrow":"tomorrow",
-    "foot.contact":"Contact","foot.inv":"For investors","nav.inv":"Investors",
+    "foot.contact":"Contact","foot.inv":"For investors","nav.inv":"Admin",
     "foot.legal":"LEGO® is a trademark of the LEGO Group, which does not sponsor, authorize or endorse this site.",
     "badge.sealed":"Sealed","badge.pre":"Pre-order","pre.hint":"Sold out right now – message us to order it","price.ask":"Ask",
     "parts.title":"Parts","parts.text":"We have {lots} lots of parts in stock. Message us with what you're looking for.","parts.cta":"Ask about parts on Messenger"
