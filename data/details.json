@@ -1,6 +1,6 @@
 {
  "_info": "BrickLink katalógusadatok (scripts/catalog_details.py). Tényadatok, a termékoldal adattáblázatához.",
- "updated": "2026-12-22T22:48:21+00:00",
+ "updated": "2026-12-23T01:39:30+00:00",
  "items": {
   "10066-1": {
    "type": "SET",
@@ -25103,6 +25103,36 @@
    "figs_value_huf": 1315,
    "gallery": [
     "https://img.bricklink.com/ItemImage/SN/0/9509-13.png"
+   ]
+  },
+  "9509-7": {
+   "type": "SET",
+   "name": "Advent Calendar 2012, Star Wars (Day  6) - Battle Droid Security",
+   "year": 2012,
+   "category": "Holiday & Event",
+   "weight_g": 2.0,
+   "dims_cm": [
+    8.8,
+    7.1,
+    1.0
+   ],
+   "fetched": "2026-12-23",
+   "pieces": 2,
+   "minifigs": [
+    {
+     "no": "sw0096",
+     "name": "Security Battle Droid - Dark Red Torso, Angled Arm and Straight Arm",
+     "qty": 1,
+     "sets": 3
+    }
+   ],
+   "ucs": false,
+   "versions": [],
+   "desc_en": "",
+   "subtheme": "",
+   "figs_value_huf": 1242,
+   "gallery": [
+    "https://img.bricklink.com/ItemImage/SN/0/9509-7.png"
    ]
   },
   "9515-1": {

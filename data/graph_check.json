@@ -1,7 +1,7 @@
 {
  "_info": "Raktári figurák, amelyek nincsenek a hálóban BrickLink-számmal (scripts/catalog_graph.py).",
- "checked": "2026-12-22",
- "count": 4,
+ "checked": "2026-12-23",
+ "count": 5,
  "missing": [
   {
    "no": "colsh10",
@@ -24,6 +24,14 @@
    "name": "Boba Fett, Young - Dark Azure Shirt",
    "sets": [
     "75023-23"
+   ],
+   "candidates": []
+  },
+  {
+   "no": "sw0425",
+   "name": "Hoth Rebel Trooper Tan Uniform (Moustache)",
+   "sets": [
+    "9509-13"
    ],
    "candidates": []
   },

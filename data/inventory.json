@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T22:48:20+00:00",
+ "updated": "2026-12-23T01:39:29+00:00",
  "store": "MatthewHorseman",
  "currency": "HUF",
  "bl_currency": "EUR",
@@ -154,7 +154,7 @@
    "name": "501st Legion Clone Troopers",
    "color": null,
    "cond": "N",
-   "qty": 16,
+   "qty": 17,
    "price": 17480,
    "note": "MISB",
    "img": "https://img.bricklink.com/ItemImage/SN/0/75280-1.png",
@@ -162,7 +162,8 @@
    "eur": 49.99,
    "lots": [
     573705424,
-    576676356
+    576676356,
+    576934105
    ]
   },
   {
