@@ -1,0 +1,58 @@
+rules_version = '2';
+
+// matthewsfigs.hu – Google-belépés a Befektetőknek oldalon.
+// Gyűjtemény: belepok/{kisbetűs e-mail-cím}  ->  { k, nev, admin, at } és csak a tulajdonosnál: kp
+// Alapelv: minden tilos, kivéve ami itt külön engedélyezve van.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function ownerMail() {
+      return 'csikos.mate.ovb@gmail.com';
+    }
+
+    // Csak valódi, ellenőrzött Google-belépés számít (más belépési mód akkor sem, ha valaki bekapcsolja).
+    function google() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function owner() {
+      return google() && request.auth.token.email.lower() == ownerMail();
+    }
+
+    // 48 bájt base64-ben: pontosan 64 karakter, kitöltés nélkül.
+    function key48(v) {
+      return v is string && v.size() == 64 && v.matches('^[A-Za-z0-9+/]{64}$');
+    }
+
+    function validMail(mail) {
+      return mail.size() <= 254 && mail == mail.lower()
+        && mail.matches('^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}$');
+    }
+
+    function validEntry(mail, d) {
+      return validMail(mail)
+        && d.keys().hasAll(['k', 'nev', 'admin', 'at'])
+        && key48(d.k)
+        && d.nev is string && d.nev.size() >= 1 && d.nev.size() <= 80
+        && d.at == request.time
+        && (mail == ownerMail()
+            ? d.admin == true && d.keys().hasOnly(['k', 'kp', 'nev', 'admin', 'at']) && key48(d.kp)
+            : d.admin == false && d.keys().hasOnly(['k', 'nev', 'admin', 'at']));
+    }
+
+    match /belepok/{mail} {
+      // Mindenki csak a saját bejegyzését kérheti le; a listázás csak a tulajdonosé.
+      allow get: if google() && request.auth.token.email.lower() == mail;
+      allow list: if owner();
+      allow create, update: if owner() && validEntry(mail, request.resource.data);
+      allow delete: if owner();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
