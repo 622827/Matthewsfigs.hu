@@ -22,6 +22,7 @@
     "trk.depot": "A Foxpost raktárában van", "trk.depotD": "Innen indul tovább az automatád felé.",
     "trk.tolocker": "Úton az automatád felé", "trk.tolockerD": "Elindult a Foxpost raktárából.",
     "trk.transit": "Úton van a Foxposttal", "trk.transitD": "A csomagodat a Foxpost kezeli.",
+    "trk.sent": "Feladtuk a csomagod", "trk.sentD": "Ehhez a küldeményhez itt nincs részletes követés. Ha kérdésed van, " + MSG.replace("Írj", "írj") + ".",
     "trk.locker": "Átvehető az automatában", "trk.lockerD": "A csomagod megérkezett a célautomatába.",
     "trk.done": "Átvetted a csomagot", "trk.doneD": "Köszönjük, hogy nálunk rendeltél!",
     "trk.back_": "Visszaúton van hozzánk", "trk.back_D": MSG + ", és együtt megoldjuk.",
@@ -31,7 +32,8 @@
     "ago.now": "most", "ago.m": "{n} perce", "ago.h": "{n} órája", "ago.d": "{n} napja",
     "map.home": "Összekészítettük, hamarosan feladjuk", "map.shop": "Matthew's Fig Supply Co." };
   const I = window.MFI18n || { lang: () => "hu", en: () => null };
-  const T = (k, v = {}) => (I.en(k) || HU[k] || "").replace(/\{(\w)\}/g, (_, x) => v[x] ?? "");
+  const EN = { "trk.sent": "Your parcel has been sent", "trk.sentD": 'There is no detailed tracking here for this shipment. Any questions? ' + MSG.replace("Írj nekünk Messengeren", "Message us on Messenger") + "." };
+  const T = (k, v = {}) => (I.en(k) || (I.lang() === "en" && EN[k]) || HU[k] || "").replace(/\{(\w)\}/g, (_, x) => v[x] ?? "");
   const loc = () => (I.lang() === "en" ? "en-GB" : "hu-HU");
   const ago = d => { const m = Math.round((Date.now() - new Date(d).getTime()) / 60000); if (isNaN(m)) return "";
     return m < 2 ? T("ago.now") : m < 60 ? T("ago.m", { n: m }) : m < 1410 ? T("ago.h", { n: Math.round(m / 60) }) : T("ago.d", { n: Math.max(1, Math.round(m / 1440)) }); };
@@ -76,6 +78,8 @@
   const FOX = new Set(["drop", "todepot", "depot", "tolocker", "transit", "locker", "done", "back", "problem"]);
   // hova kerül a megtalált rendelés a rajzon, és hova nézzen a kamera
   const spot = s => s === "order" ? "shelf" : s === "packed" || s === "label" ? "staged" : s === "drop" || s === "locker" || s === "done" ? "locker" : "road";
+  // más szállítóval ment rendelés: csak azt tudjuk, hogy feladtuk – nincs térkép, és a (foxpostos) kamionra sem mutatunk rá
+  const isSent = d => d.stage === "transit" && d.kind === "order" && !d.parcel && !(d.history || []).length;
   const VIEWS = { shelf: [[4.4, 1.6, 1.2], 2.5], staged: [[10.6, 3.4, .6], 2.6], locker: [[18.9, 14.1, 1], 2.4], road: [[21.7, 7.5, .6], 1.7] };
   const STEPV = [[[5, 1.7, 1.4], 2.2], [[10.7, 3.6, .5], 2.5], [[6.2, 5.8, .9], 3], [[16.2, 4.4, .6], 2], [[18.9, 14.1, 1], 2.4]];
   const STEPM = [[5.2, 1.4, 3.3], [10.1, 2.65, 1.1], [6.1, 5.7, 1.75], [13.05, 1.9, 3], [18.9, 14.85, 2.8]];
@@ -85,7 +89,7 @@
   const cam = view($("whSvg"), $("rkStage"), { box: frame, onUser: () => stopAuto() });
   if ("ResizeObserver" in window) new ResizeObserver(() => cam.refresh()).observe($("rkStage"));
   function model() {
-    const dummy = (n, k) => Array.from({ length: n }, (_, i) => ({ id: k + i })), me = hit && { id: "me", me: true }, at = hit && spot(hit.d.stage);
+    const dummy = (n, k) => Array.from({ length: n }, (_, i) => ({ id: k + i })), me = hit && { id: "me", me: true }, at = hit && !isSent(hit.d) && spot(hit.d.stage);
     const m = hit ? { shelf: at === "shelf" ? [me] : [], staged: at === "staged" ? [me] : [], dock: dummy(1, "d"), road: at === "road" ? [me] : [], locker: at === "locker" ? [me] : [] }
       : { shelf: dummy(6, "s"), staged: dummy(3, "r"), dock: dummy(1, "d"), road: dummy(2, "u"), locker: [] };
     m.open = m.shelf.concat(m.staged);
@@ -132,8 +136,10 @@
     durations: () => ({ A: 6 * 3600e3, B: 12 * 3600e3, W: null, realA: false, realB: false }),
     tr: k => I.en("map." + k) || HU["map." + k] || null });
   function drawHit() {
-    const { d, n } = hit, s = d.stage, k = s === "back" ? "back_" : s, h = d.history || [], order = d.kind === "order";
-    const cur = { order: 0, packed: 1, label: 1, drop: 2, todepot: 3, depot: 3, tolocker: 3, transit: 3, locker: 4, done: 5 }[s] ?? (h.some(x => LOCKER.has(x.s)) ? 4 : 3), bad = s === "back" || s === "problem";
+    const { d, n } = hit, s = d.stage, h = d.history || [], order = d.kind === "order";
+    const sent = isSent(d);
+    const k = sent ? "sent" : s === "back" ? "back_" : s;
+    const cur = sent ? 2 : { order: 0, packed: 1, label: 1, drop: 2, todepot: 3, depot: 3, tolocker: 3, transit: 3, locker: 4, done: 5 }[s] ?? (h.some(x => LOCKER.has(x.s)) ? 4 : 3), bad = s === "back" || s === "problem";
     // egymás utáni azonos lépésekből egy elég
     const hist = h.map(x => ({ g: hGroup(x.s), o: /^OVERTIME/.test(x.s), d: x.d })).filter((x, i, a) => !i || x.g !== a[i - 1].g);
     $("rkRes").innerHTML = `<p class="rk__no">${esc(T(order ? "trk.kOrder" : "trk.kParcel", { n }))}${order && d.parcel ? ` · ${esc(T("trk.tail", { n: d.parcel }))}` : ""}</p>`
@@ -141,11 +147,11 @@
       + (h[0] ? `<p class="rk__when">${esc(fmt(h[0].d))} · ${esc(ago(h[0].d))}</p>` : "")
       + (hist.length ? `<h3>${T("trk.hist")}</h3><ol class="rk__hist">${hist.map(x => `<li><time>${esc(fmt(x.d))}</time><span>${T(x.o ? "trk.over" : "trk.h." + x.g)}</span></li>`).join("")}</ol>` : "")
       + `<div class="rk__links">${!order ? `<a class="btn btn--line" href="https://foxpost.hu/csomagkovetes?code=${encodeURIComponent(hit.no)}" target="_blank" rel="noopener noreferrer">${T("trk.fox")}</a>` : ""}<button class="btn btn--line" type="button" id="rkBack">${T("trk.back")}</button></div>`
-      + (d.updated ? `<p class="rk__small">${esc(T("trk.upd", { t: ago(d.updated) }))}. ${T("trk.updHint")}</p>` : "");
+      + (d.updated ? `<p class="rk__small">${esc(T("trk.upd", { t: ago(d.updated) }))}.${sent ? "" : " " + T("trk.updHint")}</p>` : "");
     $("rkLine").innerHTML = `<ol class="wh__steps" aria-label="${esc(T("trk.tl"))}"><s style="width:${Math.min(cur, 4) * 20}%"></s>${[0, 1, 2, 3, 4].map(j => `<li class="${j < cur ? "is-done" : j === cur ? "is-cur" + (bad ? " is-bad" : "") : ""}"${j === cur ? ` aria-current="step"` : ""}><i>${j < cur ? "✓" : bad && j === cur ? "!" : j + 1}</i>${T("trk.t" + j)}</li>`).join("")}</ol>`;
     $("rkBack").onclick = clear;
     // térkép csak akkor, ha a csomag tényleg a Foxposttal megy, és az útvonal értelmes
-    if (s === "order" || s === "packed" || bad) { map.hide(); return; }
+    if (s === "order" || s === "packed" || sent || bad) { map.hide(); return; }
     map.show({ code: hit.no + I.lang(), status: h[0] ? h[0].s : "CREATE", history: h, aut: d.dest, drop: d.drop });
   }
   function draw() {
@@ -153,7 +159,7 @@
     $("rkBox").classList.toggle("is-found", f); $("rkHow").hidden = f; $("rkTxt").hidden = f; $("rkRes").hidden = !f; $("rkTrack").hidden = !f; $("rkTitle").hidden = f; $("rkSoon").hidden = f || soonOver();
     if (f) step = -1; else map.hide();
     drawScene();
-    if (f) { drawHit(); cam.fly(...VIEWS[spot(hit.d.stage)]); } else go(step);
+    if (f) { drawHit(); cam.fly(...(isSent(hit.d) ? [null] : VIEWS[spot(hit.d.stage)])); } else go(step);
   }
   const soonOver = () => !!(window.MFShop && MFShop.enabled());   // ha már nyitva a webshop, a bejelentés eltűnik
 

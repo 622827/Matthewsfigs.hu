@@ -118,7 +118,7 @@
 .whp__it,.whp__hist,.whp__pick{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
 .whp__it li{display:flex;gap:8px;align-items:baseline}
 .whp__it b{color:var(--gold-ink);min-width:26px}
-.whp__it .more{color:var(--muted)}
+.whp__it .more{color:var(--muted);margin:0}
 .whp__hist li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;border-bottom:1px solid var(--line);padding-bottom:5px}
 .whp__hist time{color:var(--muted);font-variant-numeric:tabular-nums}
 .whp__hist li:first-child span{color:var(--green);font-weight:700}
@@ -137,6 +137,19 @@
 .wh-chip.k-road{background:#fff;color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green)}
 .wh-chip.k-free{background:#eceae0;color:#6b6d62}
 .wh-chip.k-bad{background:#fbe3df;color:#a3261b}
+/* a BrickLinken beállított állapot jelvénye */
+.blst{display:inline-flex;align-items:center;gap:6px;max-width:100%;width:fit-content;font-size:11.5px;font-weight:700;line-height:1.3;color:var(--green);background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 8px 2px 3px}
+.blst i{flex:none;font:800 9.5px var(--body);font-style:normal;letter-spacing:.03em;background:var(--green);color:var(--gold);border-radius:5px;padding:2px 4px}
+.blst span{min-width:0;overflow-wrap:anywhere}
+.blst.is-sent{background:#e3ecf7;border-color:#c5d6ea;color:#1f4d86} .blst.is-ok{background:#e4efe6;border-color:#c6dccb;color:#1d6b35} .blst.is-bad{background:#fbe3df;border-color:#e9a79f;color:#a3261b}
+.wh-n .blst{background:#173d22;border-color:rgba(247,243,227,.22);color:var(--cream)} .wh-n .blst i{background:var(--gold);color:var(--green)}
+.wh-n .blst.is-sent{background:#1b3550;border-color:#35587d;color:#cfe2f7} .wh-n .blst.is-ok{background:#1c4a2b;color:#bfe6cb} .wh-n .blst.is-bad{background:#4a201b;border-color:#7d3c34;color:#f7c9c2}
+.pk__t .blst{margin-top:6px} .whp__pick .blst{margin-top:5px}
+.whd__rows li.is-sub .blst{grid-column:1 / -1;margin-top:3px}
+.whd__rows li .whd__chk,.whp__chk{font-size:11.5px} .whd__rows li.is-dock .whd__chk{grid-column:2 / -1}
+.whd__rows li.is-more{display:block;margin-left:20px;padding:0;border:0;background:none} .whd__rows li.is-more .linkbtn,.whp > .linkbtn{justify-self:start;align-self:flex-start;font:700 13px var(--body);min-height:40px;padding:4px}
+.wh-n .whd__rows li.is-more,.wh-n .whd__rows li.is-more:hover{background:none} .wh-n .whd__rows .linkbtn,.wh-n .whp > .linkbtn,.wh-n .whp__dl a{color:var(--gold)} .whp__dl a{color:var(--green)}
+#whkRoad small{white-space:normal}
 /* alsó sáv */
 .whd__track{background:var(--green);color:var(--cream);padding:14px 18px 16px;display:grid;gap:12px;align-content:start}
 .wh__th{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
@@ -178,7 +191,7 @@
 .whd__rows b{font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .whd__rows small{grid-column:2;font-size:12px;color:var(--muted);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .whd__rows .wh-chip{grid-row:1 / span 2;grid-column:3}
-.whd__rows li.is-dock{background:var(--paper,#f7f3e3)} .whd__rows li.is-dock small,.whd__rows li.is-dock b,.whd__rows li.is-sub b{white-space:normal} .whd__rows li.is-sub small{font-size:11.5px} .whd__rows li.is-sub{grid-template-columns:minmax(0,1fr) auto;margin-left:20px;padding:7px 9px;position:relative}
+.whd__rows li.is-dock{background:var(--paper,#f7f3e3)} .whd__rows li.is-dock small,.whd__rows li.is-dock b,.whd__rows li.is-sub b{white-space:normal} .whd__rows li.is-sub small{font-size:11.5px;white-space:normal;overflow-wrap:anywhere} .whd__rows li.is-sub{grid-template-columns:minmax(0,1fr) auto;margin-left:20px;padding:7px 9px;position:relative}
 .whd__rows li.is-sub::before{content:"";position:absolute;left:-12px;top:-9px;bottom:50%;width:12px;border:solid var(--line);border-width:0 0 1.5px 1.5px;border-radius:0 0 0 7px;pointer-events:none}
 .whd__rows li.is-sub small{grid-column:1} .whd__rows li.is-sub .wh-chip{grid-column:2} .wh-n .whd__rows li.is-sub::before{border-color:rgba(247,243,227,.22)} .wh-n .whd__rows li.is-dock{background:#173d22}
 .whplat{display:grid;gap:6px} .whplat>small{font-size:12px;font-weight:600;color:var(--muted)} .whplat>div{display:flex;flex-wrap:wrap;gap:6px}
