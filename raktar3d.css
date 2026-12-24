@@ -1,0 +1,47 @@
+/* 3D raktár (raktar3d.js) – a raktar.css kiegészítése; csak a 3D-s oldalon töltődik be */
+.r3{position:relative;height:clamp(420px,calc(100vh - 190px),780px);overflow:hidden}
+.r3 canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;outline:none}
+.r3 canvas.is-flat{cursor:default} .r3 canvas.is-flat.is-near{cursor:grab}
+.r3 canvas.is-hot{cursor:pointer} .r3 canvas.is-drag{cursor:grabbing}
+.r3__wait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-weight:700;color:var(--green);text-align:center}
+.wh-n .r3__wait{color:var(--cream)}
+.r3__tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.r3__tags button{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;font:700 13px/1.2 var(--body);border-radius:999px;transition:none!important}
+.r3__dock{display:flex;align-items:center;gap:7px;padding:4px 5px 4px 11px;border:1.5px solid rgba(255,205,3,.55);background:var(--green);color:var(--cream);box-shadow:0 8px 16px -8px rgba(10,33,17,.7)}
+.r3__dock b{display:grid;place-items:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--gold);color:var(--green);font:800 12.5px var(--body)}
+.r3__dock span + span,.is-short .r3__dock span:first-child{display:none} .is-short .r3__dock span + span{display:inline}
+.r3__dock:hover,.r3__dock[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,205,3,.4)}
+.r3__tags .r3__more{padding:3px 8px;border:1.5px solid var(--gold);background:var(--green);color:var(--gold);font-size:12px}
+.r3__keys{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0}
+.r3__keys button{position:absolute;left:0;top:0;width:2px;height:2px;padding:0;border:0;overflow:hidden}
+.r3:has(.r3__keys :focus-visible){box-shadow:inset 0 0 0 3px var(--gold)}
+.r3__sw{position:absolute;left:60px;bottom:12px;z-index:2;display:flex;gap:3px;padding:3px;border-radius:999px;background:rgba(255,253,244,.94);border:1px solid var(--line);box-shadow:0 8px 18px -12px rgba(10,33,17,.5)}
+.r3__sw button{border:0;border-radius:999px;background:transparent;color:var(--muted);font:700 13px var(--body);padding:6px 13px;min-height:30px;cursor:pointer}
+.r3__sw button[aria-pressed="true"]{background:var(--green);color:var(--cream)}
+.wh-n .r3__sw{background:rgba(8,26,15,.82);border-color:rgba(255,205,3,.22)} .wh-n .r3__sw button{color:rgba(247,243,227,.75)} .wh-n .r3__sw button[aria-pressed="true"]{background:var(--gold);color:var(--green)}
+/* jelmagyarázat: szín + jel + név + darabszám */
+.r3__lg{list-style:none;margin:0;padding:11px 16px;display:flex;flex-wrap:wrap;gap:7px 16px;justify-content:center;border-top:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:600;color:var(--ink)}
+.r3__lg li{display:flex;align-items:center;gap:7px} .r3__lg i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:6px;border:1px solid rgba(10,33,17,.28)}
+.r3__lg b{font-variant-numeric:tabular-nums;color:var(--green)} .r3__lg .is-0{opacity:.6}
+.wh-n .r3__lg{background:#0e2918;border-color:rgba(247,243,227,.12);color:var(--cream)} .wh-n .r3__lg b{color:var(--gold)}
+.r3__note{margin:0;padding:9px 16px;font-size:13px;font-weight:600;color:var(--muted);border-top:1.5px solid var(--line);background:var(--card)}
+.wh-n .r3__note{background:#0e2918;border-color:rgba(247,243,227,.12);color:rgba(247,243,227,.75)} .wh-n .r3__note .linkbtn{color:var(--gold)}
+.whd__main:has(> .r3__lg,> .r3__note){grid-template-rows:auto auto 1fr}
+/* széles képernyőn a számok a jelenet két szélén lebegnek, az üres sarkokban */
+@media (min-width:1500px){ .r3-on .whd__kpis{grid-template-columns:repeat(2,212px);justify-content:space-between} }
+@media (max-width:760px){
+  .r3{height:clamp(270px,82vw,470px)}
+  .r3__sw{left:8px;bottom:auto;top:8px} .r3__sw button{min-height:36px}
+  .r3__tags .r3__dock{font-size:11px;padding:2px 3px 2px 7px;gap:4px} .r3__dock b{height:16px;min-width:16px;padding:0 4px;font-size:11px}
+  .r3__tags .r3__more{font-size:11px;padding:2px 6px}
+  .r3__lg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:11px 12px;font-size:12.5px} .r3__lg span{min-width:0;overflow-wrap:anywhere}
+}
+/* a kijelölt tétel részletei a dokklista fölé kerülnek, hogy a jelenettel együtt látszódjanak */
+.r3-on{scroll-margin-top:80px}
+@media (min-width:1101px){
+  .whd__body:has(.r3-on) .whd__right{display:flex;flex-direction:column}
+  .whd__body:has(.r3-on) .whd__panel{order:2} .whd__body:has(.r3-on) .whd__panel.is-open{order:0;border-top:0;border-bottom:1.5px solid var(--line)} .whd__body:has(.r3-on) .whd__list{order:1}
+  .whd__body:has(.r3-on).wh-n .whd__panel.is-open{border-color:rgba(247,243,227,.12)}
+}
+.r3-on .wh__empty{top:70%}
+@media (max-width:420px){ .r3-on .whk__l{white-space:normal} }
