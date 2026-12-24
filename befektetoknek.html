@@ -46,10 +46,27 @@
   .lock .gno p{margin:0 0 6px;color:var(--ink)}
   .gno b{overflow-wrap:anywhere}
   .gno .gbtn{margin-top:8px}
-  .gno a{display:inline-block;padding:10px 0 0;font-weight:700;color:var(--green);text-underline-offset:3px}
+  .gask{display:grid;gap:6px;margin:12px 0 4px;text-align:left}
+  .gask label{font-size:14px;font-weight:600}
+  .gask textarea{width:100%;box-sizing:border-box;font:16px/1.4 var(--body);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);resize:vertical}
+  .lock .gask .btn{margin-top:4px;text-align:center}
+  #gInfo:focus{outline:none}
   .gacc{margin-top:40px}
   .gacc h2{font-size:24px;margin:0 0 12px}
   .ga{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:20px;font-size:15px}
+  .ga__head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px} .gacc .ga__head h2{margin:0}
+  .mbadge{display:inline-block;min-width:22px;box-sizing:border-box;padding:2px 7px;border-radius:999px;background:#a3261b;color:#fff;font:700 13px/18px var(--body);text-align:center;vertical-align:middle}
+  .ga__asks{margin:0 0 8px;padding:16px;border-radius:12px;background:var(--cream)}
+  .ga__asks h3{margin:0 0 6px;font-size:18px;color:var(--green)}
+  .ga__asks ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .ga__asks > .eb{margin-top:12px}
+  .ga__ask{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px;min-width:0;overflow:hidden}
+  .ga__who{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline} .ga__who > *{min-width:0;overflow-wrap:anywhere}
+  .ga__who b{color:var(--green)} .ga__who small{color:var(--muted);font-size:13px}
+  .ga .ga__text{margin:8px 0 0;overflow-wrap:anywhere;border-left:3px solid var(--gold);padding-left:10px}
+  .ga__do{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px} .ga .ga__do p{margin:0;overflow-wrap:anywhere}
+  .ga__do select{flex:1 1 200px;min-width:0;max-width:300px;min-height:44px;font:16px var(--body);padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  .ga__do select:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
   .ga p{margin:0 0 10px;max-width:70ch}
   .ga .ga__msg{margin:0;color:#a3261b;font-size:14px} .ga .ga__msg:not(:empty){margin:10px 0} .ga .ga__msg.is-info{color:var(--muted)}
   .ga__row{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:8px 20px;padding:16px 0;border-bottom:1px solid var(--line)}
@@ -142,6 +159,7 @@
   .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
   .mcard{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:6px}
   .mcard:hover,.mcard:focus-visible{border-color:var(--gold);box-shadow:0 8px 22px -14px rgba(18,50,27,.5)}
+  .mcard,.mcard > *{min-width:0;overflow-wrap:anywhere}
   .mcard b{font-family:var(--display);font-size:24px;color:var(--green)}
   .mcard > span{font-size:14px;color:var(--muted)}
   .mcard dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
@@ -208,11 +226,15 @@
       <button class="btn btn--gold" id="go" type="submit">Belépés</button>
       <div id="gBox" hidden>
         <div id="gIn"><div class="gor">vagy</div></div>
-        <div class="gno" id="gNo" role="alert" hidden>
+        <div class="gno" id="gNo" hidden>
           <p>Ezzel a Google-fiókkal léptél be: <b id="gMail"></b></p>
-          <p>Ennek a címnek még nincs hozzáférése. Írj Máténak, és beállítja.</p>
+          <p id="gInfo" role="alert" tabindex="-1"></p>
+          <div class="gask" id="gAsk">
+            <label for="gMsg">Üzenet (nem kötelező)</label>
+            <textarea id="gMsg" rows="2" maxlength="300"></textarea>
+            <button class="btn btn--gold" id="gSend" type="button">Hozzáférést kérek</button>
+          </div>
           <div id="gOther"></div>
-          <a href="https://m.me/100091130775442" target="_blank" rel="noopener">Üzenet Máténak</a>
         </div>
       </div>
       <p class="err" id="err" role="alert"></p>
@@ -264,7 +286,7 @@
   </div>
 </footer>
 
-<script src="google-belepes.js?v=202612241100"></script>
+<script src="google-belepes.js?v=202612241130"></script>
 <script>
 (() => {
   const SALT = "matthewsfigs.hu/investors/v1", PKG_SALT = "matthewsfigs.hu/packages/v1";
@@ -453,19 +475,38 @@
     return true;
   }
   const say = (msg, info) => { $("err").textContent = msg; $("err").classList.toggle("is-info", !!info); };
-  const noAccess = mail => { $("gNo").hidden = !mail; $("gIn").hidden = !!mail; $("gMail").textContent = mail || ""; };
+  const INFO = {
+    ask: "Ennek a címnek még nincs hozzáférése. Kérj egyet, és Máté eldönti, hogy megadja-e.",
+    sent: "Elküldtük a kérésedet. Amint Máté jóváhagyja, ezzel a fiókkal beléphetsz.",
+    pending: "A kérésed már megérkezett. Amint Máté jóváhagyja, ezzel a fiókkal beléphetsz.",
+    open: "Közben megkaptad a hozzáférést. Nyomd meg a Google-gombot, és válaszd ezt a fiókot.",
+    owner: "Ez a tulajdonos fiókja, de a Google-belépés még nincs beállítva hozzá. Lépj be egyszer a jelszavaddal, majd a Befektetők fül alján nyomd meg a „Google-belépés beállítása nekem” gombot.",
+    bad: "Ezzel az e-mail-címmel itt nem lehet hozzáférést kérni. Válassz másik Google-fiókot."
+  };
+  const noAccess = (mail, state) => {
+    $("gNo").hidden = !mail; $("gIn").hidden = !!mail; $("gMail").textContent = mail || "";
+    $("gAsk").hidden = state !== "ask"; $("gInfo").textContent = INFO[state] || ""; if (state !== "ask") $("gMsg").value = "";
+  };
   if (G && G.enabled) {
     $("gIn").insertAdjacentHTML("beforeend", G.button("Belépés Google-fiókkal"));
     $("gOther").innerHTML = G.button("Másik Google-fiók");
     $("gBox").hidden = $("gLegal").hidden = false;
     $("lockLead").textContent = "Lépj be a jelszavaddal vagy a Google-fiókoddal, és megnyílik a közös ügyleteid áttekintése.";
+    const busy = on => { $("go").disabled = $("gSend").disabled = $("gMsg").disabled = on; $("lock").querySelectorAll(".gbtn").forEach(x => x.disabled = on); };
+    $("gSend").onclick = async () => {
+      const my = SEQ, mail = $("gMail").textContent;
+      busy(true); say("Küldés…", 1);
+      try { const st = await G.ask($("gMsg").value); if (my === SEQ) { say(""); noAccess(mail, st); $("gInfo").focus({ preventScroll: true }); } }
+      catch (e) { if (my === SEQ) say(e.message); }
+      finally { if (my === SEQ) busy(false); }
+    };
     $("lock").querySelectorAll(".gbtn").forEach(b => G.wire(b, {
       say, start: () => { const my = ++SEQ; return () => my === SEQ; },
-      busy: on => { $("go").disabled = on; $("lock").querySelectorAll(".gbtn").forEach(x => x.disabled = on); if (on && !$("err").textContent) say("Megnyitás…", 1); },
+      busy: on => { busy(on); if (on && !$("err").textContent) say("Megnyitás…", 1); },
       done: async mail => {
         const my = SEQ, keys = await G.myKeys();
         if (my !== SEQ) return;
-        if (!keys) { await G.forget(); if (my === SEQ) { say(""); noAccess(mail); } return; }
+        if (!keys) { const st = await G.status(); if (my !== SEQ) return G.leave(); say(""); noAccess(mail, st); return; }
         const ok = keys.k && await enter(my, "google", keys.k, () => keys.kp);
         if (!ok) { G.signOut(); noAccess(""); say("A Google-belépésedet frissíteni kell, mert megváltozott a jelszavad. Írj Máténak, vagy lépj be jelszóval."); return; }
         if (my === SEQ) { say(""); noAccess(""); }
@@ -477,7 +518,7 @@
     e.preventDefault();
     if (!window.crypto || !crypto.subtle) { $("err").textContent = "Ez az oldal csak biztonságos (https://) kapcsolaton nyitható meg."; return; }
     const my = ++SEQ, pw = $("pw").value, gb = $("lock").querySelectorAll(".gbtn");
-    $("go").disabled = true; $("go").textContent = "Ellenőrzés…"; say(""); noAccess(""); gb.forEach(b => b.disabled = true);
+    $("go").disabled = true; $("go").textContent = "Ellenőrzés…"; say(""); noAccess(""); if (G) G.leave(); gb.forEach(b => b.disabled = true);
     try {
       if (!await enter(my, "pw", await derive(pw, SALT), () => derive(pw, PKG_SALT))) $("err").textContent = "Ehhez a jelszóhoz nem tartozik befektetői oldal. Figyelj a kis- és nagybetűkre.";
     } catch (err) {
@@ -490,7 +531,7 @@
     $("deals").innerHTML = $("kpis").innerHTML = $("master").innerHTML = "";
     SEQ++; for (const k of [KEYS && KEYS.k, KEYS && KEYS.kp, ...(MASTER || []).map(x => x.k)]) if (k) k.fill(0);
     if (G) G.signOut();
-    MASTER = null; KEYS = null; CURDATA = null; VIA = ""; say(""); EDIT = false; CUR = -1; $("back").hidden = true; $("master").hidden = true;
+    MASTER = null; KEYS = null; ASKS = 0; CURDATA = null; VIA = ""; say(""); EDIT = false; CUR = -1; $("back").hidden = true; $("master").hidden = true;
     $("dash").hidden = true; $("lock").hidden = false; $("pw").focus();
   };
   $("back").onclick = () => showMasterList();
@@ -509,6 +550,8 @@
     const k = await derive(i.password, SALT).catch(() => null);
     return { name: i.name, k, data: k && await openBox(k, "data/i").catch(() => null) };
   }));
+  let ASKS = 0;             // ennyi hozzáférési kérés vár (csak Google-belépés után tudjuk)
+  const askBadge = () => ASKS ? ` <span class="mbadge" title="Hozzáférési kérések" aria-label="${ASKS} hozzáférési kérés">${ASKS}</span>` : "";
   function showMasterList() {
     EDIT = false; CUR = -1;
     $("hello").textContent = "Befektetők";
@@ -517,7 +560,7 @@
     $("kpis").parentElement.hidden = true; $("deals").hidden = true; $("deals").innerHTML = "";
     $("master").hidden = false;
     const tabs = `<div class="mtabs" role="tablist">
-      <button type="button" role="tab" data-tab="inv" aria-selected="${TAB === "inv"}">Befektetők</button>
+      <button type="button" role="tab" data-tab="inv" aria-selected="${TAB === "inv"}">Befektetők<span id="askBadge">${askBadge()}</span></button>
       <button type="button" role="tab" data-tab="adm" aria-selected="${TAB === "adm"}">Admin</button></div>`;
     if (TAB === "adm") { $("hello").textContent = "Admin"; $("sub").textContent = VIA === "google" ? "Csak te látod." : "Csak az admin jelszóval látható."; $("master").innerHTML = tabs + `<div class="adm" id="adm"><p class="note">Betöltés…</p></div>`; wireTabs(); renderAdmin(); return; }
     $("master").innerHTML = tabs + `<div class="mgrid">` + MASTER.map((x, n) => {
@@ -531,7 +574,7 @@
         <i>Megnyitás →</i></button>`;
     }).join("") + `</div>` + (G && G.enabled ? `<section class="gacc" id="gacc"></section>` : "");
     wireTabs();
-    if (G && G.enabled) G.mountAdmin($("gacc"), { me: KEYS, people: MASTER.map(x => ({ name: x.name, k: x.data && x.k })), toast });
+    if (G && G.enabled) G.mountAdmin($("gacc"), { me: KEYS, people: MASTER.map(x => ({ name: x.name, k: x.data && x.k })), toast, onAsks: n => { ASKS = n; if ($("askBadge")) $("askBadge").innerHTML = askBadge(); } });
     $("master").querySelectorAll(".mcard[data-n]").forEach(b => b.onclick = () => {
       $("master").hidden = true; $("deals").hidden = false; $("back").hidden = false;
       CUR = +b.dataset.n; EDIT = true;

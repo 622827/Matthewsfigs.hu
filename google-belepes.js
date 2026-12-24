@@ -2,7 +2,8 @@
  *
  * A titkosított oldalak kulcsa eddig csak a jelszóból jött létre. Google-belépésnél ugyanez a kulcs
  * a Firestore „belepok” gyűjteményéből érkezik, ahol mindenki csak a saját bejegyzését olvashatja
- * (szabályok és leírás: firebase/). Kulcs, jelszó és befektetői e-mail-cím ebbe a nyilvános fájlba soha nem kerülhet.
+ * (szabályok és leírás: firebase/). Akinek nincs hozzáférése, kérhet: ez a „kerelmek” gyűjteménybe kerül, és a
+ * tulajdonos a kezelőfelületen dönt róla. Kulcs, jelszó és befektetői e-mail-cím ebbe a nyilvános fájlba soha nem kerülhet.
  *
  * A Google-tól csak akkor töltődik be bármi, amikor valaki a Google-gombhoz nyúl; a jelszavas belépés nem érinti.
  */
@@ -84,6 +85,8 @@ window.MFGoogle = (() => {
         const popup = fb.U.signInWithPopup(fb.auth, provider);
         say("Válaszd ki a fiókodat a Google ablakában.", 1);
         user = (await popup).user;
+        if (guest && guest.uid !== user.uid) erase(guest.token);
+        guest = null;
         if (!live()) { signOut(); return; }        // közben jelszóval belépett vagy kilépett
         if (!user.email || !user.emailVerified) throw oops("unverified");
       } catch (e) {
@@ -101,15 +104,61 @@ window.MFGoogle = (() => {
   const mail = () => fb && fb.auth.currentUser && fb.auth.currentUser.email || "";
   const signOut = () => fb ? fb.U.signOut(fb.auth).catch(() => {}) : Promise.resolve();
   // akinek nincs hozzáférése, annak a fiókadatát sem tartjuk meg a Firebase-ben
-  const forget = () => fb && fb.auth.currentUser ? slow(fb.U.deleteUser(fb.auth.currentUser), 6000).catch(() => {}).then(signOut) : Promise.resolve();
+  // (ha nem sikerül, mert például 5 percnél régebben lépett be, a Firebase Console-ban törölhető)
+  const forget = () => { guest = null; return fb && fb.auth.currentUser ? slow(fb.U.deleteUser(fb.auth.currentUser), 6000).catch(() => {}).then(signOut) : Promise.resolve(); };
+  // Akinek nincs hozzáférése, belépve marad, amíg elküldi a kérését. Ha helyette elmegy vagy mással lép be, a fiókadatát
+  // a tokenjével töröljük: ez az oldal bezárásakor is elindul, és nem lépteti ki az időközben belépett másik fiókot.
+  let guest = null;       // { uid, token }
+  const erase = token => fetch(`https://identitytoolkit.googleapis.com/v1/accounts:delete?key=${FIREBASE_CONFIG.apiKey}`, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: token }) }).catch(() => {});
+  function leave() {
+    if (!guest) return;
+    erase(guest.token); if (fb.auth.currentUser && fb.auth.currentUser.uid === guest.uid) signOut();
+    guest = null;
+  }
+  addEventListener("pagehide", () => { if (guest) erase(guest.token); });
 
-  const ref = id => fb.F.doc(fb.db, "belepok", id);
+  const ref = (id, col = "belepok") => fb.F.doc(fb.db, col, id);
+  const denied = e => { if (e.code === "permission-denied") return null; throw e; };
   // a saját bejegyzés, vagy null, ha ennek a címnek nincs hozzáférése
   async function myKeys() {
-    let d;
-    try { d = await slow(fb.F.getDoc(ref(mail().toLowerCase()))); }
-    catch (e) { if (e.code === "permission-denied") return null; throw e; }
-    return d.exists() ? { k: from64(d.data().k), kp: from64(d.data().kp) } : null;
+    const d = await slow(fb.F.getDoc(ref(mail().toLowerCase()))).catch(denied);
+    return d && d.exists() ? { k: from64(d.data().k), kp: from64(d.data().kp) } : null;
+  }
+
+  // ---------- hozzáférés kérése ----------
+  // Idegenek írják: a vezérlő, láthatatlan és írásirányt fordító jeleket, meg a halmozott ékezeteket kivesszük.
+  const tidy = t => String(t ?? "").replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, " ").replace(/[\p{Cf}\p{Co}\p{Cs}]/gu, "").replace(/(\p{M}{2})\p{M}+/gu, "$1").trim();
+  const cut = (t, n) => t.slice(0, n).replace(/[\uD800-\uDBFF]$/, "");
+  const asked = () => slow(fb.F.getDoc(ref(mail().toLowerCase(), "kerelmek"))).catch(denied).then(d => !!d && d.exists());
+
+  // Belépett, de nincs bejegyzése: "ask" kérhet hozzáférést | "pending" már kért | "owner" a tulajdonos, még beállítás nélkül | "bad"
+  async function status() {
+    const u = fb.auth.currentUser;
+    // hogy ki a tulajdonos, azt a szabályok tudják: csak ő listázhat
+    const own = slow(fb.F.getDocs(fb.F.query(fb.F.collection(fb.db, "belepok"), fb.F.limit(1)))).then(() => true).catch(denied);
+    const [isOwner, pending, token] = await Promise.all([own, asked(), u.getIdToken()]);
+    if (isOwner) { await signOut(); return "owner"; }
+    if (pending) { await forget(); return "pending"; }
+    if (!MAIL.test(mail().toLowerCase())) { await forget(); return "bad"; }
+    guest = { uid: u.uid, token };
+    return "ask";
+  }
+  // "sent" | "pending" már volt kérése | "open" közben megkapta a hozzáférést; hibánál a message kiírható
+  async function ask(message) {
+    const u = fb.auth.currentUser, id = mail().toLowerCase(), F = fb.F;
+    try {
+      if (!navigator.onLine) throw oops("offline");
+      await slow(F.setDoc(ref(id, "kerelmek"), { nev: cut(tidy(u.displayName), 80) || cut(id.split("@")[0], 80), uzenet: cut(tidy(message), 300), at: F.serverTimestamp() }));
+      await forget(); return "sent";
+    } catch (e) {
+      try {
+        if (e.code === "permission-denied") {
+          if (await myKeys()) { guest = null; await signOut(); return "open"; }
+          if (await asked()) { await forget(); return "pending"; }
+        }
+      } catch (e2) { e = e2; }
+      throw new Error(!navigator.onLine ? TXT.offline : NET.includes(e.code) ? "Nem sikerült elküldeni, mert most nem érjük el a Google-t. Próbáld újra." : "Nem sikerült elküldeni a kérésedet. Próbáld újra egy kicsit később.");
+    }
   }
 
   // ---------- kezelőfelület a tulajdonosnak ----------
@@ -117,23 +166,29 @@ window.MFGoogle = (() => {
   const G = `<svg viewBox="10 10 20 20" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M29.6 20.2273C29.6 19.5182 29.5364 18.8364 29.4182 18.1818H20V22.05H25.3818C25.15 23.3 24.4455 24.3591 23.3864 25.0682V27.5773H26.6182C28.5091 25.8364 29.6 23.2727 29.6 20.2273Z"/><path fill="#34A853" d="M20 30C22.7 30 24.9636 29.1045 26.6181 27.5773L23.3863 25.0682C22.4909 25.6682 21.3454 26.0227 20 26.0227C17.3954 26.0227 15.1909 24.2636 14.4045 21.9H11.0636V24.4909C12.7091 27.7591 16.0909 30 20 30Z"/><path fill="#FBBC04" d="M14.4045 21.9C14.2045 21.3 14.0909 20.6591 14.0909 20C14.0909 19.3409 14.2045 18.7 14.4045 18.1V15.5091H11.0636C10.3864 16.8591 10 18.3864 10 20C10 21.6136 10.3864 23.1409 11.0636 24.4909L14.4045 21.9Z"/><path fill="#E94235" d="M20 13.9773C21.4681 13.9773 22.7863 14.4818 23.8227 15.4727L26.6909 12.6045C24.9591 10.9909 22.6954 10 20 10C16.0909 10 12.7091 12.2409 11.0636 15.5091L14.4045 18.1C15.1909 15.7364 17.3954 13.9773 20 13.9773Z"/></svg>`;
   const button = label => `<button type="button" class="gbtn">${G}<span>${esc(label)}</span></button>`;
 
-  /* el: üres doboz; me: { k, kp } a tulajdonos kulcsai; people: [{ name, k }] a befektetők (k nélkül: nem nyitható oldal) */
-  function mountAdmin(el, { me, people, toast }) {
+  /* el: üres doboz; me: { k, kp } a tulajdonos kulcsai; people: [{ name, k }] a befektetők (k nélkül: nem nyitható oldal);
+     onAsks(n): ennyi hozzáférési kérés vár */
+  const MAX = 200, FEW = 5;                // legfeljebb ennyi kérést kérünk le, és ennyi látszik elsőre
+  function mountAdmin(el, { me, people, toast, onAsks = () => {} }) {
     const mine = { k: to64(me.k), kp: me.kp ? to64(me.kp) : "" }, folk = people.map(p => ({ name: p.name, k: p.k && to64(p.k) }));
-    let docs = [], note = "", busy = false;
+    let docs = [], asks = [], pick = {}, all = false, note = "", busy = false, last = 0;
     const here = () => el.isConnected;
     const who = d => folk.findIndex(p => p.k === d.k);
     const stale = d => who(d) < 0 ? folk.findIndex(p => p.k && p.name.slice(0, 80) === d.nev) : -1;   // azóta új jelszót kapott
     const head = `<h2>Google-belépés</h2>`;
 
     function gate(msg = "") {
-      el.innerHTML = `${head}<div class="ga"><p>Itt adhatod meg, ki melyik Google-fiókkal léphet be. Előbb lépj be a saját Google-fiókoddal, hogy biztosan te állítsd be.</p>
+      el.innerHTML = `${head}<div class="ga"><p>Itt adhatod meg, ki melyik Google-fiókkal léphet be, és itt látod a hozzáférési kéréseket. Előbb lépj be a saját Google-fiókoddal, hogy biztosan te állítsd be.</p>
         ${button("Belépés Google-fiókkal")}<p class="ga__msg" role="alert"></p></div>`;
       const m = el.querySelector(".ga__msg"), b = el.querySelector(".gbtn"); m.textContent = msg;
       wire(b, { start: () => here, say: (t, info) => { m.textContent = t; m.classList.toggle("is-info", !!info); }, busy: on => b.disabled = on, done: refresh });
     }
     async function list() {
-      const s = await slow(fb.F.getDocs(fb.F.collection(fb.db, "belepok")));
+      const F = fb.F;
+      const [s, a] = await Promise.all([slow(F.getDocs(F.collection(fb.db, "belepok"))),
+        slow(F.getDocs(F.query(F.collection(fb.db, "kerelmek"), F.orderBy("at", "desc"), F.limit(MAX)))).catch(denied)]);
+      asks = a ? a.docs.map(d => ({ id: d.id, nev: tidy(d.data().nev), uzenet: tidy(d.data().uzenet), at: d.data().at.toDate() })) : [];
+      last = Date.now(); if (here()) onAsks(asks.length);
       docs = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.id < b.id ? -1 : 1);
     }
     async function refresh() {
@@ -149,19 +204,38 @@ window.MFGoogle = (() => {
     // egy művelet: hibánál érthető üzenet, a végén mindig a valódi állapot látszik
     async function run(job) {
       if (busy) return; busy = true; note = "";
-      el.querySelectorAll("button, input").forEach(b => b.disabled = true);
+      el.querySelectorAll("button, input, select").forEach(b => b.disabled = true);
       try { const msg = await job(); await list(); if (msg && here()) toast(msg); }
       catch (e) { note = e.code === "permission-denied" ? "A Google nem engedte a mentést. Lépj ki, majd lépj be újra a saját Google-fiókoddal." : NET.includes(e.code) || !navigator.onLine ? "Nem sikerült: most nem érjük el a Google-t. Próbáld újra." : "Nem sikerült a mentés. Próbáld újra."; }
-      busy = false; if (here()) draw();
+      busy = false; if (here()) { draw(); if (note) toast(note); }
     }
-    const save = (id, data) => slow(fb.F.setDoc(ref(id), { ...data, at: fb.F.serverTimestamp() }));
+    // a hozzáférés és a hozzá tartozó kérés törlése egyszerre történik meg, vagy egyik sem
+    const save = (id, data) => {
+      const b = fb.F.writeBatch(fb.db); b.set(ref(id), { ...data, at: fb.F.serverTimestamp() });
+      if (asks.some(a => a.id === id)) b.delete(ref(id, "kerelmek"));
+      return slow(b.commit());
+    };
+    const give = (id, n) => save(id, { k: folk[n].k, nev: folk[n].name.slice(0, 80), admin: false });
+    const page = d => who(d) >= 0 ? folk[who(d)].name : d.nev;
+
+    const when = d => d.toLocaleString("hu-HU", { ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }), month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    const askRow = (a, i) => { const has = docs.find(d => d.id === a.id);
+      return `<li class="ga__ask"><div class="ga__who"><b>${esc(a.nev || "(név nélkül)")}</b><span>${esc(a.id)}</span><small>${esc(when(a.at))}</small></div>
+        ${a.uzenet ? `<p class="ga__text">${esc(a.uzenet)}</p>` : ""}
+        ${has ? `<div class="ga__do"><p>Ez a cím közben hozzáférést kapott: ${esc(page(has))}.</p><button type="button" class="eb" data-drop="${i}">Kérés törlése</button></div>`
+        : `<div class="ga__do"><select data-pick="${i}" aria-label="${esc(a.id)}: kihez tartozik?"><option value="">Kihez tartozik?</option>${folk.map((p, n) => p.k ? `<option value="${n}"${pick[a.id] === String(n) ? " selected" : ""}>${esc(p.name)}</option>` : "").join("")}</select>
+          <button type="button" class="eb eb--sold" data-ok="${i}">Jóváhagyás</button><button type="button" class="eb" data-no="${i}">Elutasítás</button></div><p class="ga__msg" role="alert"></p>`}</li>`; };
+    const askBox = () => { const shown = all ? asks : asks.slice(0, FEW);
+      return asks.length ? `<section class="ga__asks"><h3>Hozzáférési kérések <span class="mbadge">${asks.length}${asks.length === MAX ? "+" : ""}</span></h3>
+        <p>Csak olyan címet hagyj jóvá, amelyet ismersz, mert névnek bárki bármit beírhat.</p>
+        <ul>${shown.map(askRow).join("")}</ul>${shown.length < asks.length ? `<button type="button" class="eb" data-all>További ${asks.length - shown.length} kérés mutatása</button>` : ""}</section>` : ""; };
 
     function draw() {
       const my = mail().toLowerCase(), own = docs.find(d => d.id === my), ownOk = own && own.k === mine.k && own.kp === mine.kp;
       const chip = (d, extra = "") => { const n = docs.indexOf(d); return `<span class="ga__mail"><span>${esc(d.id)}</span>${extra}<button type="button" data-del="${n}" aria-label="${esc(d.id)} törlése" title="Törlés">×</button></span>`; };
       const lost = docs.filter(d => d !== own && who(d) < 0 && stale(d) < 0);
-      el.innerHTML = `${head}<div class="ga">
-        <p class="ga__msg" role="alert">${esc(note)}</p>
+      el.innerHTML = `<div class="ga__head">${head}<button type="button" class="eb" data-refresh>Frissítés</button></div><div class="ga">
+        <p class="ga__msg" role="alert">${esc(note)}</p>${askBox()}
         <div class="ga__row"><b>Te</b><div>${ownOk ? chip(own) : `<p>${own ? "A jelszavad megváltozott, ezért újra be kell állítanod." : `Belépve: ${esc(my)}. Ha beállítod, legközelebb jelszó nélkül is beléphetsz ezzel a fiókkal.`}</p><button type="button" class="eb eb--sold" data-me>Google-belépés beállítása nekem</button>`}</div></div>
         ${folk.map((p, n) => { const a = docs.filter(d => d !== own && who(d) === n), b = docs.filter(d => d !== own && stale(d) === n);
           return `<div class="ga__row"><b>${esc(p.name)}</b><div>
@@ -182,24 +256,53 @@ window.MFGoogle = (() => {
         await list();                                  // friss állapot: lehet, hogy közben máshol már hozzáadtad
         const d = docs.find(x => x.id === id);
         if (d && who(d) === n) return `${id} már ${p.name} oldalát nyitja.`;
-        if (d && !confirm(`${id} most ${who(d) >= 0 ? folk[who(d)].name : d.nev} oldalához tartozik. Áttegyük ide: ${p.name}?`)) return;
-        await save(id, { k: p.k, nev: p.name.slice(0, 80), admin: false });
+        if (d && !confirm(`${id} most ${page(d)} oldalához tartozik. Áttegyük ide: ${p.name}?`)) return;
+        await give(id, n);
         return `${id} mostantól beléphet Google-lal.`;
       }).then(() => { const i = here() && el.querySelector(`form[data-n="${n}"] input`); if (i) i.focus(); });
     };
     el.onclick = e => {
-      const b = e.target.closest("[data-del],[data-fix],[data-me]"); if (!b || busy) return;
+      const b = e.target.closest("[data-del],[data-fix],[data-me],[data-ok],[data-no],[data-drop],[data-all],[data-refresh]"); if (!b || busy) return;
+      if ("refresh" in b.dataset) return run(async () => "Frissítve.");
+      if ("all" in b.dataset) { all = true; draw(); const x = el.querySelectorAll(".ga__ask select, .ga__ask button")[0]; if (x) x.focus({ preventScroll: true }); return; }
+      const gone = a => { if (!asks.some(x => x.id === a.id)) return `${a.id} kérése már nincs a listán.`; };
+      if (b.dataset.ok) {
+        const a = asks[b.dataset.ok], n = pick[a.id];
+        if (!n) { const row = b.closest(".ga__ask"); row.querySelector(".ga__msg").textContent = "Előbb válaszd ki, kihez tartozik."; row.querySelector("select").focus(); return; }
+        return run(async () => {
+          await list();                                // friss állapot: lehet, hogy máshol már döntöttél róla
+          if (gone(a)) return gone(a);
+          if (docs.some(d => d.id === a.id)) return `${a.id} közben már hozzáférést kapott.`;
+          await give(a.id, n); delete pick[a.id];
+          return `${a.id} mostantól beléphet Google-lal. (${folk[n].name})`;
+        });
+      }
+      if (b.dataset.no || b.dataset.drop) {
+        const a = asks[b.dataset.no || b.dataset.drop];
+        if (b.dataset.no && !confirm(`Elutasítod ${a.id} kérését? A kérés törlődik, de később újra kérhet hozzáférést.`)) return;
+        return run(async () => { await slow(fb.F.deleteDoc(ref(a.id, "kerelmek"))); return `${a.id} kérése törölve.`; });
+      }
       if ("me" in b.dataset) return run(async () => { await save(mail().toLowerCase(), { ...mine, nev: "Máté", admin: true }); return "Kész. Legközelebb Google-fiókkal is beléphetsz."; });
-      if (b.dataset.fix) { const [i, n] = b.dataset.fix.split("|"), d = docs[i], p = folk[n]; return run(async () => { await save(d.id, { k: p.k, nev: p.name.slice(0, 80), admin: false }); return `${d.id} újra beléphet.`; }); }
+      if (b.dataset.fix) { const [i, n] = b.dataset.fix.split("|"), d = docs[i]; return run(async () => { await give(d.id, n); return `${d.id} újra beléphet.`; }); }
       const d = docs[b.dataset.del];
       if (!confirm(`Törlöd ezt a címet: ${d.id}? Ezzel a Google-fiókkal nem lehet majd belépni. A jelszó továbbra is működik.`)) return;
       run(async () => { await slow(fb.F.deleteDoc(ref(d.id))); return `${d.id} törölve.`; });
     };
+
+    el.onchange = e => { const i = e.target.dataset.pick; if (i) { pick[asks[i].id] = e.target.value; e.target.closest(".ga__ask").querySelector(".ga__msg").textContent = ""; } };
+    // ha visszatér erre a lapra, magától frissül, de félig kitöltött mezőt nem töröl
+    const back = () => {
+      if (!here()) return document.removeEventListener("visibilitychange", back);
+      if (document.visibilityState !== "visible" || busy || !last || !mail() || Date.now() - last < 30000) return;
+      if ([...el.querySelectorAll("input")].some(i => i.value) || el.contains(document.activeElement)) return;
+      list().then(() => { if (here() && !busy) draw(); }).catch(() => {});
+    };
+    document.addEventListener("visibilitychange", back);
 
     if (!mail()) return gate();
     el.innerHTML = `${head}<p class="note">Betöltés…</p>`;
     refresh().catch(e => { if (here()) { signOut(); gate(text(e)); } });
   }
 
-  return { enabled, button, wire, mail, myKeys, signOut, forget, mountAdmin };
+  return { enabled, button, wire, mail, myKeys, status, ask, leave, signOut, forget, mountAdmin };
 })();
