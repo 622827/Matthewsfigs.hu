@@ -9,48 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612241025">
+<link rel="stylesheet" href="style.css?v=202612241300">
 <style>
   [hidden]{display:none!important}
   body{min-height:100vh;display:flex;flex-direction:column}
   main{flex:1}
   .num{font-variant-numeric:tabular-nums}
 
-  /* login */
-  .lock{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:72px 16px}
-  .lock__card{width:100%;max-width:420px;background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:36px 32px;text-align:center} @media (max-width:420px){.lock__card{padding:30px 20px} .lock__card h1{font-size:clamp(26px,8.6vw,34px)}}
-  .lock__card img{margin:0 auto 18px;border-radius:50%}
-  .lock__card h1{font-size:34px;color:var(--green)}
-  .lock__card p{color:var(--muted);margin:10px 0 24px}
-  .pw{display:flex;border:1.5px solid var(--line);border-radius:12px;background:var(--cream);overflow:hidden}
-  .pw:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,205,3,.35)}
-  .pw input{flex:1;min-width:0;border:0;background:transparent;font:17px var(--body);padding:13px 14px;color:var(--ink)}
-  .pw input:focus{outline:none}
-  .pw button{border:0;background:transparent;font:600 13px var(--body);color:var(--muted);padding:0 14px;cursor:pointer}
-  .lock .btn{width:100%;margin-top:14px}
-  .lock .btn[disabled]{opacity:.6;cursor:wait}
-  .err{color:#a3261b;font-size:14px;min-height:20px;margin:12px 0 0!important}
-  .lock .err{color:#a3261b} .lock .err.is-info{color:var(--muted)}
-
-  /* Google-belépés (google-belepes.js); a gomb a Google előírásai szerint: fehér, színes G, #747775 keret */
-  .gor{display:flex;align-items:center;gap:12px;margin:20px 0 14px;color:var(--muted);font-size:14px}
-  .gor::before,.gor::after{content:"";flex:1;height:1.5px;background:var(--line)}
-  .gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;max-width:100%;padding:8px 20px 8px 16px;border:1px solid #747775;border-radius:999px;background:#fff;color:#1f1f1f;font:500 16px/1.3 "Google Sans",Roboto,Arial,sans-serif;cursor:pointer}
-  .gbtn svg{flex:none}
-  .gbtn:hover{background:#f7f8f8;box-shadow:0 1px 3px rgba(60,64,67,.3)}
-  .gbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-  .gbtn[disabled]{opacity:.6;cursor:wait}
-  .lock .gbtn{width:100%}
-  .glegal{display:inline-block;margin-top:8px;font-size:13px;color:var(--muted);text-underline-offset:3px}
-  .gno{margin-top:20px;padding:16px;border-radius:12px;background:var(--cream);font-size:15px;line-height:1.45}
-  .lock .gno p{margin:0 0 6px;color:var(--ink)}
-  .gno b{overflow-wrap:anywhere}
-  .gno .gbtn{margin-top:8px}
-  .gask{display:grid;gap:6px;margin:12px 0 4px;text-align:left}
-  .gask label{font-size:14px;font-weight:600}
-  .gask textarea{width:100%;box-sizing:border-box;font:16px/1.4 var(--body);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);resize:vertical}
-  .lock .gask .btn{margin-top:4px;text-align:center}
-  #gInfo:focus{outline:none}
   .gacc{margin-top:40px}
   .gacc h2{font-size:24px;margin:0 0 12px}
   .ga{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:20px;font-size:15px}
@@ -286,7 +251,7 @@
   </div>
 </footer>
 
-<script src="google-belepes.js?v=202612241130"></script>
+<script src="google-belepes.js?v=202612241300"></script>
 <script>
 (() => {
   const SALT = "matthewsfigs.hu/investors/v1", PKG_SALT = "matthewsfigs.hu/packages/v1";

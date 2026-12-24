@@ -1,4 +1,4 @@
-/* Google-belépés a Befektetőknek oldalhoz (befektetoknek.html).
+/* Google-belépés a Befektetőknek (befektetoknek.html) és a Csomagok (csomagok.html) oldalhoz.
  *
  * A titkosított oldalak kulcsa eddig csak a jelszóból jött létre. Google-belépésnél ugyanez a kulcs
  * a Firestore „belepok” gyűjteményéből érkezik, ahol mindenki csak a saját bejegyzését olvashatja
@@ -84,7 +84,8 @@ window.MFGoogle = (() => {
         const provider = new fb.U.GoogleAuthProvider(); provider.setCustomParameters({ prompt: "select_account" });
         const popup = fb.U.signInWithPopup(fb.auth, provider);
         say("Válaszd ki a fiókodat a Google ablakában.", 1);
-        user = (await popup).user;
+        const res = await popup; user = res.user;
+        given = ((fb.U.getAdditionalUserInfo(res) || {}).profile || {}).given_name || "";
         if (guest && guest.uid !== user.uid) erase(guest.token);
         guest = null;
         if (!live()) { signOut(); return; }        // közben jelszóval belépett vagy kilépett
@@ -101,6 +102,9 @@ window.MFGoogle = (() => {
     });
   }
 
+  let given = "";         // a Google-profil keresztneve, ha a fióknak nincs teljes neve
+  // a belépett ember neve kiíráshoz (a fiók tulajdonosa bármit beírhat, ezért megtisztítva; a kiíró helyen még escape-elni kell)
+  const name = () => fb && fb.auth.currentUser ? cut(tidy(fb.auth.currentUser.displayName) || tidy(given) || mail().split("@")[0], 80) : "";
   const mail = () => fb && fb.auth.currentUser && fb.auth.currentUser.email || "";
   const signOut = () => fb ? fb.U.signOut(fb.auth).catch(() => {}) : Promise.resolve();
   // akinek nincs hozzáférése, annak a fiókadatát sem tartjuk meg a Firebase-ben
@@ -304,5 +308,5 @@ window.MFGoogle = (() => {
     refresh().catch(e => { if (here()) { signOut(); gate(text(e)); } });
   }
 
-  return { enabled, button, wire, mail, myKeys, status, ask, leave, signOut, forget, mountAdmin };
+  return { enabled, button, wire, mail, name, myKeys, status, ask, leave, signOut, forget, mountAdmin };
 })();

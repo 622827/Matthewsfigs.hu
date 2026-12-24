@@ -9,25 +9,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612241025">
+<link rel="stylesheet" href="style.css?v=202612241300">
 <style>
   [hidden]{display:none!important}
   body{min-height:100vh;display:flex;flex-direction:column}
   main{flex:1}
   .num{font-variant-numeric:tabular-nums}
-
-  .lock{display:grid;place-items:center;padding:72px 16px}
-  .lock__card{width:100%;max-width:420px;background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:36px 32px;text-align:center}
-  .lock__card img{margin:0 auto 18px;border-radius:50%}
-  .lock__card h1{font-size:34px;color:var(--green)}
-  .lock__card p{color:var(--muted);margin:10px 0 24px}
-  .pw{display:flex;border:1.5px solid var(--line);border-radius:12px;background:var(--cream);overflow:hidden}
-  .pw:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,205,3,.35)}
-  .pw input{flex:1;min-width:0;border:0;background:transparent;font:17px var(--body);padding:13px 14px;color:var(--ink)}
-  .pw input:focus{outline:none}
-  .lock .btn{width:100%;margin-top:14px}
-  .lock .btn[disabled]{opacity:.6;cursor:wait}
-  .err{color:#a3261b;font-size:14px;min-height:20px;margin:12px 0 0!important}
 
   .hero{background:var(--green);color:var(--cream);padding:40px 0 32px;min-height:0}
   .hero__in{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
@@ -194,7 +181,7 @@
   .wh-n .whdest .linkbtn,.wh-n .whmap__card .linkbtn{color:var(--gold)} .wh-n .whdest__l button,.wh-n .whdest .field{background:#12321b;color:var(--cream);border-color:rgba(247,243,227,.2)}
   @media (max-width:720px){ .shopf form{grid-template-columns:1fr} }
 </style>
-<link rel="stylesheet" href="raktar.css?v=202612241130">
+<link rel="stylesheet" href="raktar.css?v=202612241300">
 </head>
 <body>
 
@@ -218,10 +205,20 @@
     <form class="lock__card" id="lockForm" autocomplete="off">
       <img src="assets/logo-round.png" alt="" width="84" height="84">
       <h1>Csomagok</h1>
-      <p>A kiküldött Foxpost csomagok állapota. Írd be a jelszót.</p>
+      <p id="lockLead">A kiküldött Foxpost csomagok állapota. Írd be a jelszót.</p>
       <div class="pw"><input id="pw" type="password" placeholder="Jelszó" aria-label="Jelszó" required></div>
       <button class="btn btn--gold" id="go" type="submit">Belépés</button>
+      <div id="gBox" hidden>
+        <div id="gIn"><div class="gor">vagy</div></div>
+        <div class="gno" id="gNo" hidden>
+          <p>Ezzel a Google-fiókkal léptél be: <b id="gMail"></b></p>
+          <p id="gInfo" role="alert"></p>
+          <p id="gInv" hidden>A befektetői oldaladat a <a href="befektetoknek.html">Befektetőknek</a> menüpontban nyithatod meg.</p>
+          <div id="gOther"></div>
+        </div>
+      </div>
       <p class="err" id="err" role="alert"></p>
+      <a class="glegal" id="gLegal" href="adatkezeles.html#google-belepes" hidden>Milyen adatot kap a Google?</a>
     </form>
   </section>
 
@@ -247,7 +244,7 @@
             <label class="whd__search"><span data-ic="search"></span><input id="whQ" type="search" autocomplete="off" placeholder="Keresés…" title="Vevő, BL-szám vagy csomagszám" aria-label="Keresés a raktárban: vevő, BL-szám vagy csomagszám"><em id="whQn"></em></label>
             <span class="whd__live" title="Élő nézet"><i></i>Élő <b class="num" id="whClock">--:--:--</b></span>
             <button class="whd__btn" id="whNight" type="button" aria-pressed="false" title="Éjszakai nézet" aria-label="Éjszakai nézet"></button>
-            <span class="whd__user"><i>CM</i><span><b>Csikós Máté</b><small>Raktárvezető</small></span></span>
+            <span class="whd__user" id="whWho"></span>
           </header>
           <div class="whd__body">
             <nav class="whd__side" id="whNav" aria-label="Raktár menü">
@@ -396,6 +393,7 @@
   </div>
 </footer>
 
+<script src="google-belepes.js?v=202612241300"></script>
 <script src="raktar.js?v=202612240940"></script>
 <script src="terkep.js?v=202612221420"></script>
 <script>
@@ -1484,38 +1482,78 @@
       $("shopBox").scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "center" }); setTimeout(() => $("shopAddr").focus({ preventScroll: true }), RM ? 0 : 450); });
   })();
 
-  // ---------- login ----------
-  async function open(bits) {
+  // ---------- belépés: jelszóval vagy Google-fiókkal; mindkettő ugyanazt a 48 bájtot adja, innentől minden közös ----------
+  const G = window.MFGoogle;
+  let SEQ = 0;            // minden belépési kísérlet és kilépés új szám: egy késve befejeződő régi kísérlet nem nyithat meg semmit
+  // ki van belépve: a Google-fiók neve, jelszónál (azt többen is ismerhetik) nincs név
+  function showWho(name) {
+    const el = $("whWho"), w = (name || "").split(/\s+/).map(x => (x.match(/[\p{L}\p{N}]/u) || [""])[0]).filter(Boolean);
+    const ini = (w.length > 1 ? w[0] + w[w.length - 1] : w[0] || "").toLocaleUpperCase("hu-HU");
+    el.innerHTML = `<i aria-hidden="true">${ini ? esc(ini) : `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`}</i><span>${name ? `<b>${esc(name)}</b><small>Google-fiókkal belépve</small>` : `<b class="is-wrap">Jelszóval belépve</b>`}</span>`;
+    el.title = name ? `${name} – Google-fiókkal belépve` : "Jelszóval belépve";
+  }
+  async function open(bits, my, name) {
     await useBits(bits);
     const d = await load();
     if (!d) return false;
-    DATA = d; render(); tokHint();
+    if (my !== SEQ) return true;
+    showWho(name); DATA = d; render(); tokHint();
     // a kulcs ezen az eszközön megvan, de a közös listában még nincs → csendben elmentjük
     const local = store.get("mf.ghtoken");
     if (local && !d.gh) dispatch({ gh: local }).then(() => { DATA.gh = local; }).catch(() => {});
+    // ebben a lapban belépve marad, a lap bezárásáig; a Google-belépés sem tart tovább
+    store.set("mf.pk", tob64(bits), sessionStorage); store.set("mf.who", name || null, sessionStorage);
+    $("pw").value = "";
     $("lock").hidden = true; $("app").hidden = false;
     return true;
+  }
+  const sayLock = (msg, info) => { $("err").textContent = msg; $("err").classList.toggle("is-info", !!info); };
+  const notStaff = (mail, info, investor) => { $("gNo").hidden = !mail; $("gIn").hidden = !!mail; $("gMail").textContent = mail || ""; $("gInfo").textContent = info || ""; $("gInv").hidden = !investor; };
+  if (G && G.enabled) {
+    $("gIn").insertAdjacentHTML("beforeend", G.button("Belépés Google-fiókkal"));
+    $("gOther").innerHTML = G.button("Másik Google-fiók");
+    $("gBox").hidden = $("gLegal").hidden = false;
+    $("lockLead").textContent = "A kiküldött Foxpost csomagok állapota. Lépj be a jelszóval vagy a Google-fiókoddal.";
+    const HOW = "Lépj be a Befektetőknek oldalon a jelszavaddal, majd a Befektetők fül alján nyomd meg a „Google-belépés beállítása nekem” gombot.";
+    $("lock").querySelectorAll(".gbtn").forEach(b => G.wire(b, {
+      say: sayLock, start: () => { const my = ++SEQ; return () => my === SEQ; },
+      busy: on => { $("go").disabled = on; $("lock").querySelectorAll(".gbtn").forEach(x => x.disabled = on); if (on && !$("err").textContent) sayLock("Megnyitás…", 1); },
+      done: async mail => {
+        const my = SEQ, keys = await G.myKeys();
+        if (my !== SEQ) return;
+        const staffOnly = "Ez az oldal csak a bolt munkatársainak szól, ezzel a fiókkal nem nyitható meg.";
+        if (!keys) {                                   // idegen (a fiókadatát töröljük), vagy a tulajdonos beállítás előtt
+          const st = await G.status(); if (st === "ask") await G.forget();
+          if (my === SEQ) { sayLock(""); notStaff(mail, st === "owner" ? "Ehhez a fiókhoz még nincs beállítva a Google-belépés. " + HOW : staffOnly); }
+          return;
+        }
+        if (!keys.kp) { await G.signOut(); if (my === SEQ) { sayLock(""); notStaff(mail, staffOnly, true); } return; }   // befektető: a hozzáférése marad
+        const ok = await open(keys.kp, my, G.name());
+        if (my !== SEQ) return;
+        sayLock(""); notStaff("");
+        if (!ok) { G.signOut(); sayLock("A Google-belépésedet frissíteni kell, mert megváltozott a jelszavad. " + HOW); }
+      }
+    }));
   }
   $("lockForm").addEventListener("submit", async e => {
     e.preventDefault();
     if (!window.crypto || !crypto.subtle) { $("err").textContent = "Csak biztonságos (https://) kapcsolaton nyitható meg."; return; }
-    $("go").disabled = true; $("go").textContent = "Ellenőrzés…"; $("err").textContent = "";
+    const my = ++SEQ, gb = $("lock").querySelectorAll(".gbtn");
+    $("go").disabled = true; $("go").textContent = "Ellenőrzés…"; sayLock(""); notStaff(""); if (G) G.leave(); gb.forEach(b => b.disabled = true);
     try {
       const bits = await derive($("pw").value);
-      if (!(await open(bits))) { $("err").textContent = "Hibás jelszó."; return; }
-      store.set("mf.pk", tob64(bits), sessionStorage);
-      $("pw").value = "";
+      if (!(await open(bits, my))) $("err").textContent = "Hibás jelszó.";
     } catch { $("err").textContent = "Nem sikerült megnyitni. Próbáld újra."; }
-    finally { $("go").disabled = false; $("go").textContent = "Belépés"; }
+    finally { $("go").disabled = false; $("go").textContent = "Belépés"; gb.forEach(b => b.disabled = false); }
   });
   $("logout").onclick = () => {
-    store.set("mf.pk", null, sessionStorage);
-    KEY = DATA = null; $("list").innerHTML = "";
+    SEQ++; store.set("mf.pk", null, sessionStorage); store.set("mf.who", null, sessionStorage); if (G) G.signOut();
+    KEY = DATA = null; sayLock(""); $("whWho").textContent = ""; $("list").innerHTML = "";
     $("app").hidden = true; $("lock").hidden = false; $("pw").focus();
   };
   // stay signed in within this tab
   const saved = store.get("mf.pk", sessionStorage);
-  if (saved && window.crypto && crypto.subtle) open(b64(saved)).catch(() => {});
+  if (saved && window.crypto && crypto.subtle) open(b64(saved), SEQ, store.get("mf.who", sessionStorage)).catch(() => {});
   // refresh view every 5 minutes while open
   setInterval(async () => { if (KEY && !document.hidden) { try { const d = await load(); if (d) { DATA = d; render(); } } catch {} } }, 300000);
 })();

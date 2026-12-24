@@ -21,8 +21,10 @@
 .whd__btn[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--gold)}
 .whd__user{display:flex;align-items:center;gap:8px;padding:3px 12px 3px 3px;border:1.5px solid var(--line);border-radius:999px}
 .whd__user i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--green);color:var(--gold);font:800 12px var(--body);font-style:normal}
-.whd__user b{display:block;font-size:13px;line-height:1.15}
-.whd__user small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.whd__user{min-width:0;max-width:240px} .whd__user i{flex:none} .whd__user > span{min-width:0}
+.whd__user b{display:block;font-size:13px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.whd__user b.is-wrap{white-space:normal}
+.whd__user small{white-space:nowrap;display:block;font-size:11px;color:var(--muted);font-weight:600}
 .whd__body{display:grid;grid-template-columns:60px minmax(0,1fr) 322px}   /* menü | jelenet + követés | dokkok + részletek; a jobb oszlop olyan magas, amilyen kell, nincs belső görgetés */
 .whd__main{display:grid;grid-template-rows:auto 1fr;align-content:start} .whd__main > *,.whd__right > *{min-width:0}
 .whd__right{border-left:1.5px solid var(--line);background:var(--card)} .wh-n .whd__right{border-color:rgba(247,243,227,.12);background:#0e2918}
@@ -257,7 +259,8 @@
   .whd{border-radius:16px}
   .whd__top{padding:10px 12px;gap:8px}
   .whd__brand b{font-size:15px}
-  .whd__user{display:none}
+  .whd__user{flex:1 1 108px;padding:3px 8px 3px 3px;gap:6px}
+  .whd__user b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere} .whd__user small{display:none}   /* telefonon a név két sorban fér el */
   .whd__search{order:5;flex:1 1 100%}
   .whd__live{padding:5px 10px;font-size:12px}
   .whd__body{grid-template-columns:1fr} .whd__right{display:block}
@@ -291,6 +294,7 @@
   .whd__track{padding:12px 12px 14px}
   .whd__list{padding:12px}
 }
+@media (max-width:345px){.whd__user{flex:none;padding:3px}.whd__user > span{display:none}}   /* itt már csak a monogram fér el */
 @media (prefers-reduced-motion: reduce){
   .whd__live i,.wh-bob,.wh-pulse,.wh-drop,.wh-out,.wh-it.is-sel .wh-ring,.wh-it.is-sel .wh-rip,.wh-flash,.whvan svg,.whvan.at::before,.wh__steps li.is-cur i{animation:none}
   .wh__steps > s,.whp__bar i{transition:none}

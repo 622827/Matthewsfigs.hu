@@ -1,4 +1,4 @@
-# Google-belépés a Befektetőknek oldalon
+# Google-belépés a Befektetőknek és a Csomagok oldalon
 
 A befektetői oldalak titkosítva vannak a repóban (`data/i`). A kulcsuk (48 bájt) vagy a jelszóból jön létre, vagy Google-belépésnél a Firestore-ból érkezik. A két út ugyanazt az oldalt nyitja.
 
@@ -6,6 +6,7 @@ A befektetői oldalak titkosítva vannak a repóban (`data/i`). A kulcsuk (48 b�
 - Szabályok: `firestore.rules`. Firebase Console → Firestore Database → Rules → beillesztés → Publish.
 - Adatok: `belepok/{kisbetűs e-mail-cím}` → `k` (a kulcs base64-ben), `nev`, `admin`, `at`, és csak a tulajdonosnál `kp` (a csomagoldal kulcsa).
 - Kérések: `kerelmek/{kisbetűs e-mail-cím}` → `nev`, `uzenet`, `at`. Akinek nincs hozzáférése, egyszer kérhet. Jóváhagyáskor és elutasításkor is törlődik; elutasítás után újra lehet kérni.
+- A Csomagok oldalt csak az a bejegyzés nyitja, amelyben `kp` is van, tehát csak a tulajdonosé.
 - Kezelés: jelszóval belépve, a Befektetők fül alján, „Google-belépés”. A kérések csak a saját Google-fiókoddal belépve látszanak.
 
 ## Mit kell tudni a biztonságáról?
