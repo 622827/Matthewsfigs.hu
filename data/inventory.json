@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-23T01:39:29+00:00",
+ "updated": "2026-12-24T09:14:53+00:00",
  "store": "MatthewHorseman",
  "currency": "HUF",
  "bl_currency": "EUR",
- "total_lots": 715,
+ "total_lots": 711,
  "parts_lots": 542,
  "parts_qty": 4200,
  "items": [
@@ -48,34 +48,6 @@
    "img": "https://img.bricklink.com/ItemImage/SN/0/75314-1.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=565467239",
    "eur": 229.9
-  },
-  {
-   "id": 564799171,
-   "type": "SET",
-   "no": "75389-1",
-   "name": "The Dark Falcon",
-   "color": null,
-   "cond": "N",
-   "qty": 1,
-   "price": 60480,
-   "note": "MISB",
-   "img": "https://img.bricklink.com/ItemImage/SN/0/75389-1.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564799171",
-   "eur": 164.9
-  },
-  {
-   "id": 564798883,
-   "type": "SET",
-   "no": "75435-1",
-   "name": "Battle of Felucia Separatist MTT",
-   "color": null,
-   "cond": "N",
-   "qty": 1,
-   "price": 58480,
-   "note": "MISB",
-   "img": "https://img.bricklink.com/ItemImage/SN/0/75435-1.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564798883",
-   "eur": 159.9
   },
   {
    "id": 564799132,
@@ -159,12 +131,7 @@
    "note": "MISB",
    "img": "https://img.bricklink.com/ItemImage/SN/0/75280-1.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=573705424",
-   "eur": 49.99,
-   "lots": [
-    573705424,
-    576676356,
-    576934105
-   ]
+   "eur": 49.99
   },
   {
    "id": 541926700,
@@ -318,7 +285,7 @@
    "name": "Emperor Palpatine Foil Pack",
    "color": null,
    "cond": "N",
-   "qty": 7,
+   "qty": 3,
    "price": 2980,
    "note": "10/10 Condition, never opened.",
    "img": "https://img.bricklink.com/ItemImage/SN/0/912169-1.png",
@@ -352,20 +319,6 @@
    "img": "https://img.bricklink.com/ItemImage/SN/0/472407-1.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=548966286",
    "eur": 6.99
-  },
-  {
-   "id": 538892829,
-   "type": "SET",
-   "no": "L0002235-1",
-   "name": "Commando Droid paper bag",
-   "color": null,
-   "cond": "N",
-   "qty": 3,
-   "price": 2480,
-   "note": "10/10 Condition, never opened.",
-   "img": "https://img.bricklink.com/ItemImage/SN/0/L0002235-1.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=538892829",
-   "eur": 6.49
   },
   {
    "id": 548966875,
@@ -438,20 +391,6 @@
    "eur": 5.9
   },
   {
-   "id": 538892854,
-   "type": "SET",
-   "no": "912410-1",
-   "name": "TIE Pilot paper bag",
-   "color": null,
-   "cond": "N",
-   "qty": 1,
-   "price": 1980,
-   "note": "10/10 Condition, never opened.",
-   "img": "https://img.bricklink.com/ItemImage/SN/0/912410-1.png",
-   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=538892854",
-   "eur": 5.99
-  },
-  {
    "id": 537542437,
    "type": "SET",
    "no": "912501-1",
@@ -505,7 +444,22 @@
    "note": "10/10 Condition, never opened.",
    "img": "https://img.bricklink.com/ItemImage/SN/0/911953-1.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=537542453",
-   "eur": 3.99
+   "eur": 3.9
+  },
+  {
+   "id": 564799171,
+   "type": "SET",
+   "no": "75389-1",
+   "name": "The Dark Falcon",
+   "color": null,
+   "cond": "N",
+   "qty": 0,
+   "price": 60480,
+   "note": "MISB",
+   "img": "https://img.bricklink.com/ItemImage/SN/0/75389-1.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564799171",
+   "eur": 164.9,
+   "preorder": true
   },
   {
    "id": 564798717,
@@ -520,6 +474,21 @@
    "img": "https://img.bricklink.com/ItemImage/SN/0/75337-1.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564798717",
    "eur": 160.9,
+   "preorder": true
+  },
+  {
+   "id": 564798883,
+   "type": "SET",
+   "no": "75435-1",
+   "name": "Battle of Felucia Separatist MTT",
+   "color": null,
+   "cond": "N",
+   "qty": 0,
+   "price": 58480,
+   "note": "MISB",
+   "img": "https://img.bricklink.com/ItemImage/SN/0/75435-1.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=564798883",
+   "eur": 159.9,
    "preorder": true
   },
   {
@@ -595,6 +564,36 @@
    "img": "https://img.bricklink.com/ItemImage/SN/0/L0002237-1.png",
    "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=549960610",
    "eur": 8.99,
+   "preorder": true
+  },
+  {
+   "id": 538892829,
+   "type": "SET",
+   "no": "L0002235-1",
+   "name": "Commando Droid paper bag",
+   "color": null,
+   "cond": "N",
+   "qty": 0,
+   "price": 2480,
+   "note": "10/10 Condition, never opened.",
+   "img": "https://img.bricklink.com/ItemImage/SN/0/L0002235-1.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=538892829",
+   "eur": 6.49,
+   "preorder": true
+  },
+  {
+   "id": 538892854,
+   "type": "SET",
+   "no": "912410-1",
+   "name": "TIE Pilot paper bag",
+   "color": null,
+   "cond": "N",
+   "qty": 0,
+   "price": 1980,
+   "note": "10/10 Condition, never opened.",
+   "img": "https://img.bricklink.com/ItemImage/SN/0/912410-1.png",
+   "url": "https://www.bricklink.com/store.asp?p=MatthewHorseman&itemID=538892854",
+   "eur": 5.99,
    "preorder": true
   },
   {
