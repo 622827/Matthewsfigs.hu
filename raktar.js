@@ -5,7 +5,7 @@
      m: { open, staged, shelf, dock, road, locker } – tömbök; az elemeket a jelenet nem értelmezi, csak továbbadja
      o.night, o.docks (3 hely: {p}|{o}|{}), o.lifts ([{on}, {on}])
      o.item(fajta, elem, hely) → kulcs · o.hit(kulcs, svg) → svg · o.dock(i, d) → kulcs · o.liftHit(kulcs, svg) → svg · o.kind(p) → "create" | "transit" | "problem" | …
-     o.busy: a raktár dolgozik (alapból: ha van nyitott rendelés) · o.pins / o.nums === false: nincsenek gombostűk / dokkszámok · o.mark(p): ezt a kamiont jelöljük · o.txt: feliratok más nyelven
+     o.busy: a raktár dolgozik (alapból: ha van nyitott rendelés) · o.pins / o.nums === false: nincsenek gombostűk / dokkszámok; o.nums lehet 3 rövid felirat is · o.mark(p): ezt a kamiont jelöljük · o.txt: feliratok más nyelven
    MFRaktar.view(svg, stage, o) → nagyítás, húzás, odarepülés, és szünet, ha nem látszik (o.box: a teljes kép kerete, o.onHover, o.onTap, o.onUser)
    MFRaktar.daynight(onChange) → { night, toggle() }: napnyugtától napkeltéig éjszaka (Budapest); a kézi váltás a következő napkeltéig / napnyugtáig él */
 window.MFRaktar = (() => {
@@ -284,7 +284,7 @@ window.MFRaktar = (() => {
       const dc = d.p && kind(d.p) === "create" ? "#2f9a57" : d.o ? "#ffcd03" : d.p ? "#8fb89d" : "#8a8d80";
       gates += dot(13.0, yc, 3.0, 3, lit(dc, dc), d.o && !RM ? ` class="wh-pulse"` : "");
       front += hit(k, ring(13.5, yc, .7) + poly(flat(13.15, yc - .62, .7, 1.24, .505), open ? "#ffcd03" : "#d3c9a6") + (open ? [0, 1, 2, 3].map(j => poly(flat(13.15, yc - .62 + j * .32, .7, .14, .51), "#12321b")).join("") : ""));
-      front += cube(13.85, yc - .8, .1, .12, .16, .3, KC.steel) + cube(13.85, yc + .64, .1, .12, .16, .3, KC.steel) + (o.nums === false ? "" : txt(onX(13.87, yc + .12, .1), String(i + 1), 8.5, "#12321b"));
+      front += cube(13.85, yc - .8, .1, .12, .16, .3, KC.steel) + cube(13.85, yc + .64, .1, .12, .16, .3, KC.steel) + (o.nums === false ? "" : txt(onX(13.87, yc + .12, .1), String((o.nums || [])[i] ?? i + 1), 8.5, "#12321b"));
       if (d.o || has) front += pin(13.5, yc, 1.25, has ? "#ffcd03" : "#fffdf4");
       if (has && !RM) for (let j = 0; j < 3; j++) {   // dobozok a kamionba
         const t0 = 13 + j * 2.4, r = route(13.12, yc - .3, [{ x: 13.12, y: yc - .3, t: 0 }, { x: 13.12, y: yc - .3, t: t0 }, { x: 14.7, y: yc - .3, t: t0 + 1.7 }, { x: 14.7, y: yc - .3, t: TD }], TD, beg);
@@ -322,7 +322,7 @@ window.MFRaktar = (() => {
     s += cube(20.95, -.95, 0, .14, 5.25, .45, KC.hedge) + cube(20.95, 6.5, 0, .14, 7.4, .45, KC.hedge);
     s += cube(20.9, 4.3, 0, .2, .2, 1.05, KC.steel) + whGate(trucks, toff, TD, OUT);
     s += yard;
-    if (m.dock.length > 3) s += badge(17.2, 8.1, .6, m.dock.length - 3);
+    if (m.dock.length > trucks.length) s += badge(17.2, 8.1, .6, m.dock.length - trucks.length);
     const lk = m.locker[0];
     const lockerBody = shadow(18.4, 13.65, .95, 2.4, 1.9) + cube(18.4, 13.65, 0, .95, 2.4, 1.9, KC.white) + cube(18.35, 13.6, 1.9, 1.05, 2.5, .46, KC.green)
       + [.35, .7, 1.05, 1.4, 1.75].map(z => line([P(19.35, 13.7, z), P(19.35, 16, z)], "#cfc5a2", 1)).join("") + [14.25, 14.85, 15.45].map(y => line([P(19.35, y, .1), P(19.35, y, 1.85)], "#cfc5a2", 1)).join("")

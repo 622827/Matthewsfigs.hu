@@ -24,6 +24,7 @@ Környezeti változók (GitHub Secrets):
         "enc:<iv>.<ct>"  titkosított JSON {"add":[{"code","note","src"}], "remove":[code], "note":{code:note},
                          "gh":"kulcs", "shop":{"addr","lat","lng"} (a raktár helye a térképhez; üres érték = törlés),
                          "aut":{code:automata-azonosító} (célautomata utólag),
+                         "plat":{code:"fb"|"bl"|"web"} (honnan jött a rendelés),
                          "dropped":{code:{"at":ISO idő,"apm":place_id}} (beraktuk az automatába; null = visszavonás)}
         vagy sima szöveg: soronként egy csomagszám, utána opcionálisan " | megjegyzés"
 
@@ -142,6 +143,9 @@ def valid_shop(s):
             and 45.5 <= s["lat"] <= 48.8 and 15.9 <= s["lng"] <= 23.1)      # nagyjából Magyarország
 
 
+PLATS = {"fb", "bl", "web"}                          # honnan jött a rendelés: Facebook, BrickLink, matthewsfigs.hu
+
+
 def apply_cmd(data, cmd):
     pk = {p["code"]: p for p in data["packages"]}
     changed = False
@@ -155,7 +159,7 @@ def apply_cmd(data, cmd):
                 changed = True
             continue
         p = {"code": code, "note": a.get("note", ""), "src": a.get("src", "kézi"),
-             "added": now().isoformat()}
+             "added": now().isoformat(), **({"plat": a["plat"]} if a.get("plat") in PLATS else {})}
         data["packages"].append(p)
         pk[code] = p
         changed = True
@@ -176,6 +180,10 @@ def apply_cmd(data, cmd):
             changed = True
         elif code in pk and isinstance(aut, (str, int)) and locker_id(aut, True):
             pk[code]["aut"] = locker_id(aut, True)
+            changed = True
+    for code, v in (cmd["plat"].items() if isinstance(cmd.get("plat"), dict) else []):   # melyik platformról jött
+        if norm(code) in pk and v in PLATS and pk[norm(code)].get("plat") != v:
+            pk[norm(code)]["plat"] = v
             changed = True
     for code, v in (cmd["dropped"].items() if isinstance(cmd.get("dropped"), dict) else []):   # beraktuk az automatába
         p = pk.get(norm(code))
@@ -401,7 +409,8 @@ def create_parcels(key, data, jobs):
         if not any(p["code"] == code for p in data["packages"]):
             data["packages"].append({"code": code, "note": note, "src": "címke", "added": now().isoformat(),
                                      "status": "CREATE", **({"bl": str(j["bl"])} if j.get("bl") else {}),
-                                     **({"aut": str(j["aut"])} if j.get("aut") else {})})
+                                     **({"aut": str(j["aut"])} if j.get("aut") else {}),
+                                     **({"plat": "bl"} if j.get("bl") else {"plat": j["plat"]} if j.get("plat") in PLATS else {})})
         if j.get("bl"):
             data.setdefault("blDone", {})[str(j["bl"])] = code
         pdf = None
