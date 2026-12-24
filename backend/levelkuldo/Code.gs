@@ -16,9 +16,9 @@ var SENDER = "Matthew's Fig Supply Co.";
 var TZ = 'Europe/Budapest';
 
 var FRESH_MS = 15 * 60 * 1000;    // ennél régebbi kérésről, jóváhagyásról nem megy levél
-var MAX_REQUEST = 20;             // naponta legfeljebb ennyi értesítés a tulajdonosnak
+var MAX_REQUEST = 5;              // naponta legfeljebb ennyi értesítés a tulajdonosnak
 var MAX_APPROVED = 40;            // naponta legfeljebb ennyi jóváhagyó levél
-var KEEP_QUOTA = 30;              // ennyi levél mindig maradjon a Gmail napi keretéből másra
+var KEEP_QUOTA = 3;               // ennyi levél mindig maradjon a Gmail napi keretéből másra
 var MAX_PER_MINUTE = 40;          // ennyi hívást nézünk meg percenként
 var MAIL_RE = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
 

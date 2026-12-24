@@ -23,7 +23,7 @@ window.MFGoogle = (() => {
 
   // A levélküldő (backend/levelkuldo) webalkalmazás-címe: https://script.google.com/macros/s/…/exec
   // Amíg üres, nem megy e-mail, és az oldal nem is ígér ilyet.
-  const MAIL_URL = "";
+  const MAIL_URL = "https://script.google.com/macros/s/AKfycbwZ87ijtz-B2D6W0D3vmzABiT5tFNu7Tp8muLerCWIptd3PnM-nVFFE-Hw9dDG9n_6eDQ/exec";
 
   const SDK = "https://www.gstatic.com/firebasejs/13.5.1/firebase-";   // rögzített verzió
   const enabled = Object.values(FIREBASE_CONFIG).every(Boolean);

@@ -25,7 +25,7 @@ Ha később változik a kód: **Telepítés → Telepítések kezelése → ceru
 
 - A hívónak érvényes Google-belépést kell igazolnia, ezt a program a Google-nál ellenőrzi.
 - A címzett és a szöveg nem szabadon választható. Értesítés csak Máténak megy, jóváhagyó levél pedig csak akkor, ha Máté kéri, és a cím 15 percen belül valóban hozzáférést kapott a Firestore-ban.
-- Egy címről naponta egy levél megy fajtánként, naponta legfeljebb 20 értesítés és 40 jóváhagyás. A Gmail napi keretéből 30 levél mindig megmarad másra.
+- Egy címről naponta egy levél megy fajtánként, naponta legfeljebb 5 értesítés és 40 jóváhagyás. A Gmail napi keretéből 3 levél mindig megmarad másra.
 - Az idegen név és üzenet csak a levél szövegébe kerül, rövidítve, kattintható hivatkozás nélkül.
 - E-mail-címet, tokent és üzenetet nem naplóz. Az ismétlések kiszűréséhez csak naponta cserélődő sóval készült lenyomatot tárol, és másnap az első levélnél a tegnapit törli.
 - A befektetői oldalak titkos kulcsát a program soha nem kéri le.
