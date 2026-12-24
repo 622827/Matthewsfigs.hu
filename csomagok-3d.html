@@ -11,11 +11,13 @@
 <p id="be">Betöltés…</p>
 <noscript><p>Az oldalhoz JavaScript kell. <a href="csomagok.html">Csomagok</a></p></noscript>
 <!-- Előnézet: ugyanaz az oldal, mint a csomagok.html (belépés, adatok, gombok – semmi nincs lemásolva), plusz a 3D raktár.
-     Élesítés: az alábbi két sort (PLUSZ) kell a csomagok.html <head> részének végére tenni, és ez a fájl törölhető. -->
+     Élesítés: az alábbi négy sort (PLUSZ) kell a csomagok.html <head> részének végére tenni, és ez a fájl törölhető. -->
 <script>
 (async () => {
-  const PLUSZ = `<link rel="stylesheet" href="raktar3d.css?v=202612242100">
-<script src="raktar3d.js?v=202612242100"><\/script>
+  const PLUSZ = `<link rel="stylesheet" href="raktar3d.css?v=202612250900">
+<script src="raktar3d-szereplok.js?v=202612250900"><\/script>
+<script src="raktar3d-kartyak.js?v=202612250900"><\/script>
+<script src="raktar3d.js?v=202612250900"><\/script>
 `;
   try {
     const r = await fetch("csomagok.html", { cache: "no-cache" });

@@ -456,8 +456,9 @@
     FID = [...bits.slice(32)].map(b => b.toString(16).padStart(2, "0")).join("");
     KEY = await crypto.subtle.importKey("raw", bits.slice(0, 32), "AES-GCM", false, ["encrypt", "decrypt"]);
   }
-  async function load() {
-    const res = await fetch(`data/p/${FID}.json?t=${Date.now()}`, { cache: "no-store" });
+  const load = () => openBox(`data/p/${FID}.json`);
+  async function openBox(path) {
+    const res = await fetch(`${path}?t=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) return null;
     const blob = await res.json();
     const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(blob.iv) }, KEY, b64(blob.ct));
@@ -909,7 +910,8 @@
   const DN = MFRaktar.daynight(() => renderWH());   // napnyugtától napkeltéig éjszakai nézet
   try { localStorage.removeItem("mf.whNight"); } catch {}
   // 3D raktár: csak ott él, ahol a raktar3d.js be van töltve (most: csomagok-3d.html). Ha nem fut, minden a rajzolt jelenettel megy tovább.
-  const R3 = window.MFRaktar3D ? MFRaktar3D.create({ stage: $("whStage"), svg: $("whSvg"), item: k => WH.items[k], tip: whTip, select: whSelect, redraw: () => renderWH() }) : null;
+  const R3 = window.MFRaktar3D ? MFRaktar3D.create({ stage: $("whStage"), svg: $("whSvg"), item: k => WH.items[k], tip: whTip, select: whSelect, redraw: () => renderWH(),
+    svc: { errText, sales: () => openBox(`data/p/s/${FID}.json`), goal: () => DATA && DATA.goal, saveGoal: async v => { await dispatch({ goal: v }); awaitUpdate(DATA && DATA.checked); } } }) : null;
   const is3 = () => !!R3 && R3.on;
 
   // --- adatmodell ---
@@ -957,12 +959,12 @@
   function whDocks(m) {
     const rank = p => ({ create: 0, problem: 1, transit: 2, locker: 3 }[cat(p)] ?? 2);
     return PLATS.map(pl => {
-      const ps = m.act.filter(p => platOf(p) === pl.k).sort((a, b) => rank(a) - rank(b)), os = pl.k === "bl" ? is3() ? [...m.staged, ...m.shelf] : m.staged : [], dn = m.recent.filter(p => platOf(p) === pl.k), sh = pl.k === "bl" ? m.ship : [];   // nyitott és feladott rendelést csak a BrickLinkről kapunk
-      const n = c => ps.filter(p => cat(p) === c).length, cr = n("create"), bad = n("problem"), tr = n("transit"), lo = n("locker"), all = ps.length + os.length + sh.length, pack = os.filter(o => m.staged.includes(o)).length;
+      const ps = m.act.filter(p => platOf(p) === pl.k).sort((a, b) => rank(a) - rank(b)), os = pl.k === "bl" ? m.staged : [], dn = m.recent.filter(p => platOf(p) === pl.k), sh = pl.k === "bl" ? m.ship : [];   // nyitott és feladott rendelést csak a BrickLinkről kapunk
+      const n = c => ps.filter(p => cat(p) === c).length, cr = n("create"), bad = n("problem"), tr = n("transit"), lo = n("locker"), all = ps.length + os.length + sh.length;
       const p = ps.find(x => cat(x) === "create") || (os.length ? null : ps.find(x => ["transit", "problem"].includes(cat(x))));
       return { ...pl, ps, os, sh, dn, ...(p ? { p } : os.length ? { o: os[0] } : sh.length ? { p: sh[0] } : {}), all,
         c: !all ? ["k-free", "Szabad"] : [bad ? "k-bad" : cr ? "k-ready" : os.length ? "k-load" : lo ? "k-load" : "k-road", `${all} ${os.length || sh.length ? "tétel" : "csomag"}`],
-        s: [pack ? `${pack} becsomagolva` : "", os.length > pack ? `${os.length - pack} csomagolásra vár` : "", cr ? `${cr} feladásra vár` : "", bad ? `${bad} gond` : "", tr ? `${tr} úton` : "", lo ? `${lo} átvehető` : "", sh.length ? `${sh.length} feladva más szállítóval` : "", dn.length ? `${dn.length} átvéve a héten` : ""].filter(Boolean).join(" · ") };
+        s: [os.length ? `${os.length} becsomagolva` : "", cr ? `${cr} feladásra vár` : "", bad ? `${bad} gond` : "", tr ? `${tr} úton` : "", lo ? `${lo} átvehető` : "", sh.length ? `${sh.length} feladva más szállítóval` : "", dn.length ? `${dn.length} átvéve a héten` : ""].filter(Boolean).join(" · ") };
     });
   }
   const whFl = m => [
@@ -982,21 +984,24 @@
     fls.forEach(f => WH.items[f.k] = { kind: "fl", f, t: `${f.n} · Targonca`, l: [f.st, f.sub], s: nrmT(`${f.n} targonca ${f.st}`) });
     return s;
   }
-  // a 3D-s jelenet: minden tétel a platformja dokkjánál álló doboz; az állapotát ugyanaz dönti el, mint a listában
+  // a 3D-s jelenet: a csomagolásra váró rendelések az asztalnál, minden más a platformja dokkjánál áll; az állapotot ugyanaz dönti el, mint a listában
   function whScene3(m) {
     WH.items = {};
     whDocks(m).forEach((d, i) => whDockItem(i, d));
-    m.open.forEach(o => whItem("o", o, `BrickLink dokk, ${m.staged.includes(o) ? "becsomagolva" : "csomagolásra vár"}`));
+    WH.items["t:0"] = { kind: "table", l: [m.shelf.length ? `${m.shelf.length} rendelés csomagolásra vár` : "nincs csomagolásra váró rendelés"], t: "Csomagolóasztal", s: "csomagoloasztal" };
+    m.open.forEach(o => whItem("o", o, m.staged.includes(o) ? "BrickLink dokk, becsomagolva" : "Csomagolóasztal, csomagolásra vár"));
     m.ship.forEach(o => whItem("s", o)); [...m.act, ...m.recent].forEach(p => whItem("p", p, pkLabel(p)));
     whFl(m).forEach(f => WH.items[f.k] = { kind: "fl", f, t: `${f.n} · Targonca`, l: [f.st, f.sub], s: nrmT(`${f.n} targonca ${f.st}`) });
   }
-  function whBoxes(m) {   // → [{ k: kulcs, i: dokk, st: open | wait | sent | road | locker | done | bad, at: hol tart (0–4) }]
-    const bl = PLATS.findIndex(x => x.k === "bl"), AT = { open: 0, wait: 0, sent: 1, road: 2, locker: 3, done: 4 };
+  function whBoxes(m) {   // → [{ k: kulcs, id, same: korábbi kulcsai, i: dokk (3: asztal), st: open | wait | sent | road | locker | done | bad, at: hol tart (0–4), t: név, since: mióta, why }]
+    const bl = PLATS.findIndex(x => x.k === "bl"), AT = { open: 0, wait: 0, sent: 1, road: 2, locker: 3, done: 4 }, ms = d => tOf({ d }) || 0;
     const pst = p => p.status === "DROPPED" ? "sent" : { create: "wait", transit: "road", locker: "locker", done: "done" }[cat(p)] || "bad";
-    const sst = o => ({ "is-ok": "done", "is-bad": "bad" }[blCls(o.status)] || "sent");
-    return [...m.staged.map(o => ["o:" + o.id, bl, "wait"]), ...m.shelf.map(o => ["o:" + o.id, bl, "open"]), ...m.ship.map(o => ["s:" + o.id, bl, sst(o), 1]),
-      ...[...m.act, ...m.recent].map(p => ["p:" + p.code, PLATS.findIndex(x => x.k === platOf(p)), pst(p), legOf(p) === 4 ? 3 : 2])]
-      .map(([k, i, st, bad]) => ({ k, i, st, at: AT[st] ?? bad }));
+    const sst = o => ({ "is-ok": "done", "is-bad": "bad" }[blCls(o.status)] || "sent"), nm = k => WH.items[k].t;
+    return [...m.open.map(o => ({ k: "o:" + o.id, id: String(o.id), same: [], i: m.staged.includes(o) ? bl : 3, st: m.staged.includes(o) ? "wait" : "open", since: ms(o.date) })),
+      ...m.ship.map(o => ({ k: "s:" + o.id, id: String(o.id), same: ["o:" + o.id], i: bl, st: sst(o), bad: 1, since: ms(o.statusAt || o.sentAt), why: blText(o.status) })),
+      ...[...m.act, ...m.recent].map(p => { const st = pst(p), ids = blIds(p), cur = p.history && p.history[0];
+        return { k: "p:" + p.code, id: ids[0] || p.code, same: ids.flatMap(x => ["o:" + x, "s:" + x]), i: PLATS.findIndex(x => x.k === platOf(p)), st, bad: legOf(p) === 4 ? 3 : 2, since: ms(st === "wait" ? p.added : cur && cur.d), why: p.error && !p.status ? p.error.replace(/\.$/, "") : pkLabel(p) }; })]
+      .map(b => ({ ...b, at: AT[b.st] ?? b.bad, t: nm(b.k) }));
   }
   function whDockItem(i, d) {
     const k = "d:" + i, what = d.s || "nincs itt semmi";
@@ -1084,7 +1089,7 @@
     const chk = `<p class="whp__hint whp__chk" data-blat>${esc(blChecked())}</p>`;
     if (!it) {
       const ord = m.open.slice(0, 5), act = m.act.slice(0, 4);
-      el.innerHTML = head("home", "Áttekintés", "Raktár most", false) + `<p class="whp__hint">Kattints egy dobozra, ${is3() ? "" : "kamionra, "}dokkra vagy targoncára a részletekért.</p>`
+      el.innerHTML = head("home", "Áttekintés", "Raktár most", false) + `<p class="whp__hint">Kattints egy dobozra, ${is3() ? "az asztalra, " : "kamionra, "}dokkra vagy targoncára a részletekért.</p>`
         + `<h4>Legújabb nyitott rendelések</h4>` + (ord.length ? `<ul class="whp__pick">${ord.map(o => `<li><button type="button" data-sel="o:${esc(o.id)}"><span>${esc(unent(o.name || o.buyer))}<small>BL #${esc(o.id)} · ${nOf(o)} darab</small>${blBadge(o.status)}</span><span>${CHEV(1)}</span></button></li>`).join("")}</ul>` : `<p class="whp__hint">Nincs nyitott rendelés.</p>`)
         + `<h4>Aktív csomagok</h4>` + (act.length ? `<ul class="whp__pick">${act.map(p => `<li><button type="button" data-sel="p:${esc(p.code)}"><span>${esc(pkName(p))}<small>${esc(p.code)}</small></span><span class="wh-chip ${pkChip(p)}">${esc(pkLabel(p))}</span></button></li>`).join("")}</ul>` : `<p class="whp__hint">Nincs úton lévő Foxpost csomag.</p>`)
         + (m.ship.length ? `<p class="whp__hint">Más szállítóval feladva: ${m.ship.length} rendelés, a BrickLink dokkban.</p>` : "") + chk;
@@ -1120,6 +1125,10 @@
       const d = it.d, ks = [...d.os.map(o => "o:" + o.id), ...d.ps.map(p => "p:" + p.code), ...shipShown(d.sh).map(o => "s:" + o.id), ...d.dn.map(p => "p:" + p.code)].filter(x => WH.items[x]);
       el.innerHTML = head("dock", "Dokk", esc(d.n)) + `<div class="whp__row"><span class="wh-chip ${d.c[0]}">${d.c[1]}</span>${d.s ? `<span>${esc(d.s)}</span>` : ""}</div>`
         + (ks.length ? `<ul class="whp__pick">${ks.map(x => { const n = WH.items[x]; return `<li><button type="button" data-sel="${esc(x)}"><span>${esc(n.t)}<small>${esc(n.l[0])}${n.kind === "p" ? " · " + esc(pkLabel(n.p)) : n.kind === "s" && n.l[1] ? " · " + esc(n.l[1]) : ""}</small>${blBadge(n.kind === "p" ? n.p.blSt : n.o.status)}</span><span>${CHEV(1)}</span></button></li>`; }).join("")}</ul>` : `<p class="whp__hint">Erről a platformról most nincs aktív csomag.</p>`) + shipMore(d.sh) + (d.k === "bl" ? chk : "");
+    } else if (it.kind === "table") {
+      const l = osShown(m.shelf);
+      el.innerHTML = head("box", "Csomagolásra vár", "Csomagolóasztal") + `<div class="whp__row"><span class="wh-chip ${m.shelf.length ? "k-load" : "k-free"}">${m.shelf.length} rendelés</span></div>`
+        + (l.length ? `<ul class="whp__pick">${l.map(o => `<li><button type="button" data-sel="o:${esc(o.id)}"><span>${esc(unent(o.name || o.buyer))}<small>BL #${esc(o.id)} · ${nOf(o)} darab</small>${blBadge(o.status)}</span><span>${CHEV(1)}</span></button></li>`).join("")}</ul>${osMore(m.shelf)}` : `<p class="whp__hint">Most nincs mit csomagolni.</p>`) + chk;
     } else {
       const f = it.f, one = f.k === "fl:1", todayN = m.ps.filter(p => p.src === "címke" && p.added && new Date(p.added).toDateString() === new Date().toDateString()).length;
       el.innerHTML = head("lift", "Targonca", f.n) + `<div class="whp__row"><span class="wh-chip ${f.on ? "k-load" : "k-free"}">${f.st}</span><span>${esc(one ? "A polcsor ↔ rakodótér" : "B polcsor ↔ csomagolóasztal")}</span></div>`
@@ -1173,14 +1182,20 @@
     if (MAP.code !== p.code || !MAP.shown) whMapShow(p); else whMapTick();
   }
   const osShown = l => !is3() || WH.q || l.length <= 6 ? l : l.slice(0, 5);
+  const osMore = l => osShown(l).length < l.length ? `<button class="linkbtn" type="button" data-nav="ord">Még ${l.length - osShown(l).length} nyitott rendelés</button>` : "";
+  function whTableRows(m) {   // a 3D-s oldalon a csomagolóasztal is szerepel a lista elején
+    if (!is3()) return "";
+    return `<li data-sel="t:0" class="is-dock ${WH.sel === "t:0" ? "is-sel" : ""}"><span class="whd__dn">${ic("box", 17)}</span><b>Csomagoló&shy;asztal</b><span class="wh-chip ${m.shelf.length ? "k-load" : "k-free"}">${m.shelf.length ? `${m.shelf.length} rendelés` : "Üres"}</span><small>${esc(WH.items["t:0"].l[0])}</small></li>`
+      + osShown(m.shelf).map(o => `<li data-sel="o:${esc(o.id)}" class="is-sub ${WH.sel === "o:" + o.id ? "is-sel" : ""}"><b>${esc(unent(o.name || o.buyer) || "Vevő")}</b><small>BL #${esc(o.id)}</small>${blBadge(o.status)}</li>`).join("") + osMore(m.shelf).replace(/^(.+)$/, `<li class="is-more">$1</li>`);
+  }
   function whList() {
     const m = WH.m, docks = whDocks(m), fl = whFl(m), bd = docks.filter(d => d.all).length, bf = fl.filter(f => f.on).length;
     $("whTabs").innerHTML = `<button type="button" role="tab" data-tab="dock" aria-selected="${WH.tab === "dock"}">Dokkok <small>${bd}/3</small></button><button type="button" role="tab" data-tab="fl" aria-selected="${WH.tab === "fl"}">Targoncák <small>${bf}/2</small></button>`;
     $("whList").innerHTML = WH.tab === "dock"
-      ? dropAll().replace(/^(.+)$/, `<li class="is-all">$1</li>`) + docks.map((d, i) => {
+      ? dropAll().replace(/^(.+)$/, `<li class="is-all">$1</li>`) + whTableRows(m) + docks.map((d, i) => {
           const row = k => { const n = WH.items[k]; if (!n) return ""; const p = n.kind === "p" ? n.p : null;
             return `<li data-sel="${esc(k)}" class="is-sub ${WH.sel === k ? "is-sel" : ""}"><b>${esc(n.t)}</b>${p ? `<span class="wh-chip ${pkChip(p)}">${esc(pkLabel(p))}</span>` : ""}<small>${esc(n.l[0])}${n.kind === "s" && n.l[1] ? " · " + esc(n.l[1]) : ""}</small>${blBadge(p ? p.blSt : n.o.status)}${p && waits(p) ? dropBtn(p) : ""}</li>`; };
-          return `<li data-sel="d:${i}" class="is-dock ${WH.sel === "d:" + i ? "is-sel" : ""}"><span class="whd__dn">${d.ab}</span><b>${esc(d.n)}</b><span class="wh-chip ${d.c[0]}">${d.c[1]}</span><small>${esc(d.s) || "nincs itt semmi"}</small>${d.k === "bl" && blChecked() ? `<small class="whd__chk" data-blat>${esc(blChecked())}</small>` : ""}</li>` + osShown(d.os).map(o => row("o:" + o.id)).join("") + (osShown(d.os).length < d.os.length ? `<li class="is-more"><button class="linkbtn" type="button" data-nav="ord">Még ${d.os.length - osShown(d.os).length} nyitott rendelés</button></li>` : "") + d.ps.map(p => row("p:" + p.code)).join("") + shipShown(d.sh).map(o => row("s:" + o.id)).join("") + (d.sh.length ? shipMore(d.sh).replace(/^(.+)$/, `<li class="is-more">$1</li>`) : "") + d.dn.map(p => row("p:" + p.code)).join(""); }).join("")
+          return `<li data-sel="d:${i}" class="is-dock ${WH.sel === "d:" + i ? "is-sel" : ""}"><span class="whd__dn">${d.ab}</span><b>${esc(d.n)}</b><span class="wh-chip ${d.c[0]}">${d.c[1]}</span><small>${esc(d.s) || "nincs itt semmi"}</small>${d.k === "bl" && blChecked() ? `<small class="whd__chk" data-blat>${esc(blChecked())}</small>` : ""}</li>` + osShown(d.os).map(o => row("o:" + o.id)).join("") + osMore(d.os).replace(/^(.+)$/, `<li class="is-more">$1</li>`) + d.ps.map(p => row("p:" + p.code)).join("") + shipShown(d.sh).map(o => row("s:" + o.id)).join("") + (d.sh.length ? shipMore(d.sh).replace(/^(.+)$/, `<li class="is-more">$1</li>`) : "") + d.dn.map(p => row("p:" + p.code)).join(""); }).join("")
       : fl.map(f => `<li data-sel="${f.k}" class="${WH.sel === f.k ? "is-sel" : ""}"><span class="whd__dn">${ic("lift", 17)}</span><b>${f.n} · Targonca</b><span class="wh-chip ${f.on ? "k-load" : "k-free"}">${f.st}</span><small>${esc(f.sub)}</small></li>`).join("");
   }
 
@@ -1278,7 +1293,7 @@
       if (WH.sel && !WH.items[WH.sel]) WH.sel = null;
       void before;
     }
-    if (is3()) R3.draw({ night: WH.night, docks: whDocks(m).map(d => ({ n: d.n, ab: d.ab, all: d.all, sub: d.c[1] })), boxes: whBoxes(m) });
+    if (is3()) R3.draw({ night: WH.night, docks: whDocks(m).map(d => ({ n: d.n, ab: d.ab, all: d.all, sub: d.c[1] })), table: { all: m.shelf.length }, boxes: whBoxes(m), bl: (DATA.orders || DATA.blInfo) ? DATA.blInfo || {} : null });
     whKpis(); whMarks(); whPanel(); whTrack(); whList();
     if (MAP.ready) MAP.theme();
   }
