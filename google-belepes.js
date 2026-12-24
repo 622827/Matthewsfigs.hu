@@ -21,6 +21,10 @@ window.MFGoogle = (() => {
     appId: "1:101568318616:web:78c8bd5559d995a2f454ed"
   };
 
+  // A levélküldő (backend/levelkuldo) webalkalmazás-címe: https://script.google.com/macros/s/…/exec
+  // Amíg üres, nem megy e-mail, és az oldal nem is ígér ilyet.
+  const MAIL_URL = "";
+
   const SDK = "https://www.gstatic.com/firebasejs/13.5.1/firebase-";   // rögzített verzió
   const enabled = Object.values(FIREBASE_CONFIG).every(Boolean);
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -119,6 +123,15 @@ window.MFGoogle = (() => {
     erase(guest.token); if (fb.auth.currentUser && fb.auth.currentUser.uid === guest.uid) signOut();
     guest = null;
   }
+  // Levél kérése; a levélküldő a tokenből tudja, ki kéri, és a Firestore-ban nézi meg, hogy jogos-e. Hibát soha nem dob.
+  const post = (kind, token, more, ms) => slow(fetch(MAIL_URL, { method: "POST", keepalive: true, credentials: "omit", body: JSON.stringify({ kind, token, ...more }) }).then(r => r.json()), ms).then(r => r.ok === true).catch(() => false);
+  // Elküldött kérés után: értesítjük a tulajdonost, és csak utána töröljük a fiókadatot (a levélküldő még ellenőrzi).
+  // A háttérben fut, a kérő nem vár rá, és egy közben belépett másik fiókot nem érint.
+  async function wrapUp(u) {
+    if (!MAIL_URL) return forget();
+    const token = await u.getIdToken(); guest = null;
+    post("request", token, {}, 12000).then(() => erase(token)).then(() => { if (fb.auth.currentUser && fb.auth.currentUser.uid === u.uid) signOut(); });
+  }
   addEventListener("pagehide", () => { if (guest) erase(guest.token); });
 
   const ref = (id, col = "belepok") => fb.F.doc(fb.db, col, id);
@@ -153,12 +166,12 @@ window.MFGoogle = (() => {
     try {
       if (!navigator.onLine) throw oops("offline");
       await slow(F.setDoc(ref(id, "kerelmek"), { nev: cut(tidy(u.displayName), 80) || cut(id.split("@")[0], 80), uzenet: cut(tidy(message), 300), at: F.serverTimestamp() }));
-      await forget(); return "sent";
+      await wrapUp(u).catch(() => {}); return "sent";
     } catch (e) {
       try {
         if (e.code === "permission-denied") {
           if (await myKeys()) { guest = null; await signOut(); return "open"; }
-          if (await asked()) { await forget(); return "pending"; }
+          if (await asked()) { await wrapUp(u); return "pending"; }      // az előző próbálkozás mégis célba ért
         }
       } catch (e2) { e = e2; }
       throw new Error(!navigator.onLine ? TXT.offline : NET.includes(e.code) ? "Nem sikerült elküldeni, mert most nem érjük el a Google-t. Próbáld újra." : "Nem sikerült elküldeni a kérésedet. Próbáld újra egy kicsit később.");
@@ -261,8 +274,9 @@ window.MFGoogle = (() => {
         const d = docs.find(x => x.id === id);
         if (d && who(d) === n) return `${id} már ${p.name} oldalát nyitja.`;
         if (d && !confirm(`${id} most ${page(d)} oldalához tartozik. Áttegyük ide: ${p.name}?`)) return;
+        const had = asks.some(a => a.id === id);
         await give(id, n);
-        return `${id} mostantól beléphet Google-lal.`;
+        return `${id} mostantól beléphet Google-lal.` + (MAIL_URL && had ? " Kézi hozzáadásnál nem megy e-mail, szólj neki." : "");
       }).then(() => { const i = here() && el.querySelector(`form[data-n="${n}"] input`); if (i) i.focus(); });
     };
     el.onclick = e => {
@@ -278,7 +292,12 @@ window.MFGoogle = (() => {
           if (gone(a)) return gone(a);
           if (docs.some(d => d.id === a.id)) return `${a.id} közben már hozzáférést kapott.`;
           await give(a.id, n); delete pick[a.id];
-          return `${a.id} mostantól beléphet Google-lal. (${folk[n].name})`;
+          const done = `${a.id} mostantól beléphet Google-lal (${folk[n].name}).`;
+          if (!MAIL_URL) return done;
+          if (here()) toast("Hozzáférés megadva, e-mail küldése…");
+          const u = fb.auth.currentUser, sent = !!u && await u.getIdToken().then(t => post("approved", t, { to: a.id }, 20000)).catch(() => false);
+          if (sent) return done + " E-mailt is küldtünk neki.";
+          note = `Hozzáférés megadva, de az e-mailt nem sikerült elküldeni – szólj neki. (${a.id})`;
         });
       }
       if (b.dataset.no || b.dataset.drop) {
@@ -308,5 +327,5 @@ window.MFGoogle = (() => {
     refresh().catch(e => { if (here()) { signOut(); gate(text(e)); } });
   }
 
-  return { enabled, button, wire, mail, name, myKeys, status, ask, leave, signOut, forget, mountAdmin };
+  return { enabled, mails: !!MAIL_URL, button, wire, mail, name, myKeys, status, ask, leave, signOut, forget, mountAdmin };
 })();

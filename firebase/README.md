@@ -5,7 +5,7 @@ A befektetői oldalak titkosítva vannak a repóban (`data/i`). A kulcsuk (48 b�
 - Beállítás: `google-belepes.js` eleje, `FIREBASE_CONFIG`. Ezek nyilvános adatok. Ha bármelyik üres, nincs Google-gomb.
 - Szabályok: `firestore.rules`. Firebase Console → Firestore Database → Rules → beillesztés → Publish.
 - Adatok: `belepok/{kisbetűs e-mail-cím}` → `k` (a kulcs base64-ben), `nev`, `admin`, `at`, és csak a tulajdonosnál `kp` (a csomagoldal kulcsa).
-- Kérések: `kerelmek/{kisbetűs e-mail-cím}` → `nev`, `uzenet`, `at`. Akinek nincs hozzáférése, egyszer kérhet. Jóváhagyáskor és elutasításkor is törlődik; elutasítás után újra lehet kérni.
+- Kérések: `kerelmek/{kisbetűs e-mail-cím}` → `nev`, `uzenet`, `at`. Akinek nincs hozzáférése, egyszer kérhet. Jóváhagyáskor és elutasításkor is törlődik; elutasítás után újra lehet kérni. Az e-maileket a `backend/levelkuldo` küldi, ha a `google-belepes.js` elején a `MAIL_URL` ki van töltve.
 - A Csomagok oldalt csak az a bejegyzés nyitja, amelyben `kp` is van, tehát csak a tulajdonosé.
 - Kezelés: jelszóval belépve, a Befektetők fül alján, „Google-belépés”. A kérések csak a saját Google-fiókoddal belépve látszanak.
 

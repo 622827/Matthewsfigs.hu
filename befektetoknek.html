@@ -251,7 +251,7 @@
   </div>
 </footer>
 
-<script src="google-belepes.js?v=202612241300"></script>
+<script src="google-belepes.js?v=202612241400"></script>
 <script>
 (() => {
   const SALT = "matthewsfigs.hu/investors/v1", PKG_SALT = "matthewsfigs.hu/packages/v1";
@@ -440,10 +440,11 @@
     return true;
   }
   const say = (msg, info) => { $("err").textContent = msg; $("err").classList.toggle("is-info", !!info); };
+  const LATER = G && G.mails ? "Amint Máté jóváhagyja, e-mailt küldünk, és ezzel a fiókkal beléphetsz." : "Amint Máté jóváhagyja, ezzel a fiókkal beléphetsz.";
   const INFO = {
     ask: "Ennek a címnek még nincs hozzáférése. Kérj egyet, és Máté eldönti, hogy megadja-e.",
-    sent: "Elküldtük a kérésedet. Amint Máté jóváhagyja, ezzel a fiókkal beléphetsz.",
-    pending: "A kérésed már megérkezett. Amint Máté jóváhagyja, ezzel a fiókkal beléphetsz.",
+    sent: "Elküldtük a kérésedet. " + LATER,
+    pending: "A kérésed már megérkezett. " + LATER,
     open: "Közben megkaptad a hozzáférést. Nyomd meg a Google-gombot, és válaszd ezt a fiókot.",
     owner: "Ez a tulajdonos fiókja, de a Google-belépés még nincs beállítva hozzá. Lépj be egyszer a jelszavaddal, majd a Befektetők fül alján nyomd meg a „Google-belépés beállítása nekem” gombot.",
     bad: "Ezzel az e-mail-címmel itt nem lehet hozzáférést kérni. Válassz másik Google-fiókot."
