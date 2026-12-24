@@ -25,6 +25,7 @@ Környezeti változók (GitHub Secrets):
                          "gh":"kulcs", "shop":{"addr","lat","lng"} (a raktár helye a térképhez; üres érték = törlés),
                          "aut":{code:automata-azonosító} (célautomata utólag),
                          "plat":{code:"fb"|"bl"|"web"} (honnan jött a rendelés),
+                         "goal":{"amount":összeg,"cur":"EUR"} (havi eladási cél; null = törlés),
                          "dropped":{code:{"at":ISO idő,"apm":place_id}} (beraktuk az automatába; null = visszavonás)}
         vagy sima szöveg: soronként egy csomagszám, utána opcionálisan " | megjegyzés"
 
@@ -146,6 +147,12 @@ def valid_shop(s):
             and 45.5 <= s["lat"] <= 48.8 and 15.9 <= s["lng"] <= 23.1)      # nagyjából Magyarország
 
 
+def valid_goal(g):
+    a = g.get("amount") if isinstance(g, dict) else None
+    return (isinstance(a, (int, float)) and not isinstance(a, bool) and 0 < a <= 10_000_000      # NaN és végtelen is kiesik
+            and isinstance(g.get("cur"), str) and re.fullmatch(r"[A-Z]{3}", g["cur"]) is not None)
+
+
 PLATS = {"fb", "bl", "web"}                          # honnan jött a rendelés: Facebook, BrickLink, matthewsfigs.hu
 
 
@@ -204,6 +211,12 @@ def apply_cmd(data, cmd):
             changed = True
         elif valid_shop(shop):
             data["shop"] = {"addr": shop["addr"].strip(), "lat": float(shop["lat"]), "lng": float(shop["lng"])}
+            changed = True
+    if "goal" in cmd:                       # havi eladási cél (titkosítva marad a listában)
+        if cmd["goal"] is None:
+            changed |= data.pop("goal", None) is not None
+        elif valid_goal(cmd["goal"]):
+            data["goal"] = {"amount": round(float(cmd["goal"]["amount"]), 2), "cur": cmd["goal"]["cur"]}
             changed = True
     rm = {norm(c) for c in cmd.get("remove", [])}
     if rm:

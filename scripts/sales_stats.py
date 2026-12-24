@@ -9,6 +9,7 @@ import base64, json, os, sys
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sync_bricklink as BL          # noqa: E402
@@ -16,6 +17,29 @@ from packages import derive, seal    # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent / "data" / "p" / "s"
 SKIP = {"CANCELLED", "PURGED", "NPB", "NPX", "NRS", "NSS"}   # cancelled or never paid
+
+
+def month_of(d):
+    """A rendelés hónapja magyar idő szerint ("2026-12"); a BrickLink UTC-ben adja. Ha nem értelmezhető: None."""
+    try:
+        t = datetime.fromisoformat(str(d))
+    except ValueError:
+        return None
+    return (t if t.tzinfo else t.replace(tzinfo=timezone.utc)).astimezone(ZoneInfo("Europe/Budapest")).strftime("%Y-%m")
+
+
+def by_month(orders):
+    """Havi eladás a csomagoldal „Havi cél” kártyájához: rendelésszám és tételek értéke (szállítási díj nélkül) pénznemenként."""
+    out = {}
+    for o in orders:
+        m = month_of(o.get("date_ordered"))
+        if m is None or (o.get("status") or "").upper() in SKIP:
+            continue
+        e, cost = out.setdefault(m, {"orders": 0, "sum": {}}), o.get("cost") or {}
+        cur = cost.get("currency_code") or "?"
+        e["orders"] += 1
+        e["sum"][cur] = round(e["sum"].get(cur, 0) + float(cost.get("subtotal") or 0), 2)
+    return dict(sorted(out.items()))
 
 
 def main():
@@ -56,7 +80,7 @@ def main():
     res = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "orders": counted, "skipped": skipped,
            "status": dict(status), "first": first, "last": last, "subtotal": {k: round(v, 2) for k, v in total.items()},
            "by_type": {k: {**v, "eur": round(v["eur"], 2)} for k, v in by_type.items()},
-           "by_year": {y: dict(v) for y, v in sorted(by_year.items())}}
+           "by_year": {y: dict(v) for y, v in sorted(by_year.items())}, "by_month": by_month(orders.values())}
     key, fid = derive(pw)
     iv, ct = seal(key, res)
     OUT.mkdir(parents=True, exist_ok=True)
