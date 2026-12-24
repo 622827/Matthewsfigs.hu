@@ -2,31 +2,9 @@
 <html lang="hu">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Csomagok, 3D előnézet – Matthew's Fig Supply Co.</title>
-<link rel="icon" href="assets/logo-round.png">
+<title>Csomagok</title>
+<meta http-equiv="refresh" content="0; url=csomagok.html">
 </head>
-<body>
-<p id="be">Betöltés…</p>
-<noscript><p>Az oldalhoz JavaScript kell. <a href="csomagok.html">Csomagok</a></p></noscript>
-<!-- Előnézet: ugyanaz az oldal, mint a csomagok.html (belépés, adatok, gombok – semmi nincs lemásolva), plusz a 3D raktár.
-     Élesítés: az alábbi négy sort (PLUSZ) kell a csomagok.html <head> részének végére tenni, és ez a fájl törölhető. -->
-<script>
-(async () => {
-  const PLUSZ = `<link rel="stylesheet" href="raktar3d.css?v=202612250900">
-<script src="raktar3d-szereplok.js?v=202612250900"><\/script>
-<script src="raktar3d-kartyak.js?v=202612250900"><\/script>
-<script src="raktar3d.js?v=202612250900"><\/script>
-`;
-  try {
-    const r = await fetch("csomagok.html", { cache: "no-cache" });
-    if (!r.ok) throw new Error("http" + r.status);
-    const h = (await r.text()).replace("<title>Csomagok", "<title>Csomagok, 3D előnézet"), i = h.indexOf("</head>");
-    if (i < 0) throw new Error("head");
-    document.open(); document.write(h.slice(0, i) + PLUSZ + h.slice(i)); document.close();
-  } catch { document.getElementById("be").innerHTML = `Nem sikerült betölteni. <a href="csomagok-3d.html">Újra</a> · <a href="csomagok.html">Csomagok oldal</a>`; }
-})();
-</script>
-</body>
+<body><p><a href="csomagok.html">A 3D raktár átköltözött a Csomagok oldalra.</a></p></body>
 </html>
