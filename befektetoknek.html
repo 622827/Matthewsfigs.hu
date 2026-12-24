@@ -30,6 +30,43 @@
   .lock .btn{width:100%;margin-top:14px}
   .lock .btn[disabled]{opacity:.6;cursor:wait}
   .err{color:#a3261b;font-size:14px;min-height:20px;margin:12px 0 0!important}
+  .lock .err{color:#a3261b} .lock .err.is-info{color:var(--muted)}
+
+  /* Google-belépés (google-belepes.js); a gomb a Google előírásai szerint: fehér, színes G, #747775 keret */
+  .gor{display:flex;align-items:center;gap:12px;margin:20px 0 14px;color:var(--muted);font-size:14px}
+  .gor::before,.gor::after{content:"";flex:1;height:1.5px;background:var(--line)}
+  .gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;max-width:100%;padding:8px 20px 8px 16px;border:1px solid #747775;border-radius:999px;background:#fff;color:#1f1f1f;font:500 16px/1.3 "Google Sans",Roboto,Arial,sans-serif;cursor:pointer}
+  .gbtn svg{flex:none}
+  .gbtn:hover{background:#f7f8f8;box-shadow:0 1px 3px rgba(60,64,67,.3)}
+  .gbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .gbtn[disabled]{opacity:.6;cursor:wait}
+  .lock .gbtn{width:100%}
+  .glegal{display:inline-block;margin-top:8px;font-size:13px;color:var(--muted);text-underline-offset:3px}
+  .gno{margin-top:20px;padding:16px;border-radius:12px;background:var(--cream);font-size:15px;line-height:1.45}
+  .lock .gno p{margin:0 0 6px;color:var(--ink)}
+  .gno b{overflow-wrap:anywhere}
+  .gno .gbtn{margin-top:8px}
+  .gno a{display:inline-block;padding:10px 0 0;font-weight:700;color:var(--green);text-underline-offset:3px}
+  .gacc{margin-top:40px}
+  .gacc h2{font-size:24px;margin:0 0 12px}
+  .ga{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:20px;font-size:15px}
+  .ga p{margin:0 0 10px;max-width:70ch}
+  .ga .ga__msg{margin:0;color:#a3261b;font-size:14px} .ga .ga__msg:not(:empty){margin:10px 0} .ga .ga__msg.is-info{color:var(--muted)}
+  .ga__row{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:8px 20px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .ga__row > b{color:var(--green);overflow-wrap:anywhere;padding-top:6px}
+  .ga__mails{display:flex;flex-wrap:wrap;gap:8px}
+  .ga__none{color:var(--muted);padding:6px 0}
+  .ga__mail{display:inline-flex;align-items:center;gap:4px;max-width:100%;background:var(--cream);border-radius:20px;padding:0 0 0 14px}
+  .ga__mail > span{min-width:0;overflow-wrap:anywhere;padding:6px 0}
+  .ga__mail button{flex:none;border:0;background:transparent;cursor:pointer;min-width:40px;min-height:40px;font:700 20px/1 var(--body);color:var(--muted);border-radius:999px}
+  .ga__mail button:hover{color:#a3261b}
+  .ga__mail .ga__fix{flex:0 1 auto;line-height:1.25;font-size:13px;color:var(--green);text-decoration:underline;padding:0 6px}
+  .ga__add{display:flex;gap:8px;margin-top:10px;max-width:460px}
+  .ga__add input{flex:1;min-width:0;font:16px var(--body);padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  .ga .eb{min-height:44px}
+  .ga__mail button:focus-visible,.ga .eb:focus-visible,.ga__add input:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+  .ga p.note{margin:16px 0 0;max-width:none}
+  @media (max-width:620px){ .ga{padding:16px} .ga__row{grid-template-columns:minmax(0,1fr)} .ga__row > b{padding-top:0} }
 
   /* dashboard */
   .dash-hero{background:var(--green);color:var(--cream);padding:44px 0 36px}
@@ -163,13 +200,23 @@
     <form class="lock__card" id="lockForm" autocomplete="off">
       <img src="assets/logo-round.png" alt="" width="84" height="84">
       <h1>Befektetőknek</h1>
-      <p>Írd be a személyes jelszavadat, és megnyílik a közös ügyleteid áttekintése.</p>
+      <p id="lockLead">Írd be a személyes jelszavadat, és megnyílik a közös ügyleteid áttekintése.</p>
       <div class="pw">
         <input id="pw" type="password" placeholder="Jelszó" aria-label="Jelszó" autocomplete="current-password" required>
         <button type="button" id="pwToggle" aria-label="Jelszó mutatása">Mutat</button>
       </div>
       <button class="btn btn--gold" id="go" type="submit">Belépés</button>
+      <div id="gBox" hidden>
+        <div id="gIn"><div class="gor">vagy</div></div>
+        <div class="gno" id="gNo" role="alert" hidden>
+          <p>Ezzel a Google-fiókkal léptél be: <b id="gMail"></b></p>
+          <p>Ennek a címnek még nincs hozzáférése. Írj Máténak, és beállítja.</p>
+          <div id="gOther"></div>
+          <a href="https://m.me/100091130775442" target="_blank" rel="noopener">Üzenet Máténak</a>
+        </div>
+      </div>
       <p class="err" id="err" role="alert"></p>
+      <a class="glegal" id="gLegal" href="adatkezeles.html#google-belepes" hidden>Milyen adatot kap a Google?</a>
     </form>
   </section>
 
@@ -217,9 +264,10 @@
   </div>
 </footer>
 
+<script src="google-belepes.js?v=202612241100"></script>
 <script>
 (() => {
-  const SALT = new TextEncoder().encode("matthewsfigs.hu/investors/v1");
+  const SALT = "matthewsfigs.hu/investors/v1", PKG_SALT = "matthewsfigs.hu/packages/v1";
   const ROUNDS = 600000;
   const $ = id => document.getElementById(id);
   const huf = v => new Intl.NumberFormat("hu-HU", { style: "currency", currency: "HUF", maximumFractionDigits: 0 }).format(Math.round(v));
@@ -227,16 +275,19 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 
-  async function unlock(password) {
-    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password.trim()), "PBKDF2", false, ["deriveBits"]);
-    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: SALT, iterations: ROUNDS, hash: "SHA-256" }, base, 384));
-    const id = [...bits.slice(32)].map(b => b.toString(16).padStart(2, "0")).join("");
-    const res = await fetch(`data/i/${id}.json`, { cache: "no-cache" });
+  // A jelszóból 48 bájt lesz: 0–31 a titkosítás kulcsa, 32–47 a fájl neve. Google-belépésnél ugyanez a 48 bájt
+  // a Firestore-ból jön; innentől a két út közös, és a jelszóra már nincs szükség.
+  async function derive(password, salt) {
+    const enc = new TextEncoder(), base = await crypto.subtle.importKey("raw", enc.encode(password.trim()), "PBKDF2", false, ["deriveBits"]);
+    return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: enc.encode(salt), iterations: ROUNDS, hash: "SHA-256" }, base, 384));
+  }
+  const fileId = k => [...k.slice(32)].map(b => b.toString(16).padStart(2, "0")).join("");
+  async function openBox(k, dir) {
+    const res = await fetch(`${dir}/${fileId(k)}.json`, { cache: "no-cache" });
     if (!res.ok) return null;
     const blob = await res.json();
-    const key = await crypto.subtle.importKey("raw", bits.slice(0, 32), "AES-GCM", false, ["decrypt"]);
-    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(blob.iv) }, key, b64(blob.ct));
-    return JSON.parse(new TextDecoder().decode(pt));
+    const key = await crypto.subtle.importKey("raw", k.slice(0, 32), "AES-GCM", false, ["decrypt"]);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(blob.iv) }, key, b64(blob.ct))));
   }
 
   // Rule: the investor gets SHARE (e.g. 70%) of the profit made on THEIR capital.
@@ -382,26 +433,64 @@
     $("pw").type = shown ? "password" : "text";
     $("pwToggle").textContent = shown ? "Mutat" : "Elrejt";
   };
+  // ---------- belépés: jelszóval vagy Google-fiókkal, de ugyanazon az ajtón ----------
+  const G = window.MFGoogle;
+  let SEQ = 0;            // minden belépési kísérlet és kilépés új szám: egy késve befejeződő régi kísérlet nem nyithat meg semmit
+  let KEYS = null;        // csak a tulajdonosnál: { k, kp } a mesterlista és a csomagoldal kulcsa; csak a memóriában
+  let VIA = "";           // "pw" | "google"
+  // k: a 48 bájt; getKp: a csomagoldal 48 bájtja (csak a tulajdonosnál kell). false, ha ehhez a kulcshoz nincs oldal
+  async function enter(my, via, k, getKp) {
+    const data = await openBox(k, "data/i");
+    if (!data) return false;
+    if (my !== SEQ) return true;
+    if (data.master) {
+      const [kp, people] = await Promise.all([getKp(), openInvestors(data)]);
+      if (my !== SEQ) return true;
+      VIA = via; KEYS = { k, kp }; MASTER = people; showMasterList();
+    } else { VIA = via; k.fill(0); render(data); }
+    $("pw").value = "";
+    $("lock").hidden = true; $("dash").hidden = false; window.scrollTo(0, 0);
+    return true;
+  }
+  const say = (msg, info) => { $("err").textContent = msg; $("err").classList.toggle("is-info", !!info); };
+  const noAccess = mail => { $("gNo").hidden = !mail; $("gIn").hidden = !!mail; $("gMail").textContent = mail || ""; };
+  if (G && G.enabled) {
+    $("gIn").insertAdjacentHTML("beforeend", G.button("Belépés Google-fiókkal"));
+    $("gOther").innerHTML = G.button("Másik Google-fiók");
+    $("gBox").hidden = $("gLegal").hidden = false;
+    $("lockLead").textContent = "Lépj be a jelszavaddal vagy a Google-fiókoddal, és megnyílik a közös ügyleteid áttekintése.";
+    $("lock").querySelectorAll(".gbtn").forEach(b => G.wire(b, {
+      say, start: () => { const my = ++SEQ; return () => my === SEQ; },
+      busy: on => { $("go").disabled = on; $("lock").querySelectorAll(".gbtn").forEach(x => x.disabled = on); if (on && !$("err").textContent) say("Megnyitás…", 1); },
+      done: async mail => {
+        const my = SEQ, keys = await G.myKeys();
+        if (my !== SEQ) return;
+        if (!keys) { await G.forget(); if (my === SEQ) { say(""); noAccess(mail); } return; }
+        const ok = keys.k && await enter(my, "google", keys.k, () => keys.kp);
+        if (!ok) { G.signOut(); noAccess(""); say("A Google-belépésedet frissíteni kell, mert megváltozott a jelszavad. Írj Máténak, vagy lépj be jelszóval."); return; }
+        if (my === SEQ) { say(""); noAccess(""); }
+      }
+    }));
+  }
+
   $("lockForm").addEventListener("submit", async e => {
     e.preventDefault();
     if (!window.crypto || !crypto.subtle) { $("err").textContent = "Ez az oldal csak biztonságos (https://) kapcsolaton nyitható meg."; return; }
-    $("go").disabled = true; $("go").textContent = "Ellenőrzés…"; $("err").textContent = "";
+    const my = ++SEQ, pw = $("pw").value, gb = $("lock").querySelectorAll(".gbtn");
+    $("go").disabled = true; $("go").textContent = "Ellenőrzés…"; say(""); noAccess(""); gb.forEach(b => b.disabled = true);
     try {
-      const data = await unlock($("pw").value);
-      if (!data) { $("err").textContent = "Ehhez a jelszóhoz nem tartozik befektetői oldal. Figyelj a kis- és nagybetűkre."; return; }
-      ADMIN_PW = data.master ? $("pw").value : null;
-      data.master ? await renderMaster(data) : render(data);
-      $("pw").value = "";
-      $("lock").hidden = true; $("dash").hidden = false; window.scrollTo(0, 0);
+      if (!await enter(my, "pw", await derive(pw, SALT), () => derive(pw, PKG_SALT))) $("err").textContent = "Ehhez a jelszóhoz nem tartozik befektetői oldal. Figyelj a kis- és nagybetűkre.";
     } catch (err) {
       $("err").textContent = "Nem sikerült megnyitni az oldalt. Próbáld újra pár perc múlva.";
     } finally {
-      $("go").disabled = false; $("go").textContent = "Belépés";
+      $("go").disabled = false; $("go").textContent = "Belépés"; gb.forEach(b => b.disabled = false);
     }
   });
   $("logout").onclick = () => {
     $("deals").innerHTML = $("kpis").innerHTML = $("master").innerHTML = "";
-    MASTER = null; ADMIN_PW = null; EDIT = false; CUR = -1; $("back").hidden = true; $("master").hidden = true;
+    SEQ++; for (const k of [KEYS && KEYS.k, KEYS && KEYS.kp, ...(MASTER || []).map(x => x.k)]) if (k) k.fill(0);
+    if (G) G.signOut();
+    MASTER = null; KEYS = null; CURDATA = null; VIA = ""; say(""); EDIT = false; CUR = -1; $("back").hidden = true; $("master").hidden = true;
     $("dash").hidden = true; $("lock").hidden = false; $("pw").focus();
   };
   $("back").onclick = () => showMasterList();
@@ -413,15 +502,13 @@
   });
 
   // ---------- master view: pick an investor ----------
-  let MASTER = null;   // [{name, data}]
-  let ADMIN_PW = null; // only after the master (admin) password; never stored
+  let MASTER = null;   // [{name, k, data}] – k: az adott befektető 48 bájtja
   let CUR = -1, EDIT = false;   // admin editing an investor's page
   let TAB = "inv";
-  async function renderMaster(m) {
-    const loaded = await Promise.all(m.investors.map(async i => ({ name: i.name, pw: i.password, data: await unlock(i.password).catch(() => null) })));
-    MASTER = loaded;
-    showMasterList();
-  }
+  const openInvestors = m => Promise.all(m.investors.map(async i => {
+    const k = await derive(i.password, SALT).catch(() => null);
+    return { name: i.name, k, data: k && await openBox(k, "data/i").catch(() => null) };
+  }));
   function showMasterList() {
     EDIT = false; CUR = -1;
     $("hello").textContent = "Befektetők";
@@ -432,7 +519,7 @@
     const tabs = `<div class="mtabs" role="tablist">
       <button type="button" role="tab" data-tab="inv" aria-selected="${TAB === "inv"}">Befektetők</button>
       <button type="button" role="tab" data-tab="adm" aria-selected="${TAB === "adm"}">Admin</button></div>`;
-    if (TAB === "adm") { $("hello").textContent = "Admin"; $("sub").textContent = "Csak az admin jelszóval látható."; $("master").innerHTML = tabs + `<div class="adm" id="adm"><p class="note">Betöltés…</p></div>`; wireTabs(); renderAdmin(); return; }
+    if (TAB === "adm") { $("hello").textContent = "Admin"; $("sub").textContent = VIA === "google" ? "Csak te látod." : "Csak az admin jelszóval látható."; $("master").innerHTML = tabs + `<div class="adm" id="adm"><p class="note">Betöltés…</p></div>`; wireTabs(); renderAdmin(); return; }
     $("master").innerHTML = tabs + `<div class="mgrid">` + MASTER.map((x, n) => {
       if (!x.data) return `<div class="mcard mcard--err"><b>${esc(x.name)}</b><span>Az oldal nem nyitható meg (hibás jelszó a listában).</span></div>`;
       let cap = 0, prof = 0, open = 0;
@@ -442,8 +529,9 @@
         <span>${x.data.deals.length ? `${x.data.deals.length} ügylet · ${open} folyamatban` : "Még nincs ügylet"}</span>
         <dl><div><dt>Tőke</dt><dd class="num">${huf(cap)}</dd></div><div><dt>Nyeresége eddig</dt><dd class="num">${huf(prof)}</dd></div></dl>
         <i>Megnyitás →</i></button>`;
-    }).join("") + `</div>`;
+    }).join("") + `</div>` + (G && G.enabled ? `<section class="gacc" id="gacc"></section>` : "");
     wireTabs();
+    if (G && G.enabled) G.mountAdmin($("gacc"), { me: KEYS, people: MASTER.map(x => ({ name: x.name, k: x.data && x.k })), toast });
     $("master").querySelectorAll(".mcard[data-n]").forEach(b => b.onclick = () => {
       $("master").hidden = true; $("deals").hidden = false; $("back").hidden = false;
       CUR = +b.dataset.n; EDIT = true;
@@ -488,11 +576,9 @@
     $("deals").querySelectorAll("details.deal").forEach((el, n) => el.open = keep[n] ?? false);
     toast("Mentés…");
     try {
-      // encrypt the investor's page with their own password
-      const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(x.pw.trim()), "PBKDF2", false, ["deriveBits"]);
-      const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: SALT, iterations: ROUNDS, hash: "SHA-256" }, base, 384));
-      const fid = [...bits.slice(32)].map(b => b.toString(16).padStart(2, "0")).join("");
-      const key = await crypto.subtle.importKey("raw", bits.slice(0, 32), "AES-GCM", false, ["encrypt"]);
+      // encrypt the investor's page with their own key
+      const fid = fileId(x.k);
+      const key = await crypto.subtle.importKey("raw", x.k.slice(0, 32), "AES-GCM", false, ["encrypt"]);
       const iv = crypto.getRandomValues(new Uint8Array(12));
       const clean = JSON.parse(JSON.stringify(x.data, (k, v) => k === "id" ? undefined : v));
       const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(clean))));
@@ -509,27 +595,17 @@
   }
   async function ghToken() {
     try { const l = localStorage.getItem("mf.ghtoken"); if (l) return l; } catch (e) {}
-    const pk = ADMIN_PW ? await openPkg(ADMIN_PW, "").catch(() => null) : null;   // the key saved once on the package page
+    const pk = KEYS && KEYS.kp ? await openBox(KEYS.kp, "data/p").catch(() => null) : null;   // the key saved once on the package page
     return pk && pk.gh || null;
   }
   let toastT;
   function toast(msg) { const el = $("admToast"); el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 5000); }
 
   // ---------- admin tab: shop tools + sales totals (data/p/s, encrypted with the package-page key) ----------
-  async function openPkg(password, dir) {
-    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password.trim()), "PBKDF2", false, ["deriveBits"]);
-    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: new TextEncoder().encode("matthewsfigs.hu/packages/v1"), iterations: ROUNDS, hash: "SHA-256" }, base, 384));
-    const id = [...bits.slice(32)].map(b => b.toString(16).padStart(2, "0")).join("");
-    const res = await fetch(`data/p/${dir ? dir + "/" : ""}${id}.json`, { cache: "no-cache" });
-    if (!res.ok) return null;
-    const blob = await res.json();
-    const key = await crypto.subtle.importKey("raw", bits.slice(0, 32), "AES-GCM", false, ["decrypt"]);
-    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(blob.iv) }, key, b64(blob.ct))));
-  }
   async function renderAdmin() {
     const box = $("adm"); if (!box) return;
     const eur = v => new Intl.NumberFormat("hu-HU", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(v || 0);
-    const st = ADMIN_PW ? await openPkg(ADMIN_PW, "s").catch(() => null) : null;
+    const st = KEYS && KEYS.kp ? await openBox(KEYS.kp, "data/p/s").catch(() => null) : null;
     const T = (st && st.by_type) || {}, q = k => (T[k] || {}).qty || 0;
     const sold = Object.values(T).reduce((a, v) => a + v.qty, 0);
     const tools = `<h2>Eszközök</h2><div class="mgrid">
@@ -545,7 +621,7 @@
         <div><b class="num">${q("PART")}</b><span>alkatrész · ${eur((T.PART || {}).eur)}</span></div>
       </div>
       <p class="note">${st.orders} rendelés (${esc(st.first || "")} – ${esc(st.last || "")}), termékérték összesen ${Object.entries(st.subtotal || {}).map(([c, v]) => new Intl.NumberFormat("hu-HU", { style: "currency", currency: c, maximumFractionDigits: 0 }).format(v)).join(" + ")}, szállítás nélkül. ${st.skipped} törölt / kifizetetlen rendelés nincs benne. Frissítve: ${new Date(st.at).toLocaleString("hu-HU", { dateStyle: "medium", timeStyle: "short" })} (naponta).</p>`
-      : `<p class="note">Az eladási összesítő nem nyitható meg ezzel a jelszóval (az admin jelszó a csomagoldal jelszavával egyezik).</p>`) + tools;
+      : `<p class="note">${VIA === "google" ? "Az eladási összesítő most nem nyitható meg. Lépj be jelszóval, és a Befektetők fülön állítsd be újra a Google-belépésedet." : "Az eladási összesítő nem nyitható meg ezzel a jelszóval (az admin jelszó a csomagoldal jelszavával egyezik)."}</p>`) + tools;
   }
 })();
 </script>
