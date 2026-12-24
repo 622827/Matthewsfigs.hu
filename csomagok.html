@@ -50,7 +50,7 @@
   .add form{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:10px} #addForm{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.9fr) auto}
   .field{border:1.5px solid var(--line);border-radius:12px;background:var(--cream);font:16px var(--body);padding:11px 13px;color:var(--ink);min-width:0;width:100%}
   .field:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,205,3,.35)}
-  textarea.field{resize:vertical;min-height:46px;height:46px}
+  textarea.field{resize:none;overflow:hidden;min-height:49px} #addForm{align-items:start} #addForm .field{min-height:49px} #codeHint{margin:8px 0 0}
   .hint{font-size:13px;color:var(--muted);margin:0}
   .hint a,.linkbtn{color:var(--green);font-weight:700;background:none;border:0;padding:0;font-size:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
   .msg{font-size:14px;margin:0;color:var(--green);font-weight:600}
@@ -191,7 +191,7 @@
   .wh-n .whdest .linkbtn,.wh-n .whmap__card .linkbtn{color:var(--gold)} .wh-n .whdest__l button,.wh-n .whdest .field{background:#12321b;color:var(--cream);border-color:rgba(247,243,227,.2)}
   @media (max-width:720px){ .shopf form{grid-template-columns:1fr} }
 </style>
-<link rel="stylesheet" href="raktar.css?v=202612240955">
+<link rel="stylesheet" href="raktar.css?v=202612241010">
 </head>
 <body>
 
@@ -240,7 +240,7 @@
         <div class="whd" id="whd">
           <header class="whd__top">
             <div class="whd__brand"><img src="assets/logo-round.png" alt="" width="36" height="36"><div><b>Matthew's Fig Supply Co.</b><small>Élő raktár · rendelések és csomagok</small></div></div>
-            <label class="whd__search"><span data-ic="search"></span><input id="whQ" type="search" autocomplete="off" placeholder="Keresés: vevő, BL-szám, csomagszám…" aria-label="Keresés a raktárban"><em id="whQn"></em></label>
+            <label class="whd__search"><span data-ic="search"></span><input id="whQ" type="search" autocomplete="off" placeholder="Keresés…" title="Vevő, BL-szám vagy csomagszám" aria-label="Keresés a raktárban: vevő, BL-szám vagy csomagszám"><em id="whQn"></em></label>
             <span class="whd__live" title="Élő nézet"><i></i>Élő <b class="num" id="whClock">--:--:--</b></span>
             <button class="whd__btn" id="whNight" type="button" aria-pressed="false" title="Éjszakai nézet" aria-label="Éjszakai nézet"></button>
             <span class="whd__user"><i>CM</i><span><b>Csikós Máté</b><small>Raktárvezető</small></span></span>
@@ -292,7 +292,7 @@
           <label>Név<input class="field" id="fx-nev" autocomplete="off" placeholder="Címzett neve"></label>
           <label>Telefonszám<input class="field" id="fx-tel" type="tel" autocomplete="off" placeholder="+36 30 123 4567"></label>
           <label class="fx__aut">Csomagautomata
-            <input class="field" id="fx-aut" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="fx-list" placeholder="Kattints, majd válassz vagy gépelj (név, város, cím)">
+            <input class="field" id="fx-aut" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="fx-list" placeholder="Név, város vagy cím">
             <div id="fx-list" role="listbox" hidden></div>
           </label>
           <label>E-mail<input class="field" id="fx-mail" type="email" autocomplete="off" placeholder="cim@pelda.hu"></label>
@@ -301,7 +301,7 @@
             <option value="m">M – max. 38 cm</option><option value="l">L – max. 60 cm</option><option value="xl">XL</option></select></label>
           <label>Utánvét (Ft, nem kötelező)<input class="field" id="fx-cod" inputmode="numeric" autocomplete="off" placeholder="0"></label>
           <label>Honnan jött a rendelés?<select class="field" id="fx-plat"><option value="fb" selected>Facebook Marketplace</option><option value="bl">BrickLink</option><option value="web">matthewsfigs.hu</option></select></label>
-          <label class="fx__wide">Megjegyzés a listához (nem kötelező)<input class="field" id="fx-note" autocomplete="off" placeholder="pl. BrickLink #32838354 – 75342 tank"></label>
+          <label class="fx__wide">Megjegyzés a listához (nem kötelező)<input class="field" id="fx-note" autocomplete="off" placeholder="pl. BL #32838354 – tank"></label>
         </div>
         <input type="hidden" id="fx-bl">
         <button class="btn btn--gold" type="button" id="fx-go">Csomagcímke létrehozása</button>
@@ -312,17 +312,18 @@
       <div class="add">
         <h2>Meglévő csomagszám hozzáadása</h2>
         <form id="addForm">
-          <textarea class="field" id="code" placeholder="Csomagszám, pl. CLFOX1790…  (több is, soronként)" aria-label="Csomagszám" required></textarea>
-          <input class="field" id="note" placeholder="Megjegyzés, pl. vevő neve / rendelés" aria-label="Megjegyzés">
+          <textarea class="field" id="code" rows="1" placeholder="Csomagszám, pl. CLFOX1790…" aria-label="Csomagszám" aria-describedby="codeHint" required></textarea>
+          <input class="field" id="note" placeholder="Vevő neve, rendelés" aria-label="Megjegyzés">
           <select class="field" id="addPlat" aria-label="Honnan jött a rendelés?"><option value="fb" selected>Facebook Marketplace</option><option value="bl">BrickLink</option><option value="web">matthewsfigs.hu</option></select>
           <button class="btn btn--gold" id="addBtn" type="submit">Hozzáadás</button>
         </form>
+        <p class="hint" id="codeHint">Több csomagszámot is beírhatsz, mindet új sorba.</p>
         <p class="msg" id="msg" role="status"></p>
         <p class="hint" id="tokHint"></p>
         <div class="shopf" id="shopBox">
           <label for="shopAddr">Raktár címe a térképhez</label>
           <form id="shopForm">
-            <input class="field" id="shopAddr" autocomplete="off" maxlength="200" placeholder="Irányítószám, város, utca, házszám">
+            <input class="field" id="shopAddr" autocomplete="off" maxlength="200" placeholder="Irányítószám, város, utca">
             <button class="btn btn--line" id="shopSave" type="submit">Mentés</button>
           </form>
           <div class="shopf__ask" id="shopAsk" hidden></div>
@@ -673,6 +674,8 @@
   $("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (!b) return; FILTER = b.dataset.f; render(); });
   $("q").addEventListener("input", render);
 
+  const codeFit = () => { const t = $("code"); t.style.height = "auto"; t.style.height = t.scrollHeight + t.offsetHeight - t.clientHeight + "px"; };   // a mező a sorokkal együtt nő
+  $("code").addEventListener("input", codeFit);
   $("addForm").addEventListener("submit", async e => {
     e.preventDefault();
     const codes = [...new Set($("code").value.toUpperCase().split(/[\n,;]+/).map(s => s.replace(/\s+/g, "")).filter(Boolean))];
@@ -684,7 +687,7 @@
     try {
       await dispatch({ add: codes.map(code => ({ code, note, src: "kézi", plat: $("addPlat").value })) });
       PENDING.push(...codes); render();
-      $("code").value = ""; $("note").value = "";
+      $("code").value = ""; codeFit(); $("note").value = "";
       say(codes.length > 1 ? `${codes.length} csomag hozzáadva – 1–2 perc és megjelenik az állapotuk.` : "Hozzáadva – 1–2 perc és megjelenik az állapota.");
       awaitUpdate(DATA?.checked, ok => say(ok ? "Frissítve." : "A frissítés tovább tart a szokásosnál – nézz vissza később.", !ok));
     } catch (err) { say(errText(err), true); }
