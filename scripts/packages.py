@@ -28,11 +28,14 @@ Környezeti változók (GitHub Secrets):
                          "dropped":{code:{"at":ISO idő,"apm":place_id}} (beraktuk az automatába; null = visszavonás)}
         vagy sima szöveg: soronként egy csomagszám, utána opcionálisan " | megjegyzés"
 
+BrickLink (BL_* kulcsok): a feladásra váró rendelések az "orders", a már feladottak (SHIPPED) a "shipped" listába
+kerülnek; a rendeléshez tartozó csomag megkapja a rendelés BrickLink-állapotát ("blSt", "blAt").
+
 Kézi használat:
     python3 scripts/packages.py               # frissítés
     python3 scripts/packages.py show          # visszafejtett lista kiírása
 """
-import base64, hashlib, json, os, re, sys, time, urllib.error, urllib.request
+import base64, hashlib, html, json, os, re, sys, time, urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -205,6 +208,9 @@ def apply_cmd(data, cmd):
     rm = {norm(c) for c in cmd.get("remove", [])}
     if rm:
         before = len(data["packages"])
+        for p in data["packages"]:
+            if p["code"] in rm:
+                bl_mark(data, p)                # a kivett csomagot a BrickLink-szinkron ne vegye fel újra
         data["packages"] = [p for p in data["packages"] if p["code"] not in rm]
         changed |= len(data["packages"]) != before
     return changed
@@ -276,9 +282,9 @@ TRACK_PAGE = "https://foxpost.hu/csomagkovetes/?code="
 DEST_TRIES, DEST_WAIT = 8, timedelta(hours=3)      # sikertelen kiolvasás után ennyiszer és ilyen ritkán próbáljuk újra
 
 
-def parse_dest(html):
+def parse_dest(page):
     """A „Kézbesítés módja” sor automata-hivatkozása (/~/hu5843) -> „hu5843”; házhoz szállításnál None."""
-    m = re.search(r"<dt>\s*Kézbesítés módja\s*</dt>(.*?)(?:<dt>|</dl>|$)", html or "", re.S)
+    m = re.search(r"<dt>\s*Kézbesítés módja\s*</dt>(.*?)(?:<dt>|</dl>|$)", page or "", re.S)
     a = re.search(r'href="(?:https://(?:www\.)?foxpost\.hu)?/~/([A-Za-z0-9]+)/?"', m.group(1)) if m else None
     return locker_id(a.group(1), True) if a else None
 
@@ -448,6 +454,9 @@ def cancel_parcels(key, data, items):
         st, res = api("DELETE", f"/parcel/{urllib.request.quote(code)}")
         ok = st in (200, 202, 204)
         if ok:
+            for p in data["packages"]:
+                if p["code"] == code:
+                    bl_mark(data, p, cancelled=True)
             data["packages"] = [p for p in data["packages"] if p["code"] != code]
         write_job(key, rid, {"ok": ok, "code": code,
                              "error": None if ok else f"A Foxpost nem törölte ({st}): {errtext(res)}"})
@@ -455,8 +464,116 @@ def cancel_parcels(key, data, items):
         print("Sztornó: " + ("sikeres." if ok else f"sikertelen ({st})."))
 
 
-# ---------- BrickLink: beérkezett, még fel nem adott rendelések a címkéhez ----------
+# ---------- BrickLink: a még fel nem adott rendelések a címkéhez, a feladottak a nyomon követéshez ----------
 BL_OPEN = "PENDING,UPDATED,PROCESSING,READY,PAID,PACKED"
+BL_SENT = "SHIPPED"          # a BrickLinken ez az egyetlen „elküldve, de még nincs lezárva” állapot
+FILED_DAYS = 90              # irattárazott (filed) feladott rendelés csak akkor aktív, ha ennyi napon belül változott
+ADD_DAYS = 45                # ennél régebben feladott rendelés Foxpost csomagját már nem vesszük fel magától
+SHIP_FETCH, SHIP_FAILS = 40, 3                 # futásonként legfeljebb ennyi részletlekérés, illetve egymás utáni hiba
+RECHECK, RECHECK_NONE = timedelta(hours=24), timedelta(hours=6)   # az utólag beírt követési számot csak a részletek mutatják
+
+
+def bl_ids(p):
+    """A csomaghoz tartozó BrickLink-rendelésszámok (egy csomagban több rendelés is mehet)."""
+    ids = [str(x) for x in [p.get("bl"), *(p.get("blMore") or [])] if x]
+    return list(dict.fromkeys(ids + re.findall(r"\b(?:BL|BRICKLINK)\s*#?\s*(\d{6,10})\b", str(p.get("note") or ""), re.I)))
+
+
+def bl_mark(data, p, cancelled=False):
+    """Megjegyzi, hogy a rendelésnek volt már csomagja a listában, így törlés után nem kerül vissza magától."""
+    seen = data.setdefault("blSeen", {})
+    for oid in bl_ids(p):
+        codes = {*(seen.get(oid) or {}).get("c", []), norm(p["code"]), norm(p.get("clFox"))} - {""}
+        seen[oid] = {"c": sorted(codes), **({"x": 1} if cancelled else {})}
+
+
+def fox_codes(tracking):
+    return list(dict.fromkeys(re.findall(r"CLFOX\d{8,20}", norm(str(tracking or "")))))
+
+
+def has_tracking(tracking):
+    """Van-e valódi követési szám? A mezőbe szöveg is írható, pl. „SENT WITHOUT TRACKING”. (Ugyanez: csomagok.html shipCarrier)"""
+    t = str(tracking or "")
+    return len(re.findall(r"\d", t)) >= 6 and not re.search(r"without|untracked|no tracking|nélkül|nincs", t, re.I)
+
+
+def recent(row, days, unknown):
+    t = when(row.get("date_status_changed") or row.get("date_ordered") or "")
+    return unknown if t is None else t > now() - timedelta(days=days)
+
+
+def bl_total(d):
+    c, x = d.get("cost") or {}, d.get("disp_cost") or {}
+    return (c.get("disp_grandtotal") or x.get("grand_total") or c.get("grandtotal") or c.get("grand_total"),
+            c.get("display_currency_code") or (x.get("grand_total") and x.get("currency_code")) or c.get("currency_code"))
+
+
+def bl_items(batches):
+    flat = [x for batch in (batches or []) for x in (batch if isinstance(batch, list) else [batch])]
+    return [{"no": (x.get("item") or {}).get("no"), "name": (x.get("item") or {}).get("name"),
+             "type": (x.get("item") or {}).get("type"), "qty": x.get("quantity")} for x in flat][:40]
+
+
+def bl_shipped(BL, data, rows, sent, complete):
+    """data["shipped"]: a feladott rendelések, a lehető legkevesebb személyes adattal (cím, telefon, e-mail, üzenet nélkül).
+    Amelyiknek van csomagja a listában, az itt nem szerepel. "hide": a csomagját Máté kivette a listából."""
+    t, pk = now(), data["packages"]
+    prev = {str(o["id"]): o for o in data.get("shipped") or []}
+    items0 = {str(o["id"]): o.get("items") for o in data.get("orders") or []}
+    seen, done = data.setdefault("blSeen", {}), data.get("blDone") or {}
+    linked = {oid for p in pk for oid in bl_ids(p)}
+    by_code = {c: p for p in pk for c in (norm(p["code"]), norm(p.get("clFox"))) if c}
+    out, fetched, fails, added = [], 0, 0, 0
+    for oid, r in sorted(sent.items(), key=lambda kv: str(kv[1].get("date_ordered") or ""), reverse=True):
+        if oid in linked:
+            continue
+        rec = dict(prev.get(oid) or {"id": oid, "date": r.get("date_ordered"), "name": r.get("buyer_name") or "", "tracking": None})
+        at = when(rec.get("detAt") or "")
+        wait = RECHECK if has_tracking(rec.get("tracking")) else RECHECK_NONE
+        if (at is None or rec.get("statusAt") != r.get("date_status_changed") or at < t - wait) and fetched < SHIP_FETCH and fails < SHIP_FAILS:
+            fetched += 1
+            try:
+                d = BL.oauth_get(f"{BL.API}/orders/{oid}")
+                items = rec.get("items") or items0.get(oid) or bl_items(BL.oauth_get(f"{BL.API}/orders/{oid}/items"))
+                ship = d.get("shipping") or {}
+                addr = ship.get("address") or {}
+                total, cur = bl_total(d)
+                rec.update({"name": (addr.get("name") or {}).get("full") or d.get("buyer_name") or rec["name"],
+                            "country": addr.get("country_code") or "", "tracking": str(ship.get("tracking_no") or "")[:80],
+                            "method": ship.get("method") or "", "sentAt": ship.get("date_shipped"),
+                            "total": total, "cur": cur, "items": items, "detAt": t.isoformat()})
+                fails = 0
+            except (Exception, SystemExit) as e:
+                fails += 1
+                print(f"Egy feladott rendelés részletei nem érhetők el ({type(e).__name__}).")
+        rec["status"], rec["statusAt"] = r.get("status"), r.get("date_status_changed")
+        rec.pop("hide", None)
+        codes, had = fox_codes(rec.get("tracking")), seen.get(oid)
+        hits = [by_code[c] for c in codes if c in by_code]
+        if hits:                                # a követési szám egy már meglévő csomagé
+            for p in hits:
+                if not p.get("bl"):
+                    p["bl"] = oid
+                else:
+                    p["blMore"] = [*(p.get("blMore") or []), oid]
+            continue
+        if codes and not had and oid not in done and recent(r, ADD_DAYS, True):
+            for c in codes:
+                p = {"code": c, "note": f"BL #{oid} – {html.unescape(rec['name'])}".strip(" –"), "src": "bricklink", "added": t.isoformat(), "bl": oid, "plat": "bl"}
+                pk.append(p)
+                bl_mark(data, p)
+                by_code[c] = p
+                added += 1
+            continue
+        if not (had or {}).get("x"):            # sztornózott címkénél a rendelés látszik tovább
+            known = {*(had or {}).get("c", []), norm(done.get(oid))}
+            if known & set(codes) or (had and rec.get("detAt") and not has_tracking(rec.get("tracking"))):
+                rec["hide"] = True
+        out.append(rec)
+    if not complete:                            # az irattárazottak listája most nem jött meg: ami onnan való volt, marad
+        out += [o for oid, o in prev.items() if oid not in rows and oid not in linked]
+    data["shipped"] = sorted(out, key=lambda o: str(o.get("date") or ""), reverse=True)
+    print(f"BrickLink: {sum(not o.get('hide') for o in out)} feladott rendelés csomag nélkül, {added} csomag felvéve.")
 
 
 def bl_sync(data):
@@ -465,18 +582,40 @@ def bl_sync(data):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import sync_bricklink as BL
     info = data.setdefault("blInfo", {})
+    # A rendeléslista egyben jön (nincs lapozás), de az irattárazott (filed) rendeléseket külön kell kérni.
     try:
-        allrows = BL.oauth_get(f"{BL.API}/orders", {"direction": "in"})
+        unfiled = BL.oauth_get(f"{BL.API}/orders", {"direction": "in", "filed": "false"}) or []
     except (Exception, SystemExit) as e:
         info["error"] = f"{type(e).__name__}: {str(e)[:200]}"
         print(f"BrickLink rendelések most nem érhetők el ({type(e).__name__}).")
         return
+    try:
+        filed, complete = BL.oauth_get(f"{BL.API}/orders", {"direction": "in", "filed": "true"}) or [], True
+    except (Exception, SystemExit) as e:
+        filed, complete = [], False
+        print(f"Az irattárazott BrickLink rendelések most nem érhetők el ({type(e).__name__}).")
+    allrows = {str(r.get("order_id")): r for r in [*filed, *unfiled]}
+    if complete and not allrows and info.get("statuses"):   # eddig voltak rendelések: az üres válasz hiba, nem nulla rendelés
+        info["error"] = "üres rendeléslista"
+        print("A BrickLink üres rendeléslistát adott – a korábbi adatok maradnak.")
+        return
     info.pop("error", None); info.pop("probe", None); info.pop("keys", None)
     cnt = {}
-    for r in allrows:
+    for r in allrows.values():
         cnt[r.get("status")] = cnt.get(r.get("status"), 0) + 1
     info["statuses"], info["at"] = cnt, now().isoformat()
-    rows = [r for r in allrows if r.get("status") in BL_OPEN.split(",")]
+    rows = [r for r in unfiled if r.get("status") in BL_OPEN.split(",")]
+    inbox = {str(r.get("order_id")) for r in unfiled}
+    sent = {oid: r for oid, r in allrows.items() if r.get("status") == BL_SENT and (oid in inbox or recent(r, FILED_DAYS, False))}
+    bl_shipped(BL, data, allrows, sent, complete)
+    for p in data["packages"]:                  # a csomagok rendelésének állapota, a lezártaké is
+        r = next((allrows[x] for x in bl_ids(p) if x in allrows), None)
+        if r:
+            p["blSt"], p["blAt"] = r.get("status"), r.get("date_status_changed")
+        bl_mark(data, p)
+    if complete:                                # lezárt rendelésnél nincs mire emlékezni
+        live = {BL_SENT, *BL_OPEN.split(",")}
+        data["blSeen"] = {k: v for k, v in data["blSeen"].items() if (allrows.get(k) or {}).get("status") in live}
     # mezőnevek egy friss (akár már lezárt) rendelésből – a címkéhez szükséges adatok felderítéséhez
     old = {str(o["id"]): o for o in data.get("orders", [])}
     out = []
@@ -493,12 +632,12 @@ def bl_sync(data):
         except (Exception, SystemExit) as e:
             print(f"Egy rendelés részletei nem érhetők el ({type(e).__name__}).")
             if prev:
-                out.append(prev)
+                out.append({**prev, "status": r.get("status")})
             continue
         ship = d.get("shipping") or {}
         addr = ship.get("address") or {}
         name = (addr.get("name") or {}).get("full") or d.get("buyer_name") or ""
-        flat = [x for batch in (items or []) for x in (batch if isinstance(batch, list) else [batch])]
+        total, cur = bl_total(d)
         out.append({
             "_v": 2, "id": oid, "date": d.get("date_ordered"), "status": d.get("status"),
             "buyer": d.get("buyer_name"), "name": name, "email": d.get("buyer_email") or "",
@@ -508,13 +647,11 @@ def bl_sync(data):
             "method": ship.get("method") or "", "tracking": ship.get("tracking_no") or "",
             "remarks": (d.get("remarks") or "")[:500],
             "pay": (d.get("payment") or {}).get("status") or "",
-            "total": (d.get("cost") or {}).get("disp_grandtotal") or (d.get("cost") or {}).get("grandtotal"),
-            "cur": (d.get("cost") or {}).get("display_currency_code") or (d.get("cost") or {}).get("currency_code"),
+            "total": total, "cur": cur,
             "msgs": [{"from": m.get("from"), "to": m.get("to"), "subject": (m.get("subject") or "")[:120],
                       "body": re.sub(r"<[^>]+>", " ", m.get("body") or "")[:800], "at": m.get("dateSent") or m.get("date_sent")}
                      for m in (msgs or [])][-12:],
-            "items": [{"no": (x.get("item") or {}).get("no"), "name": (x.get("item") or {}).get("name"),
-                       "type": (x.get("item") or {}).get("type"), "qty": x.get("quantity")} for x in flat][:40],
+            "items": bl_items(items),
             "methodId": ship.get("method_id"),
         })
     data["orders"] = sorted(out, key=lambda o: o.get("date") or "", reverse=True)
@@ -590,7 +727,7 @@ def track_wanted(data):
     want, lim = {}, now() - timedelta(days=TRACK_DAYS)
     expired = set()
     for p in data["packages"]:
-        orders = [track_norm(x) for x in (p.get("bl"), p.get("ord")) if x]
+        orders = [track_norm(x) for x in (p.get("bl"), *(p.get("blMore") or []), p.get("ord")) if x]
         if p.get("final") and p.get("finalAt") and datetime.fromisoformat(p["finalAt"]) < lim:
             expired.update(orders)
             continue
@@ -604,6 +741,10 @@ def track_wanted(data):
         if n and n not in want and n not in expired:
             want[n] = {"v": 1, "kind": "order", "history": [],
                        "stage": "packed" if o.get("status") in ("PACKED", "READY") or n in (data.get("blDone") or {}) else "order"}
+    for o in data.get("shipped") or []:        # feladott rendelés más szállítóval: csak annyit közlünk, hogy elindult
+        n = track_norm(o.get("id"))
+        if n and n not in want and n not in expired and not o.get("hide"):
+            want[n] = {"v": 1, "kind": "order", "history": [], "stage": "transit"}
     return {k: v for k, v in want.items() if len(k) >= 5}
 
 
@@ -658,7 +799,9 @@ def main():
         return
     old = json.dumps(data.get("packages"), sort_keys=True, ensure_ascii=False)
     old_checked = data.get("checked")
-    old_orders = json.dumps(data.get("orders"), sort_keys=True)
+    bl_state = lambda: json.dumps([data.get("orders"), data.get("shipped"), data.get("blSeen"),
+                                   bool((data.get("blInfo") or {}).get("error"))], sort_keys=True)
+    old_bl = bl_state()
     cmd = parse_cmd(key, os.environ.get("PKG_CMD"), inbox_key(pw))
     apply_cmd(data, cmd)
     create_parcels(key, data, cmd.get("create"))
@@ -674,7 +817,7 @@ def main():
     # a "checked" mezőkön kívül változott-e valami?
     strip = lambda ps: json.dumps([{k: v for k, v in p.items() if k != "checked"} for p in ps or []],
                                   sort_keys=True, ensure_ascii=False)
-    changed = strip(json.loads(old)) != strip(data["packages"]) or old_orders != json.dumps(data.get("orders"), sort_keys=True)
+    changed = strip(json.loads(old)) != strip(data["packages"]) or old_bl != bl_state()
     stale = not old_checked or datetime.fromisoformat(old_checked) < now() - timedelta(hours=3)
     if changed or stale or cmd or trk or os.environ.get("PKG_FORCE") == "true":
         save(key, fid, data)
