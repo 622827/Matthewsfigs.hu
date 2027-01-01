@@ -396,4 +396,5 @@ function fizetesOra() {
   });
   if (ma.length) tulajLevel_('Nézd meg a bankszámlát: ' + ma.length + ' átutalás határideje jár le', 'Ha megjött a pénz, a rendelésnél nyomd meg a „Fizetve” gombot. Ami a határidőig nincs kifizetettnek jelölve, azt a rendszer törli, és a darabok újra megvehetők:\n\n' + ma.join('\n'));
   try { levelSor_(); } catch (err) { hiba_('levelek', err); }
+  try { elallPotol_(); } catch (err) { hiba_('elállások', err); }
 }

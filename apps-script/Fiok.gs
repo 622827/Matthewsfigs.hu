@@ -48,7 +48,7 @@ function fiokAdat_(mail) {
 function fiokExport_(mail) {
   var l = fiokRend_(mail), skip = { hand: 1, blSig: 1, rid: 1, labelRid: 1, keys: 1, blDetail: 1, stock: 1, mails: 1, stripeId: 1, stripeState: 1, cancelBy: 1, payIssue: 1, regular: 1 }, sor = function (lap, c) { var s = ss_().getSheetByName(lap); if (!s || s.getLastRow() < 2) return []; var v = s.getDataRange().getValues(); return v.slice(1).filter(function (r) { return String(r[c]).toLowerCase() === mail; }).map(function (r) { var x = {}; v[0].forEach(function (h, i) { x[h] = r[i]; }); return x; }); };
   return { keszult: new Date().toISOString(), adatkezelo: ELADO.nev, email: mail, rendelesek: l.map(function (x) { var r = {}; LAPOK.rend.cols.forEach(function (c) { if (!skip[c[0]] && x[c[0]] != null && x[c[0]] !== '') r[c[1].replace(' (gépi)', '')] = c[2] === 'd' ? ido_(x[c[0]]) : x[c[0]]; }); r['Rendelt tételek'] = tetelek_(x.no).map(function (t) { return { 'Cikkszám': t.item, 'Megnevezés': t.name, 'Darab': t.qty, 'Egységár': t.price }; }); return r; }),
-    figuralistak: sor('Figura-rendelések', 2), kertErtesitesek: sor(SHEET_NOTIFY, 4), hirlevel: sor(SHEET_MKT, 2) };
+    figuralistak: sor('Figura-rendelések', 2), kertErtesitesek: sor(SHEET_NOTIFY, 4), hirlevel: sor(SHEET_MKT, 2), elallasok: elallKiad_(mail) };
 }
 
 // ---------- hírlevél: önkéntes, kétlépcsős feliratkozás ----------

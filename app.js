@@ -62,7 +62,7 @@
     "ord.s4":"It travels to a Foxpost parcel locker. If you pick it up in person, this step is skipped.",
     "ord.s5":"Pick it up from the Foxpost locker, or in person in Budapest.",
     "ord.note":"The picture is an illustration, not a camera view.",
-    "foot.order":"Orders & tracking",
+    "foot.order":"Orders & tracking","foot.withdraw":"Withdraw from contract here","foot.guar":"Your statutory legal guarantee rights","ell.kicker":"Your rights",
     "rk.svg":"Illustration of our warehouse with racks, a packing table, loading docks, delivery trucks and a parcel locker",
     "rk.ctrl":"View controls",
     "rk.in":"Zoom in",
@@ -905,6 +905,7 @@
             ? `${set ? "Ez a szett" : "Ez a figura"} most nincs raktáron, de ha leadod a jelzésed, 1–2 héten belül beszerezzük neked, és rögtön szólunk.`
             : `This ${set ? "set" : "minifigure"} is out of stock right now, but if you let us know, we'll get it for you within 1–2 weeks and tell you straight away.`}</p>` : ""}
           <div class="pd-buy">${buy}</div>
+          <p class="pd-law"><a href="szavatossag.html">${hu ? "Az Ön jogszabályi szavatossági jogai" : "Your statutory legal guarantee rights"}</a></p>
           <h2>${hu ? "Leírás" : "Description"}</h2>
           ${officialDesc}
           <p>${cond}</p>

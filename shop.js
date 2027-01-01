@@ -243,7 +243,8 @@
       payH: "Fizetési mód", next: "Tovább az összesítőhöz",
       review: "Rendelés összesítése", reviewLead: "Kérjük, ellenőrizd az adatokat a megrendelés előtt. Ha valamit javítanál, lépj vissza.",
       back: "← Vissza, módosítom", items: "Termékek", deliv: "Szállítás", payT: "Fizetés", buyer: "Vevő", billT: "Számlázás",
-      withdraw: "Elállási jog: fogyasztóként a termék átvételétől számított 14 napon belül indoklás nélkül elállhatsz a vásárlástól. A visszaküldés költségét te viseled. Részletek és nyilatkozatminta az ÁSZF 8. pontjában.",
+      withdraw: "Elállási jog: fogyasztóként a termék átvételétől számított 14 napon belül indoklás nélkül elállhatsz a vásárlástól. A visszaküldés költségét te viseled. Az <a href=\"elallas.html\" target=\"_blank\">Elállás a szerződéstől</a> oldalon is megteheted. Részletek és nyilatkozatminta az ÁSZF 8. pontjában.",
+      guar: "Az Ön jogszabályi szavatossági jogai",
       payInfo: { card: () => "A megrendelés után a Stripe biztonságos fizetőoldala nyílik meg. A kártyaadataid hozzánk nem jutnak el.",
         transfer: () => `A számlaszámot és a közleményt e-mailben küldjük. ${CFG.transfer_workdays || 3} munkanapod van utalni, addig félretesszük neked a termékeket. A jóváírás után adjuk fel őket.`,
         cod: k => (k === "home" ? "A Foxpost futáránál fizetsz." : "A Foxpost-automatánál bankkártyával fizetsz.") + " Törzsvásárlóknak: ha már volt nálunk kifizetett és átvett rendelésed ezzel az e-mail-címmel és telefonszámmal. Ha nem volt, a visszaigazoló e-mailben átutalást kérünk helyette.",
@@ -281,7 +282,8 @@
       payH: "Payment", next: "Continue to summary",
       review: "Order summary", reviewLead: "Please check your details before placing the order. Go back to change anything.",
       back: "← Back to edit", items: "Items", deliv: "Delivery", payT: "Payment", buyer: "Buyer", billT: "Billing",
-      withdraw: "Right of withdrawal: as a consumer you may withdraw within 14 days of receiving the goods without giving a reason. You bear the cost of returning the goods. Details and a model form are in section 8 of our Terms.",
+      withdraw: "Right of withdrawal: as a consumer you may withdraw within 14 days of receiving the goods without giving a reason. You bear the cost of returning the goods. You can do it on the <a href=\"elallas.html\" target=\"_blank\">withdrawal page</a>. Details and a model form are in section 8 of our Terms.",
+      guar: "Your statutory legal guarantee rights",
       payInfo: { card: () => "After you place the order, Stripe's secure payment page opens. Your card details never reach us.",
         transfer: () => `We e-mail you our bank account and the payment reference. You have ${CFG.transfer_workdays || 3} working days to pay, and we keep the items for you until then. We ship once the payment arrives.`,
         cod: k => (k === "home" ? "You pay the Foxpost courier." : "You pay by card at the Foxpost locker.") + " For regular customers: if you already have a paid and delivered order with this e-mail address and phone number. If not, our confirmation e-mail asks for a bank transfer instead.",
@@ -458,6 +460,7 @@
         <aside class="co-card co-side">${sum}
           <label class="co-check"><input type="checkbox" id="accAszf"> <span>${t("acceptAszf")}</span></label>
           <label class="co-check"><input type="checkbox" id="accPriv"> <span>${t("acceptPriv")}</span></label>
+          <p class="pd-law"><a href="szavatossag.html" target="_blank">${t("guar")}</a></p>
           <button type="button" class="btn btn--gold co-order" id="coOrder" disabled>${t("order")}</button>
           <p class="co-muted co-small">${t("after")}</p>
           <p class="co-err" id="coErr" hidden></p>

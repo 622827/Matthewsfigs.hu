@@ -54,6 +54,7 @@ function doPost(e) {
     if (o.type === 'cart') return out_(kosar_(o));
     if (o.type === 'account') return out_(fiok_(o));
     if (o.type === 'newsletter') return out_(hirlevel_(o));
+    if (o.type === 'withdraw') return out_(elallas_(o));   // zárt boltnál is
     if (o.type === 'payment') return out_(fizetesAllapot_(o));
     if (o.website) return out_({ ok: true, orderNo: 'MF-0' });               // honeypot: bot
     if ((o.type === 'notify' || o.type === 'request') && !korlat_('keres', 30, 3600)) return out_({ ok: false, error: en ? 'Please try again later.' : 'Kérjük, próbáld újra később.' });

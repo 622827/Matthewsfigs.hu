@@ -34,6 +34,8 @@ const LAPOK = {
     ['of', 'Ennek a visszavonása', 't'], ['tries', 'Próbálkozás', 'n']] },
   torzs: { nev: 'Törzsvásárlók', cols: [['email', 'E-mail', 't'], ['phone', 'Telefon', 't'], ['state', 'Törzsvásárló', 't'], ['at', 'Mikor', 'd'], ['who', 'Ki jelölte', 't']] },
   fiok: { nev: 'Fiókok', cols: [['uid', 'Azonosító', 't'], ['email', 'E-mail', 't'], ['at', 'Igazolva', 'd']] },
+  ell: { nev: 'Elállások', cols: [['id', 'Azonosító', 't'], ['at', 'Beérkezett', 'd'], ['name', 'Név', 't'], ['email', 'E-mail', 't'], ['contract', 'Rendelés (ahogy a vevő írta)', 't'], ['items', 'Termékek', 't'], ['note', 'Megjegyzés', 't'], ['lang', 'Nyelv', 't'], ['no', 'Rendelésszám', 't'], ['match', 'Egyezés', 't'],
+    ['state', 'Állapot', 't'], ['refundBy', 'Visszatérítés határideje', 'd'], ['sentAt', 'Igazolás elküldve', 'd'], ['goodsAt', 'Áru visszaért', 'd'], ['refundAt', 'Visszatérítve', 'd'], ['closed', 'Lezárás', 't'], ['rid', 'Kérésazonosító (gépi)', 't']] },
   naplo: { nev: 'Napló', cols: [['at', 'Időpont', 'd'], ['no', 'Rendelésszám', 't'], ['who', 'Ki', 't'], ['what', 'Esemény', 't'], ['info', 'Részlet', 't']] },
   hozzaf: { nev: 'Hozzáférési napló', cols: [['at', 'Időpont', 'd'], ['who', 'Ki', 't'], ['role', 'Minőség', 't'], ['what', 'Mit tett', 't'], ['no', 'Rendelésszám', 't']] }
 };
@@ -284,7 +286,7 @@ function admin_(o) {
 /** Ami vásárlói adatot mutat, kiad vagy módosít, az a „Hozzáférési napló” lapra is bekerül. */
 const NEZET_ = { list: 'Rendeléslista megnyitva', order: 'Rendelés megnyitva', quick: 'Gyorskeresés', create: 'Rendelés rögzítve', save: 'Rendelés módosítva', status: 'Állapot módosítva', paid: 'Állapot módosítva', accept: 'Rendelés elfogadva', regular: 'Törzsvásárló jelölve', wants: 'Előrendelések megnyitva', invoice: 'Számla rögzítve', payment: 'Fizetés lekérdezve', issueDone: 'Fizetési gond lezárva', drop: 'Állapot módosítva', attach: 'Csomagszám hozzárendelve',
   mailPreview: 'Levél előnézete', mailSend: 'Levél küldése', label: 'Csomagcímke készítése', labelPdf: 'Csomagcímke letöltése', labelCancel: 'Csomag törlése', messages: 'Üzenetek megnyitva', refresh: 'Rendelés frissítve', follow: 'Rendelés frissítve',
-  exportRows: 'Táblázat letöltve', packages: 'Csomaglista megnyitva', subjectExport: 'Vevő adatainak kiadása', subjectErase: 'Vevő adatainak törlése', retentionRun: 'Lejárt adatok törlése', stockFix: 'Készlet rendezve' };
+  exportRows: 'Táblázat letöltve', packages: 'Csomaglista megnyitva', subjectExport: 'Vevő adatainak kiadása', subjectErase: 'Vevő adatainak törlése', retentionRun: 'Lejárt adatok törlése', stockFix: 'Készlet rendezve', withdrawals: 'Elállások megnyitva', withdrawalSet: 'Elállás módosítva', warranty: 'Jótállási jegy letöltése' };
 const ADMIN_ = {
   logout: function (o) { CacheService.getScriptCache().remove('s:' + sha_(String(o.session))); },
   list: lista_,
@@ -309,6 +311,8 @@ const ADMIN_ = {
   stockPlan: function (o) { return { plan: (o.items || []).slice(0, 60).map(function (x) { return lotTerv_(x.type, String(x.item || ''), x.cond, darab_(x.qty)); }), dry: proba_() }; },
   stockFix: function (o) { return keszletRendez_(o); },   // a másik fájlban lévő függvényre csak híváskor hivatkozunk: a fájlok betöltési sorrendje így mindegy
   sync: function () { var r = blSzinkron_(60e3); fxMind_(40e3); keszletFuttat_(null, 20e3); return { sync: r }; },
+  withdrawals: function () { return elallLista_(); }, withdrawalSet: function (o) { return elallAllit_(o); },
+  warranty: function (o) { var b = jotJegy_(String(o.no), 0); if (!b) throw new Kerdes_('Ehhez a rendeléshez nem kell jótállási jegy.'); return { pdf: Utilities.base64Encode(b.getBytes()) }; },
   exportRows: export_,
   packages: csomagLista_,
   subjectExport: erintettKiad_, subjectErase: erintettTorol_,
@@ -341,6 +345,8 @@ function reszlet_(x) {
   out.public = nyilvanos_(o, true); out.trackUrl = o.track ? futar_(o.carrier).url(o.track) : '';
   out.link = kovetLink_(no);
   out.anon = ido_(o.anon);
+  out.warranty = o.anon ? '' : jotTetelek_(no, JOT_JEGY).length ? 'jegy' : jotTetelek_(no, 0).length ? 'szamla' : '';
+  out.withdrawals = elallSorok_().filter(function (w) { return w.no === no; }).map(elallNezet_);
   out.log = sorai_('naplo', no).map(function (l) { return { at: ido_(l.at), who: l.who, what: l.what, info: l.info }; }).reverse().slice(0, 60);
   out.moves = sorai_('mozg', no).map(function (m) { m.at = ido_(m.at); return m; });
   return out;
@@ -356,7 +362,7 @@ function lista_(o) {
   hits.sort(function (a, b) { return (b.date || 0) - (a.date || 0); });
   var pages = Math.max(1, Math.ceil(hits.length / size)), page = Math.min(pages - 1, Math.max(0, Math.floor(Number(o.page)) || 0));
   var out = { rows: hits.slice(page * size, page * size + size).map(rovid_), total: hits.length, all: n, page: page, pages: pages, counts: counts, srcs: srcs };
-  if (o.meta) { out.warnings = figyelmeztetes_(all); out.meta = { user: KI_, role: SZEREP_, dry: proba_(), missing: hianyzo_(), seller: eladoHiany_(), bl: blAllas_(all), at: prop_('SYNC_AT'), expired: megorzes_().auto ? 0 : lejartSorok_(all).length }; }
+  if (o.meta) { out.warnings = figyelmeztetes_(all); out.meta = { user: KI_, role: SZEREP_, dry: proba_(), missing: hianyzo_(), seller: eladoHiany_(), bl: blAllas_(all), at: prop_('SYNC_AT'), expired: megorzes_().auto ? 0 : lejartSorok_(all).length + elallLejart_().length }; }
   return out;
 }
 function ekezet_(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
@@ -408,6 +414,7 @@ function figyelmeztetes_(all) {
   var by = {}; all.forEach(function (x) { by[x.no] = x; });
   mind_(M).forEach(function (row) { var m = obj_(M, row); if (m.state === 'ellenőrizni' || m.state === 'hiány') { if (m.state === 'hiány' && now - m.at > 3 * NAP) return;
     add(by[m.no] || { no: m.no, name: '', src: '' }, 'keszlet', m.state === 'hiány' ? m.item.replace(/-1$/, '') + ': nem volt elég a BrickLinken (' + -m.delta + ' db hiányzik)' : m.item.replace(/-1$/, '') + ': ' + (m.err || 'nézd meg a BrickLink-készletet'), 'open', 10); } });
+  elallTeendo_(by).forEach(function (x) { out.push(x); });
   var ido = function (x) { return by[x.no] && +by[x.no].date || 0; };
   out.sort(function (a, b) { return b.w - a.w || ido(b) - ido(a); });
   return { n: out.length, list: out.slice(0, 100) };
@@ -609,7 +616,7 @@ function levelKuld_(no, again) {
   });
   if (!m.mail) return m;
   var ok = true;
-  try { kuld_(m.mail.to, m.mail.subject, m.mail.text, { html: m.mail.html, kepek: m.mail.kepek, fontos: true }); }
+  try { kuld_(m.mail.to, m.mail.subject, m.mail.text, { html: m.mail.html, kepek: m.mail.kepek, mellekletek: levelMell_(no, 'feladva', m.mail.lang === 'en'), fontos: true }); }
   catch (err) { hiba_('levél', err); ok = false; }
   zarban_(function () { var x = rend_(no); rendIr_(x.L, x.r, x.o, ok ? { mailState: 'elküldve', mailAt: new Date() } : { mailState: 'hiba' }); naplo_(no, 'Rendszer', ok ? 'Levél elküldve a vevőnek' : 'A levél nem ment el'); });
   return ok ? { sent: true } : { skip: 'A levelet nem sikerült elküldeni.' };
@@ -751,9 +758,10 @@ function lejart_(del) {
     var L = lap_('rend'), rows = mind_(L).map(function (r) { return obj_(L, r); }), list = lejartSorok_(rows), ss = ss_(), sh = ss.getSheetByName('Törlésre vár') || ss.insertSheet('Törlésre vár'), egyeb = 0;
     if (del) {
       list.forEach(function (x) { if (x.what === 'csomagkövetés') { var p = {}; KOVETES.forEach(function (k) { p[k] = ''; }); p.fxAt = null; csendben_(L, x.i + 2, rows[x.i], p); } else anonim_(L, x.i + 2, rows[x.i]); });
-      egyeb = regiKeresek_(null);
+      egyeb = regiKeresek_(null) + elallTorol_(elallLejart_());
       if (list.length || egyeb) naplo_('', KI_, 'Lejárt adatok törölve', list.length + ' rendelés, ' + egyeb + ' megkeresés');
     }
+    if (!del) list = list.concat(elallLejart_().map(function (x) { return { no: x.id, what: 'elállási nyilatkozat', due: new Date(+x.at + megorzes_().ev * EV) }; }));
     sh.clearContents();
     sh.getRange(1, 1, 1, 3).setValues([['Rendelésszám', 'Mi járt le', 'Lejárt']]);
     if (!del && list.length) sh.getRange(2, 1, list.length, 3).setValues(list.map(function (x) { return [szoveg_(x.no), szoveg_(x.what), x.due]; }));
@@ -791,16 +799,17 @@ function erintettKiad_(o) {
   return { data: { keszult: new Date().toISOString(), adatkezelo: ELADO.nev, adatfeldolgozo: masLebonyolito_() || undefined, rendelesek: e.list.map(function (x) {
     var r = {}; LAPOK.rend.cols.forEach(function (c) { if (!skip[c[0]] && x[c[0]] != null && x[c[0]] !== '') r[c[1].replace(' (gépi)', '')] = c[2] === 'd' ? ido_(x[c[0]]) : x[c[0]]; });
     r['Rendelt tételek'] = tetelek_(x.no).map(function (t) { return { 'Cikkszám': t.item, 'Megnevezés': t.name, 'Darab': t.qty, 'Egységár': t.price }; }); return r; }),
-    figuraRendelesek: sor('Figura-rendelések', 2), ertesitesKeresek: sor(SHEET_NOTIFY, 4), ajanlatok: sor(SHEET_MKT, 2) }, count: e.list.length };
+    figuraRendelesek: sor('Figura-rendelések', 2), ertesitesKeresek: sor(SHEET_NOTIFY, 4), ajanlatok: sor(SHEET_MKT, 2), elallasok: elallKiad_(e.email) }, count: e.list.length };
 }
 /** Törlési kérelem: előbb számot ad (mennyi rendelést érint), és csak confirm mellett töröl. Nyitott rendelés mellett nem lehet. */
 function erintettTorol_(o) {
   return zarban_(function () {
     var e = erintett_(String(o.no)), open = e.list.filter(function (x) { return nyitott_(x.status); });
     if (open.length) throw new Kerdes_('Ennek a vevőnek van még nyitott rendelése (' + open[0].no + '). Előbb zárd le.');
+    if (elallVevo_(e.email).some(function (w) { return w.state === 'nyitott'; })) throw new Kerdes_('Ennek a vevőnek van még nyitott elállása. Előbb zárd le.');
     if (!o.confirm) return { count: e.list.length, done: false };
     e.list.forEach(function (x) { anonim_(e.L, x._r, x); naplo_(x.no, KI_, 'Vevő adatai törölve'); });
-    if (e.email) regiKeresek_(e.email);
+    if (e.email) { regiKeresek_(e.email); elallTorol_(elallVevo_(e.email)); }
     return { count: e.list.length, done: true, order: reszlet_(rend_(String(o.no))) };
   });
 }

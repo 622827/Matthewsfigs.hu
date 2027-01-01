@@ -68,7 +68,7 @@
         <select id="omSrc" aria-label="Forrás"><option value="">Minden forrás</option></select></div>
       <div class="om-chips" id="omChips" role="group" aria-label="Szűrés állapot szerint"></div>
       <div id="omList" aria-live="polite" aria-busy="true"></div>
-      <div class="om-tools"><button type="button" data-sync>Frissítés most</button><button type="button" data-wants>Előrendelések</button><button type="button" data-csv>Táblázat letöltése</button><button type="button" data-set>Beállítások</button><span id="omAt"></span></div>
+      <div class="om-tools"><button type="button" data-sync>Frissítés most</button><button type="button" data-wants>Előrendelések</button><button type="button" data-ell>Elállások</button><button type="button" data-csv>Táblázat letöltése</button><button type="button" data-set>Beállítások</button><span id="omAt"></span></div>
       <dialog class="om-dlg om-dlg--big" id="omOrder" aria-labelledby="omOrderH"></dialog>
       <dialog class="om-dlg om-dlg--big" id="omForm" aria-labelledby="omFormH"></dialog>
       <dialog class="om-dlg" id="omAsk" aria-labelledby="omAskH"></dialog>`; TOAST.hidden = true; R.append(TOAST);
@@ -122,10 +122,10 @@
     if (m.expired) b.push(`<b>${m.expired} rendelésnél</b> lejárt az adatmegőrzési idő. <button type="button" data-ret>Megnézem</button>`);
     $("#omBan").innerHTML = b.map(x => `<p class="om-ban">${x}</p>`).join("");
   }
-  const ACT = { paid: "Fizetve", label: "Címke készítése", drop: "Beraktam", handed: "Átadtam", call: "Megnyitás", follow: "Átveszem", accept: "Elfogadom", open: "Megnyitás" };
+  const ACT = { paid: "Fizetve", label: "Címke készítése", drop: "Beraktam", handed: "Átadtam", call: "Megnyitás", follow: "Átveszem", accept: "Elfogadom", open: "Megnyitás", ell: "Megnézem" };
   function warn() {
     const el = $("#omWarn"), l = WARN.list; el.hidden = !l.length; if (!l.length) return;
-    el.innerHTML = `<h2 id="omWarnH">Teendők <b>${WARN.n}</b></h2><ul>${l.slice(0, wAll ? 100 : 4).map(w => `<li><button type="button" class="om-warn__t" data-open="${esc(w.no)}"><b>${esc(w.text)}</b><small>${esc([w.name, w.src === "BrickLink" ? "BrickLink " + w.no.slice(3) : w.no, w.total ? money(w.total, w.cur) : ""].filter(Boolean).join(" · "))}</small></button>
+    el.innerHTML = `<h2 id="omWarnH">Teendők <b>${WARN.n}</b></h2><ul>${l.slice(0, wAll ? 100 : 4).map(w => `<li${w.act === "ell" ? ` class="is-red"` : ""}><button type="button" class="om-warn__t" ${w.act === "ell" ? "data-ell" : `data-open="${esc(w.no)}"`}><b>${esc(w.text)}</b><small>${esc([w.name, w.src === "BrickLink" ? "BrickLink " + w.no.slice(3) : w.no, w.total ? money(w.total, w.cur) : ""].filter(Boolean).join(" · "))}</small></button>
       <button type="button" class="om-b${w.act === "open" || w.act === "call" ? "" : " om-b--g"}" data-wact="${esc(w.act)}" data-no="${esc(w.no)}">${ACT[w.act]}</button></li>`).join("")}</ul>` + (l.length > 4 ? `<button type="button" class="om-more" data-wall>${wAll ? "Kevesebb" : `Mind a ${WARN.n} teendő`}</button>` : "");
   }
 
@@ -169,11 +169,14 @@
     const where = !letter && o.kind !== "home" ? "" : [o.name, o.dstreet || o.addr, o.dstreet ? `${o.dzip} ${o.dcity}` : ""].filter(Boolean).join("\n");
     if (o.carrier === "foxpost" && o.track && HU.indexOf(o.status) < 4) acts.push(b("pdf", "Címke letöltése"), b("labeldel", "Csomag törlése"));
     if (o.src === "BrickLink") acts.push(`<a class="om-b" href="https://www.bricklink.com/orderDetail.asp?ID=${encodeURIComponent(o.ext)}" target="_blank" rel="noopener">BrickLink ↗</a>`);
+    if (o.warranty) acts.push(b("warr", "Jótállási jegy"));
     if (!off) acts.push(b("cancel", "Lemondva", "om-b--r"));
     dlg("#omOrder", head("omOrderH", esc(o.name || "Név nélkül"), `<p>${pill(o.status)} <span>${esc(o.no)}</span> <span>${esc(o.src)} · ${esc(day(o.date))}</span></p>`) + `<div class="om-body">
       ${o.blNow ? `<p class="om-ban">A BrickLinken közben: <b>${esc(o.blNow)}</b>. Itt kézzel állítottad be az állapotot. <button type="button" data-follow="status">Átveszem</button></p>` : ""}
       ${o.anon ? `<p class="om-ban">Ennek a rendelésnek a személyes adatait töröltük (${esc(day(o.anon))}).</p>` : ""}
       ${o.test ? `<p class="om-ban"><b>Próbarendelés.</b> Nem valódi vásárlás, ne add fel.</p>` : ""}
+      ${o.withdrawals.filter(w => w.state === "nyitott").map(w => `<div class="om-ban om-ban--bad"><b>A vevő elállt (${esc(dt(w.at))})</b><p>${HU.indexOf(o.status) < 4 ? "Még ne add fel. " : ""}Visszatérítés eddig: ${esc(day(w.refundBy))}</p><button type="button" data-ell>Megnézem</button></div>`).join("")}
+      ${o.warranty === "jegy" ? `<p class="om-ban"><b>Jótállási jegy kell</b> (100 000 Ft feletti új szett). A feladásról és az átvételről szóló levélhez magától csatoljuk.</p>` : ""}
       ${o.payIssue ? `<div class="om-ban om-ban--bad"><b>Fizetési gond</b>${o.payIssue.split("\n").map(x => `<p>${esc(x)}</p>`).join("")}<button type="button" data-act="issue">Elintéztem</button></div>` : ""}
       ${off || personal(o) ? "" : `<ol class="om-steps">${(letter ? STEPS.slice(0, 3) : STEPS).map((s, i) => `<li class="${i < st ? "is-done" : i === st ? "is-cur" : ""}"${i === st ? ` aria-current="step"` : ""}><i>${i < st ? "✓" : i + 1}</i>${s}</li>`).join("")}</ol>`}
       ${n ? `<button type="button" class="btn btn--gold om-next" data-act="${n[0]}">${n[1]}</button>` : ""}
@@ -205,6 +208,7 @@
     label: () => label(O), drop: () => drop(O), mail: () => mail(O),
     pdf: b => busy(b, "Letöltöm…", async () => save64((await api("labelPdf", { no: O.no })).pdf, O.track)),
     labeldel: () => ask("Törlöd a csomagot a Foxpostnál?", `<p>A ${esc(O.track)} csomag és a címkéje érvénytelen lesz. A rendelés megmarad.</p>`, "Csomag törlése", b => run(b, "labelCancel", {}, "A csomag törölve."), "r"),
+    warr: b => busy(b, "Készül…", async () => save64((await api("warranty", { no: O.no })).pdf, O.no, "jotallasi-jegy")),
     msgs: b => busy(b, "Betöltés…", async () => { const m = (await api("messages", { no: O.no })).messages; $("#omMsgs").innerHTML = `<h3>A vevő üzenetei</h3>` + (m.length ? m.map(x => `<div class="om-msg"><small>${esc(x.from)} · ${esc(dt(x.at))}</small><b>${esc(x.subject)}</b><p class="om-pre">${esc(x.body)}</p></div>`).join("") : `<p class="om-mut">Nincs üzenet.</p>`); }),
     gdprout: b => busy(b, "Összegyűjtöm…", async () => { const r = await api("subjectExport", { no: O.no }); saveFile(new Blob([JSON.stringify(r.data, null, 2)], { type: "application/json" }), `vevo-adatai-${O.no}.json`); toast(`${r.count} rendelés adatai letöltve.`); }),
     gdprdel: b => busy(b, "Megnézem…", async () => { const r = await api("subjectErase", { no: O.no }); ask("Törlöd a vevő adatait?", `<p>${r.count} rendelésből tűnik el a név, az elérhetőség, a cím, a megjegyzés és a csomagkövetés. Ezt nem lehet visszavonni.</p><p>Az összegek és a tételek megmaradnak. A számlát, a leveleket, a BrickLinket és a Foxpostot ez nem érinti.</p>`, "Végleges törlés", x => run(x, "subjectErase", { confirm: true }, "A vevő adatai törölve."), "r"); })
@@ -215,7 +219,7 @@
     f.onsubmit = async e => { e.preventDefault(); const r = await fn(f.querySelector("[type=submit]"), f); if (r) d.close(); }; return f;
   }
   const saveFile = (blob, name) => { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60e3); };
-  const save64 = (b, code) => saveFile(new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))], { type: "application/pdf" }), `foxpost-${code}.pdf`);
+  const save64 = (b, code, pre = "foxpost") => saveFile(new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))], { type: "application/pdf" }), `${pre}-${code}.pdf`);
 
   // ---------- csomagautomata-választó ----------
   const picker = (id, name, lbl = "Csomagautomata", x = "") => `<div class="om-pick" data-pick><label class="om-f">${lbl}<input type="text" name="aptQ" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="Név, város vagy cím" value="${esc(name)}"${x}></label><input type="hidden" name="apt" value="${esc(id)}"><ul role="listbox" hidden></ul></div>`;
@@ -377,6 +381,19 @@
     const l = (await api("wants")).wants, by = {}; l.forEach(x => { const k = x.kind === "figuralista" ? "" : x.no; if (k) by[k] = (by[k] || 0) + x.qty; }); const K = { "előrendelés": "Előrendelés", "értesítés": "Szólj, ha megérkezik", figuralista: "Figuralista" };
     dlg("#omAsk", head("omAskH", "Amit a vevők kérnek") + `<div class="om-body">${l.length ? `<p class="om-mut">Ha a termék újra készleten van, a rendszer magától ír nekik egyszer.</p>${l.map(x => `<section class="om-card"><h3>${esc(K[x.kind] || x.kind)}${x.qty > 1 ? ` · ${x.qty} db` : ""}</h3><p class="om-pre"><b>${esc((x.no ? short(x.no) + " " : "") + x.item)}</b>${x.no && by[x.no] > x.qty ? ` <small>(összesen ${by[x.no]} db kell)</small>` : ""}</p><p>${esc(x.name)} · <a href="mailto:${esc(x.email)}">${esc(x.email)}</a>${x.phone ? ` · ${esc(x.phone)}` : ""}</p>${x.note ? `<p class="om-pre">${esc(x.note)}</p>` : ""}<p class="om-mut">${esc(dt(x.at))}</p></section>`).join("")}` : `<p>Most nincs várakozó kérés.</p>`}</div>`);
   }
+  /** Elállások: a program csak nyilvántart, a pénzt te küldöd vissza. */
+  function ellDraw(l) {
+    const d = dlg("#omAsk", head("omAskH", "Elállások") + `<div class="om-body">${l.length ? l.map(x => { const o = x.state === "nyitott", late = new Date(x.refundBy) < Date.now(), s = (k, t, c = "") => `<button type="button" class="om-b ${c}" data-ellset="${k}" data-id="${esc(x.id)}">${t}</button>`; return `<section class="om-card"><h3>${esc(x.name)} <small>${esc(x.id)}</small></h3>
+      ${o ? `<p class="om-ban om-ban--bad"><b>Visszatérítés eddig: ${esc(day(x.refundBy))}${late ? " (lejárt)" : ""}</b><br>${x.goodsAt ? `Az áru visszaért: ${esc(day(x.goodsAt))}.` : "Addig visszatarthatod, amíg az áru vissza nem ér, vagy a vevő nem igazolja, hogy feladta."}</p>` : `<p><b>${esc(x.closed)}</b>${x.refundAt ? ` · ${esc(day(x.refundAt))}` : ""}</p>`}
+      <dl><div><dt>Beérkezett</dt><dd>${esc(dt(x.at))}</dd></div><div><dt>Rendelés</dt><dd>${esc(x.contract)}${x.no ? ` <button type="button" class="om-more" data-open="${esc(x.no)}">Megnyitás</button>` : ""}</dd></div><div><dt>Termékek</dt><dd class="om-pre">${esc(x.items || "a teljes rendelés")}</dd></div><div><dt>E-mail</dt><dd><a href="mailto:${esc(x.email)}">${esc(x.email)}</a></dd></div>${x.note ? `<div><dt>Megjegyzés</dt><dd class="om-pre">${esc(x.note)}</dd></div>` : ""}<div><dt>Igazolás</dt><dd>${x.sentAt ? "Elküldve: " + esc(dt(x.sentAt)) : "<b>Még nem ment el</b>"}</dd></div></dl>
+      <p class="${x.bad ? "om-ban" : "om-mut"}">${esc(x.match)}</p>
+      <div class="om-acts">${o ? (x.goodsAt ? "" : s("goods", "Az áru visszaért")) + s("refund", "Visszatérítettem", "om-b--g") + (x.sentAt ? "" : s("mail", "Igazolás küldése")) + s("close", "Lezárás visszatérítés nélkül", "om-b--r") : s("reopen", "Újranyitás")}</div></section>`; }).join("") : `<p>Még nem érkezett elállás.</p>`}<p class="om-mut">A pénzt a Stripe oldalán vagy utalással küldd vissza. Itt csak bejelölöd. Visszatérítés nélkül csak akkor zárd le, ha az elállás jogilag nem érvényes, és ezt megírtad a vevőnek.</p></div>`); return d;
+  }
+  async function ell() { ellDraw((await api("withdrawals")).list); }
+  function ellSet(b, id, to) {
+    if (to === "close" && !confirm("Biztosan lezárod visszatérítés nélkül?") || to === "refund" && !confirm("Tényleg visszaküldted már a pénzt?")) return;
+    return busy(b, "Mentés…", async () => { ellDraw((await api("withdrawalSet", { id, to })).list); toast(to === "mail" ? "Az igazolás elment." : "Elmentve."); reload(); });
+  }
   async function retention() {
     const r = (await api("retention")).retention;
     ask("Lejárt adatmegőrzési idő", r.waiting ? `<p>${r.waiting} rendelésnél járt le a megőrzési idő. A törlés végleges, az összegek és a tételek megmaradnak.</p><ul class="om-miss">${r.list.map(x => `<li>${esc(x.no)}: ${esc(x.what)} <small>(${esc(day(x.due))})</small></li>`).join("")}</ul>` : `<p>Nincs törölni való.</p>`, r.waiting ? "Végleges törlés" : "Rendben", b => r.waiting ? busy(b, "Törlöm…", async () => { const x = (await api("retentionRun")).retention; toast(x.done + " rendelés rendezve."); reload(); return x; }) : true, r.waiting ? "r" : "");
@@ -389,6 +406,7 @@
   async function click(e) {
     const t = e.target, b = t.closest("button,a"); if (t.tagName === "DIALOG") { if (t.id === "omForm" && DIRTY && !confirm("Elveted, amit beírtál?")) return; return t.close(); } if (!b || b.disabled) return; const d = b.dataset;
     if ("close" in d) { const g = b.closest("dialog"); if (g.id === "omForm" && DIRTY && !confirm("Elveted, amit beírtál?")) return; DIRTY = false; return g.close(); }
+    if ("ell" in d || d.wact === "ell") return busy(b, "", ell); if (d.ellset) return ellSet(b, d.id, d.ellset);
     if (d.wact) { const no = d.no; if (d.wact === "open" || d.wact === "call") return open(no);
       return busy(b, "…", async () => { if (d.wact === "paid" || d.wact === "handed") { await api(d.wact === "paid" ? "paid" : "status", { no, to: "Átvéve" }); toast(d.wact === "paid" ? "Kifizetve." : "Átadva."); return reload(); } if (d.wact === "accept") { await api("accept", { no }); toast("Elfogadva, a levél elment."); return reload(); } if (d.wact === "follow") { await api("follow", { no, field: "status" }); return reload(); } show((await api("order", { no })).order); d.wact === "label" ? label(O) : drop(O); }); }
     if (d.open) return open(d.open); if ("new" in d) return form(); if (d.act) return act[d.act](b);

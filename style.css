@@ -292,6 +292,7 @@ h2{font-size:clamp(30px,4vw,44px);color:var(--green)}
 .doc__toc a,.doc__body a{color:var(--green);font-weight:600;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:3px}
 .doc__body{line-height:1.65;font-size:16px}
 .doc__body h2{font-size:24px;color:var(--green);margin:34px 0 10px;scroll-margin-top:90px}
+.doc__body h3{font-size:18px;color:var(--green);margin:22px 0 8px;scroll-margin-top:90px}
 .doc__body ul,.doc__body ol{padding-left:22px}
 .doc__body li{margin:6px 0}
 .doc__lead{font-size:17px}
@@ -712,6 +713,7 @@ a.pd-fig:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 
 /* a Rendelés menüpont (csomagkövetés) keskeny kijelzőn is látszik */
 .nav a.is-current{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 @media (max-width:560px){.nav{gap:10px}.nav a{font-size:14px}.top__in{gap:9px}}
+@media (max-width:350px){.top__in:has(.lang) .inv-btn{display:none}}
 @media (max-width:430px){.top__in:has(.cart-btn) .inv-btn{display:none}}   /* a kosár mellett már nem férne el; a láblécben ott van */
 
 /* ---------- belépő doboz (befektetoknek.html, csomagok.html) ---------- */
@@ -767,3 +769,17 @@ a.pd-fig:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 
 .fk__o{list-style:none;margin:0 0 18px;padding:0}.fk__o li{padding:14px 0;border-bottom:1px solid var(--line);display:grid;gap:6px}.fk__o li>div{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.fk__o p{margin:0;overflow-wrap:anywhere}.fk__o small{color:var(--muted)}.fk__o a{margin-left:auto;color:var(--green);font-weight:700}
 .fk__d{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}.fk__d summary{cursor:pointer;font-weight:700;color:var(--green)}
 .notify__two{display:grid;grid-template-columns:110px 1fr;gap:12px}
+
+/* ---------- elállás, jogszabályi szavatosság ---------- */
+.foot__rights a{font-weight:700}
+.pd-law{margin:0;font-size:14.5px}.pd-buy+.pd-law{margin-top:16px}.pd-law a,.order__ell a{color:inherit;font-weight:600;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:3px}
+.order__ell{margin:18px 0 0}
+.ell{max-width:640px}.ell .co-card{display:grid;gap:14px}.ell .co-card>*,.ell form>*{margin:0}.ell form{display:grid;gap:14px}.ell .co-f small{font-weight:400;color:var(--muted)}.ell .btn{justify-self:start}
+.ell__txt{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 var(--body);background:#f6f3e6;border-radius:10px;padding:14px 16px}
+.ell__btns{display:flex;flex-wrap:wrap;gap:10px}
+.ell__l{border:0;background:none;padding:8px 2px;font:600 15px var(--body);color:var(--green);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.szav__kep{max-width:896px;overflow:auto;border:1.5px solid var(--line);background:#fff}.szav__kep img{display:block;width:100%;height:auto;cursor:zoom-in}
+.szav__kep.is-big{max-height:85vh}.szav__kep.is-big img{width:896px;max-width:none;cursor:zoom-out}
+@media (min-width:900px){.szav__kep.is-big img{width:1344px}}
+.szav__link{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}.szav__link a{color:var(--green);font-weight:600;text-underline-offset:3px}
+.szav details{max-width:896px;box-sizing:border-box}.szav summary{cursor:pointer;font-weight:700;color:var(--green)}
