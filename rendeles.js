@@ -54,6 +54,13 @@
     const f = await r.json(), key = await crypto.subtle.importKey("raw", raw.slice(0, 32), "AES-GCM", false, ["decrypt"]);
     return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(f.iv) }, key, b64(f.ct))));
   }
+  // ami a közzétett fájlok között nincs meg (pl. webshoprendelés), azt a rendelésfogadótól kérdezzük; az csak az állapotot adja vissza, nevet, címet, tételt nem
+  async function ask(n) {
+    if (!window.MFShop) return null;
+    await MFShop.ready; const u = MFShop.endpoint(); if (!u) return null;
+    const r = await (await fetch(u, { method: "POST", body: JSON.stringify({ type: "track", no: n, lang: I.lang() }) })).json();
+    if (!r.ok) throw new Error("track"); return r.found ? r.d : null;
+  }
   let hit = null, note = null, seq = 0;   // hit: { n: a beírt szám, d: a fájl tartalma }
   const drawNote = () => { $("trkNote").hidden = !note; $("trkNote").innerHTML = note ? (note === "nf" ? `<b>${T("trk.nf")}</b> ${T("trk.nfD")}` : T("trk." + note)) : ""; };
   async function search(v, scroll) {
@@ -61,7 +68,7 @@
     if (!window.crypto || !crypto.subtle) { note = "old"; return drawNote(); }
     stopAuto(); note = "busy"; drawNote(); $("trkGo").disabled = true;
     let d = null;
-    try { d = n.length >= 5 && n.length <= 40 ? await lookup(n) : null; note = d ? null : "nf"; }
+    try { d = n.length >= 5 && n.length <= 40 ? await lookup(n) || await ask(n) : null; note = d ? null : "nf"; }
     catch { note = "err"; }
     if (my !== seq) return;
     $("trkGo").disabled = false;
