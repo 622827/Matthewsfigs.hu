@@ -731,6 +731,16 @@ function beallitas() {
   var R = megorzes_(); out.push('• Megőrzés: ' + R.ev + ' év a lezárás után, csomagkövetés ' + R.csomagEv + ' év. A törlés ' + (R.auto ? 'magától megy.' : 'most csak listát készít (RETENTION_AUTO = true kapcsolja be).'));
   var s = out.join('\n'); console.log(s); return s;
 }
+/** Kapcsolatpróba a szerkesztőből: a kulcsokat elfogadják-e. Csak lekérdez, semmit nem módosít; kulcs és vevői adat nem kerül a naplóba. */
+function kapcsolatProba() {
+  var out = [], f = function (nev, ok, hiba) { out.push((ok ? '✓ ' : '✗ ') + nev + (ok ? ': rendben' : ': ' + (hiba || 'nem jó'))); };
+  var b = bl_('GET', '/orders', { direction: 'in', filed: 'false' }); f('BrickLink, rendelések', b.ok, b.error);
+  b = bl_('GET', '/inventories', { status: 'S' }); f('BrickLink, készlet', b.ok, b.error);
+  var x = fox_('GET', '/tracking/CLFOX000000000000'); f('Foxpost', x.code === 200 || x.code === 404 || x.code === 400, x.error);
+  ['/checkout/sessions', '/payment_intents', '/charges'].forEach(function (p) { var s = stripe_('GET', p, { limit: 1 }); f('Stripe ' + p, s.ok, s.error || 'hiányzó jog?'); });
+  f('Levél feladója', levelFelado_().ok, 'a feladó cím nincs megerősítve a Gmailben');
+  var t = out.join('\n'); console.log(t); return t;
+}
 /** Időzítő: BrickLink-rendelések, függőben lévő készletmozgások, Foxpost-csomagok. */
 function felorankent() {
   [varoEllenor_, function () { blSzinkron_(150e3); }, function () { keszletFuttat_(null, 40e3); }, function () { fxMind_(80e3); }].forEach(function (f, i) { try { f(); } catch (err) { hiba_('időzítő ' + i, err); } });
