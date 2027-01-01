@@ -327,5 +327,8 @@ window.MFGoogle = (() => {
     refresh().catch(e => { if (here()) { signOut(); gate(text(e)); } });
   }
 
-  return { enabled, mails: !!MAIL_URL, button, wire, mail, name, myKeys, status, ask, leave, signOut, forget, mountAdmin };
+  // friss igazolás a belépett fiókról a rendeléskezelőnek (a szerver a Google-nél ellenőrzi); null, ha nincs belépve
+  const idToken = () => fb && fb.auth.currentUser ? slow(fb.auth.currentUser.getIdToken()) : Promise.resolve(null);
+
+  return { enabled, mails: !!MAIL_URL, button, wire, mail, name, idToken, myKeys, status, ask, leave, signOut, forget, mountAdmin };
 })();

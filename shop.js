@@ -418,6 +418,9 @@
   }
   function fixCart() { const c = cart(); for (const l of lines()) { if (!l.qty) delete c[l.no]; else c[l.no] = l.qty; } saveCart(c); renderCart(); }
 
+  // egy megrendelés azonosítója: ha a válasz elvész és újra elküldi ugyanazt, a szerver a már felvett rendelést adja vissza
+  let RID = null, RIDS = "";
+  const rid = s => { if (s !== RIDS) { RIDS = s; RID = window.crypto?.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12); } return RID; };
   async function submit() {
     const btn = document.getElementById("coOrder"), err = document.getElementById("coErr");
     const tt = totals(form);
@@ -432,6 +435,7 @@
       note: form.note || "", totals: { sub: tt.sub, ship: tt.ship, cod: tt.cod, total: tt.total },
       accepted: { aszf: true, privacy: true, at: new Date().toISOString() }
     };
+    const { accepted, marketing, ...what } = payload; payload.rid = rid(JSON.stringify(what));
     if (!CFG.endpoint || preview()) { done(null, true); return; }
     btn.disabled = true; btn.textContent = t("sending"); err.hidden = true;
     try {
