@@ -1,7 +1,7 @@
 {
  "_info": "Webshop-beállítások, leírás: docs/webshop-beallitas.md. A bolt csak akkor nyit, ha open: true, és az Admin → Beállítások → Indulási ellenőrzés szerint minden készen áll. fee: díj Magyarországra forintban; countries: díj országonként, pl. {\"SK\": 3490}; ami null vagy hiányzik, az sehol nem választható. eta: mennyi idő alatt ér oda.",
  "open": false,
- "endpoint": "",
+ "endpoint": "https://script.google.com/macros/s/AKfycbxT0YLPTz9dQIjJPt3KOx44207oLU00_0x6zIKonv092m0MV3fXIbpx_rWKzFSOu9DBtg/exec",
  "shipping": {
   "foxpost": {"kind": "locker", "fee": 1490, "label_hu": "Foxpost csomagautomata", "label_en": "Foxpost parcel locker", "eta_hu": "általában 1–3 munkanap", "eta_en": "usually 1–3 working days"},
   "foxpost_hazhoz": {"kind": "home", "fee": null, "label_hu": "Foxpost házhozszállítás", "label_en": "Foxpost home delivery", "eta_hu": "általában 1–3 munkanap", "eta_en": "usually 1–3 working days"},
