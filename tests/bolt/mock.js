@@ -2,7 +2,7 @@
 const vm = require('vm'), fs = require('fs'), crypto = require('crypto'), path = require('path');
 const DIR = path.join(__dirname, '../../apps-script/');
 class World {
-  constructor(o = {}) { this.props = {}; this.cache = new Map(); this.mail = []; this.triggers = []; this.logs = []; this.lock = null; this.sheets = []; this.now = o.now || null; this.fetch = o.fetch; this.fetches = []; this.order = o.order || ['Code.gs', 'Fizetes.gs', 'Levelek.gs', 'Fiok.gs', 'Rendeleskezelo.gs', 'BrickLink.gs', 'Foxpost.gs']; this.kill = null; this.mailFail = false; this.offset = 0; }
+  constructor(o = {}) { this.props = {}; this.cache = new Map(); this.mail = []; this.triggers = []; this.logs = []; this.lock = null; this.sheets = []; this.now = o.now || null; this.fetch = o.fetch; this.fetches = []; this.order = o.order || ['Code.gs', 'Fizetes.gs', 'Levelek.gs', 'Fiok.gs', 'Elallas.gs', 'Rendeleskezelo.gs', 'BrickLink.gs', 'Foxpost.gs']; this.kill = null; this.mailFail = false; this.offset = 0; }
   time() { return Date.now() + this.offset; }
   run(fn, ...args) {
     const W = this, self = { exec: Symbol('exec') };

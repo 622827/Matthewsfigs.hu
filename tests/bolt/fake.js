@@ -18,7 +18,7 @@ class Fake {
   handler() { return (url, opt, W) => this.handle(url, opt, W); }
   handle(url, opt, W) {
     const m = (opt.method || 'get').toUpperCase();
-    if (url.startsWith('https://matthewsfigs.hu/')) { const p = new URL(url).pathname; return p === '/data/shop.json' ? { body: this.shop } : p === '/data/inventory.json' ? { body: this.inv } : { body: '<h1>ÁSZF</h1>' + this.legal + '</article>' }; }
+    if (url.startsWith('https://matthewsfigs.hu/')) { const p = new URL(url).pathname; return p === '/data/shop.json' ? { body: this.shop } : p === '/data/inventory.json' ? { body: this.inv } : p.startsWith('/assets/') ? { type: 'image/jpeg', body: fs.readFileSync(REPO + p.slice(1)) } : { body: '<h1>ÁSZF</h1>' + this.legal + '</article>' }; }
     if (url.startsWith('https://api.bricklink.com/api/store/v1')) {
       this.calls.push(m + ' ' + url.slice(38)); if (this.blDown) return { throw: 'Address unavailable' };
       if (!this.sig(m, url, opt.headers.Authorization)) { this.badSig++; return { body: { meta: { code: 401, message: 'BAD_OAUTH_REQUEST', description: 'SIGNATURE_INVALID' } } }; }

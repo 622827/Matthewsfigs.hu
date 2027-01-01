@@ -9,7 +9,7 @@ Kulcsot, bankszámlaszámot és vevői adatot soha ne írd fájlba vagy csevegé
 ## 1. Táblázat és program (egyszer)
 
 1. Az eladó Google-fiókjában hozz létre egy új táblázatot, például „MF rendelések” néven. Ne oszd meg: vevői adat lesz benne.
-2. **Bővítmények → Apps Script**. Hozz létre hét szkriptfájlt, és másold beléjük az `apps-script/` mappa tartalmát: `Code`, `Rendeleskezelo`, `Fizetes`, `Levelek`, `Fiok`, `BrickLink`, `Foxpost`.
+2. **Bővítmények → Apps Script**. Hozz létre nyolc szkriptfájlt, és másold beléjük az `apps-script/` mappa tartalmát: `Code`, `Rendeleskezelo`, `Fizetes`, `Levelek`, `Fiok`, `Elallas`, `BrickLink`, `Foxpost`.
 3. **Projektbeállítások**: kapcsold be az „appsscript.json megjelenítése” beállítást, és másold be az `appsscript.json` tartalmát is.
 4. **Projektbeállítások → Szkripttulajdonságok**: vedd fel az alábbiakat.
 5. Válaszd ki a `beallitas` függvényt, és nyomd meg a **Futtatás** gombot. Engedélyezd a hozzáférést. A napló kiírja, mi van kész, és mi hiányzik. Bármikor újra futtatható.
@@ -103,7 +103,17 @@ Feladáskor a postai levélhez az Admin a másolható címet adja. Ajánlott lev
 - **Előrendelés** és **Szólj, ha megérkezik**: **Rendelések → Előrendelések**. Nincs előleg, és senkit nem köt. Ha a termék újra készleten van, a rendszer egyszer magától ír.
 - **Törzsvásárló**: akinek van kifizetett és átvett rendelése. Kézzel is állítható a rendelésben, a vevő adatainál.
 
-## 7. Próba, aztán nyitás
+## 7. Elállás, szavatosság, jótállás
+
+- **Elállás**: minden oldal alján ott az „Elállás a szerződéstől” hivatkozás, belépés nélkül. Zárt boltnál is működik, amint a `data/shop.json` fájlban van `endpoint`. Addig az oldal kész e-mailt ad a vevőnek. Ez a funkció 2026. június 19. óta kötelező, ne vedd le.
+- Ha elállás érkezik, levelet kapsz, és az Admin piros teendőt mutat a 14 napos határidővel. A lista: **Rendelések → Elállások**. A vevő magától kap igazolást a nyilatkozat tartalmával és időpontjával.
+- **A pénzt te küldöd vissza**, a Stripe oldalán vagy utalással, utána jelöld be: **Visszatérítettem**. Addig várhatsz, amíg az áru vissza nem ér, vagy a vevő nem igazolja a feladást.
+- Ha a rendelés nem található, vagy más e-mail-cím szerepel benne, az Admin kiírja. Ilyenkor előbb egyeztess a vevővel.
+- Egy címre naponta 3, ismeretlen címekre összesen 30 igazolás megy ki magától, hogy ne lehessen vele levélbombázni. A nyilatkozat akkor is megmarad, és az Admin jelzi, ha az igazolás még nem ment el.
+- **Uniós tájékoztató**: `assets/szavatossag-hu.jpg` és `-en.jpg`. Ezeket nem szabad átméretezni, vágni vagy átszínezni. A visszaigazoló levélhez csatoljuk.
+- **Jótállási jegy**: 100 000 Ft feletti új, bontatlan szettnél a feladásról (személyes átvételnél az átvehetőségről) és az átvételről szóló levélhez magától csatoljuk. Az Adminban a **Jótállási jegy** gombbal letölthető, 10 000 Ft-tól. Csak forintos rendelésnél működik: eurós BrickLink-rendelésnél kézzel kell kiállítani.
+
+## 8. Próba, aztán nyitás
 
 1. Tegyél be **tesztkulcsot** (`rk_test_…`) a `STRIPE_KEY` helyére, és adj meg egy `PROBA_KOD` értéket. Maradjon próbaüzem (`DRY_RUN` = `true`) és `"open": false`.
 2. Nyisd meg: `kosar.html#proba=A-KÓDOD`. Az oldal kiírja, hogy teszt. Rendelj, és fizess a Stripe tesztkártyájával (4242 4242 4242 4242). **A levelek valódiak, ezért a saját címedet add meg.**
@@ -113,7 +123,7 @@ Feladáskor a postai levélhez az Admin a másolható címet adja. Ajánlott lev
 6. Ha minden kész, a `data/shop.json` fájlban `"open": true`. **Dátumra magától semmi nem nyílik ki.** Ha egy szükséges adat hiányzik, a bolt nyitott állapotban sem fogad rendelést.
 7. Bezárás bármikor: `"open": false`.
 
-## 8. Így működik
+## 9. Így működik
 
 - **Kosár**: a darab 20 percig félre van téve, de csak a webshopban. A BrickLinken ekkor még megvehető.
 - **Megrendelés**: a darab a webshopban foglalt marad a fizetésig. Fizetés előtt a program újra megnézi az élő BrickLink-készletet.
@@ -129,11 +139,11 @@ Feladáskor a postai levélhez az Admin a másolható címet adja. Ajánlott lev
 - **Számla**: a program nem állít ki számlát, csak jelzi, hogy **Számla kiállítandó**, amíg be nem írod a számlaszámot.
 - **Védelem a hamis rendelések ellen**: vevőnként 3, egy nap alatt összesen 30 kifizetetlen rendelés lehet nyitva. Ha betelik, levelet kapsz.
 
-## 9. Korábbi BrickLink-rendelések
+## 10. Korábbi BrickLink-rendelések
 
 Maguktól nem jönnek be. Ha jogilag rendben van, add meg az `IMPORT_FROM` tulajdonságot (például `2022-01-01`). A megőrzési időnél (5 év) régebbi rendelés ekkor sem kerül be.
 
-## 10. Adatmegőrzés
+## 11. Adatmegőrzés
 
 - `RETENTION_YEARS` (5): ennyi évvel a lezárás után törlődnek a személyes adatok. Az összeg és a tételek megmaradnak.
 - `TRACK_RETENTION_YEARS` (1): ennyi év után törlődik a csomagszám és a csomag útja.
