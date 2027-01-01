@@ -699,14 +699,14 @@ function csomagLista_() {
 
 // ---------- beállítás ----------
 /** ELADO_*: aki szerződik a vevővel (levelek, visszaigazolás, fizetés; ő az adatkezelő). LEBONYOLITO_*: aki csomagol és felad, az ő Foxpost-fiókjával (adatfeldolgozó). */
-const KELL = [['ELADO_NEV', 'az eladó hivatalos neve'], ['ELADO_CIM', 'az eladó székhelye'], ['ELADO_NYILV', 'az eladó nyilvántartási száma'], ['ELADO_ADOSZAM', 'az eladó adószáma'],
+const KELL = [['ELADO_NEV', 'az eladó hivatalos neve'], ['ELADO_CIM', 'az eladó székhelye'], ['VISSZA_CIM', 'a postai visszaküldés teljes címe, emelettel és ajtóval'], ['ELADO_NYILV', 'az eladó nyilvántartási száma'], ['ELADO_ADOSZAM', 'az eladó adószáma'],
   ['ELADO_EMAIL', 'az eladó e-mail-címe (erre válaszolnak a vevők)'], ['ELADO_TEL', 'az eladó telefonszáma'],
   ['LEBONYOLITO_NEV', 'aki a csomagokat feladja, és akié a Foxpost-fiók (ha ugyanaz, írd be újra az eladó nevét)'], ['BANK_ACCOUNT', 'az eladó bankszámlaszáma az átutaláshoz'], ['BANK_NAME', 'a bank neve'], ['STRIPE_KEY', 'korlátozott Stripe-kulcs (rk_live_…) a bankkártyás fizetéshez'],
   ['OWNER_EMAIL', 'ide jön az értesítés az új rendelésekről (rendeles@matthewsfigs.hu)'], ['GO_LIVE', 'az induló nap, pl. 2027-01-05: az ettől leadott BrickLink-rendelések jönnek be'],
   ['BL_CONSUMER_KEY', 'BrickLink: Consumer Key'], ['BL_CONSUMER_SECRET', 'BrickLink: Consumer Secret'], ['BL_TOKEN', 'BrickLink: Token'], ['BL_TOKEN_SECRET', 'BrickLink: Token Secret'],
   ['FOXPOST_USER', 'Foxpost API-felhasználónév'], ['FOXPOST_PASS', 'Foxpost API-jelszó'], ['FOXPOST_APIKEY', 'Foxpost API-kulcs']];
 /** Enélkül a vevőnek semmilyen levél nem megy ki, és a pénztár nem fogad rendelést. */
-function eladoHiany_() { return KELL.slice(0, 7).map(function (k) { return k[0]; }).filter(function (k) { return !prop_(k); }); }
+function eladoHiany_() { return KELL.slice(0, 8).map(function (k) { return k[0]; }).filter(function (k) { return !prop_(k); }); }
 function hianyzo_() { return KELL.map(function (k) { return k[0]; }).filter(function (k) { return !prop_(k); }).concat(userek_().length || googleUser_() ? [] : ['ADMIN_USER_1']); }
 /** Ezt futtasd a szerkesztőből. Többször is nyugodtan futtatható: meglévő adatot nem töröl. */
 function beallitas() {

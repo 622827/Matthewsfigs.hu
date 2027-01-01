@@ -22,6 +22,7 @@ Ha később változik a kód: **Telepítések kezelése → Szerkesztés → Új
 
 | Név | Mi ez? | Kell a nyitáshoz? |
 |---|---|---|
+| `VISSZA_CIM` | A postai visszaküldés teljes címe emelettel és ajtóval. Csak az elállást igazoló levélben látszik, a nyilvános oldalon nem. | igen |
 | `ELADO_NEV`, `ELADO_CIM`, `ELADO_NYILV`, `ELADO_ADOSZAM`, `ELADO_EMAIL`, `ELADO_TEL` | Az eladó hivatalos adatai, ugyanúgy, ahogy az impresszumban vannak. | igen |
 | `LEBONYOLITO_NEV` | The Financial Company Kft. | igen |
 | `BL_CONSUMER_KEY`, `BL_CONSUMER_SECRET`, `BL_TOKEN`, `BL_TOKEN_SECRET` | A négy BrickLink-kulcs. Ezekkel foglaljuk le a készletet. | igen |

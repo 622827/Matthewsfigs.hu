@@ -3,7 +3,7 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
 const H = 3600e3, out = process.argv[2];
 function world(x = {}) {
   const F = new Fake(), W = new World({ fetch: F.handler() }); F.noImg = true;   // a távoli képcímeket mutatja, így a minta bárhol megnyitható
-  W.props = props({ ELADO_NEV: 'Csikós Máté egyéni vállalkozó', ELADO_CIM: '1093 Budapest, Lónyay utca 7. 2. em. 54.', ELADO_NYILV: '58315839', ELADO_ADOSZAM: '45731484-1-43', ELADO_EMAIL: 'rendeles@matthewsfigs.hu', ELADO_TEL: '+36 20 313 3292', LEBONYOLITO_NEV: 'The Financial Company Kft.', BANK_ACCOUNT: '(itt lesz a számlaszám)', BANK_NAME: '', ...x }); W.run('beallitas'); W.offset = 0;
+  W.props = props({ ELADO_NEV: 'Csikós Máté egyéni vállalkozó', ELADO_CIM: '1093 Budapest, Lónyay utca 7. 2. em. 54.', VISSZA_CIM: '1111 Budapest, Bartók Béla út 10–12.', ELADO_NYILV: '58315839', ELADO_ADOSZAM: '45731484-1-43', ELADO_EMAIL: 'rendeles@matthewsfigs.hu', ELADO_TEL: '+36 20 313 3292', LEBONYOLITO_NEV: 'The Financial Company Kft.', BANK_ACCOUNT: '(itt lesz a számlaszám)', BANK_NAME: '', ...x }); W.run('beallitas'); W.offset = 0;
   F.inv.items.forEach(i => { if (!i.preorder) i.qty += 50; });
   F.inv.items.forEach(i => { if (!i.preorder) (i.lots || [i.id]).forEach(l => F.lots.set(String(l), { inventory_id: l, item: { no: i.no, type: i.type }, quantity: i.qty, is_retain: false, is_stock_room: false })); }); return { F, W };
 }
