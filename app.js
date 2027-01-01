@@ -802,7 +802,7 @@
           <span class="pd-fig__no">${esc(o.no)}</span>
           <b class="pd-fig__name">${esc(o.name.split(" - ")[0])}</b>
           <img src="${img}" alt="${esc(o.name)}" loading="lazy">
-          <span class="pd-fig__foot">${o.preorder ? `<span class="pd-fig__tag">${hu ? "Előrendelhető" : "Pre-order"}</span>` : `<span class="pd-fig__tags"><span class="pd-fig__tag is-in">${hu ? "Raktáron" : "In stock"}</span>${condLabel(o) ? `<span class="pd-fig__tag is-cond">${condLabel(o)}</span>` : ""}</span>`}
+          <span class="pd-fig__foot">${o.preorder ? `<span class="pd-fig__tag">${hu ? "Előrendelhető" : "Pre-order"}</span>` : `<span class="pd-fig__tags"><span class="pd-fig__tag is-in">${hu ? "Készleten" : "In stock"}</span>${condLabel(o) ? `<span class="pd-fig__tag is-cond">${condLabel(o)}</span>` : ""}</span>`}
             ${!o.preorder ? `<span class="pd-fig__price">${money(o.price)}</span>` : ""}</span>
           ${btn}
         </a>`; }).join("")}</div></section>` : "";
@@ -842,7 +842,7 @@
           <span class="pd-fig__no">${esc(sno)}</span>
           <b class="pd-fig__name">${esc(nm)}</b>
           <img src="${img}" alt="${esc(nm)}" loading="lazy">
-          <span class="pd-fig__foot">${o && !o.preorder ? `<span class="pd-fig__tag is-in">${hu ? "Raktáron" : "In stock"}</span><span class="pd-fig__price">${money(o.price)}</span>`
+          <span class="pd-fig__foot">${o && !o.preorder ? `<span class="pd-fig__tag is-in">${hu ? "Készleten" : "In stock"}</span><span class="pd-fig__price">${money(o.price)}</span>`
             : o ? `<span class="pd-fig__tag">${hu ? "Előrendelhető" : "Pre-order"}</span>` : `<span class="pd-fig__tag">${hu ? "Nincs raktáron" : "Not in stock"}</span>`}</span>
           ${btn}
         </${tag}>`; }).join("")}<div class="pd-mosaic__nav" hidden><button type="button" data-pg="-1" aria-label="${hu ? "Előző" : "Previous"}">‹</button><span></span><button type="button" data-pg="1" aria-label="${hu ? "Következő" : "Next"}">›</button></div></div>

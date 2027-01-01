@@ -32,7 +32,7 @@
     return { list, endpoint: (shop && shop.endpoint) || "" };
   });
 
-  const status = o => o.price != null ? T(`Raktáron · ${ft(o.price)}`, `In stock · ${ft(o.price)}`)
+  const status = o => o.price != null ? T(`Készleten · ${ft(o.price)}`, `In stock · ${ft(o.price)}`)
     : T("Nincs raktáron – beszerezzük, árajánlatot adunk", "Not in stock – we'll source it and quote");
 
   let dlg, st;
