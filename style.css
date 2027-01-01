@@ -378,6 +378,9 @@ h2{font-size:clamp(30px,4vw,44px);color:var(--green)}
 .co-opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer}
 .co-opt span{flex:1}
 .co-opt:has(input:checked){border-color:var(--gold);background:#fffbe8}
+.co-opt small{display:block;font-size:13px;line-height:1.4;color:var(--muted);margin-top:2px}
+.co-opt input{flex:none}.co-opt.is-off{cursor:not-allowed;background:#f6f5ef}.co-opt.is-off span,.co-opt.is-off b{color:var(--muted)}
+.co-fields[hidden]{display:none}.co-fields--next{margin-top:12px}
 .co-check{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;cursor:pointer}
 .co-check input{margin-top:3px;width:18px;height:18px;flex:none}
 .co-check a{color:var(--green);font-weight:700}

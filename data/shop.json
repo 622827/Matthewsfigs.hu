@@ -1,17 +1,24 @@
 {
- "_info": "Webshop beállítások. open: true = élesben megy (addig csak ?shop=preview előnézettel látszik). endpoint: a Google Apps Script web app URL-je (docs/webshop-beallitas.md). Díjak forintban.",
+ "_info": "Webshop-beállítások, leírás: docs/webshop-beallitas.md. A bolt csak akkor nyit, ha open: true, és az Admin → Beállítások → Indulási ellenőrzés szerint minden készen áll. fee: díj forintban; null = még nincs ára, ezért sehol nem választható. pickup_address: ha itt megadod a személyes átvétel címét, nyilvános lesz; üresen csak a visszaigazoló levélben szerepel.",
  "open": false,
- "launch": "2027-01-05",
  "endpoint": "",
  "shipping": {
-  "foxpost": { "fee": 1490, "label_hu": "Foxpost csomagautomata", "label_en": "Foxpost parcel locker" },
-  "pickup": { "fee": 0, "label_hu": "Személyes átvétel – 1111 Budapest, Bartók Béla út 10–12. (előre egyeztetett időpontban)", "label_en": "Pickup – 1111 Budapest, Bartók Béla út 10–12 (by appointment)" }
+  "foxpost": { "kind": "locker", "fee": 1490, "label_hu": "Foxpost csomagautomata", "label_en": "Foxpost parcel locker" },
+  "foxpost_hazhoz": { "kind": "home", "fee": null, "label_hu": "Foxpost házhozszállítás", "label_en": "Foxpost home delivery" },
+  "posta_elsobbsegi": { "kind": "letter", "fee": null, "tracked": false, "label_hu": "Magyar Posta, sima elsőbbségi levél", "label_en": "Magyar Posta, ordinary priority letter" },
+  "posta_ajanlott": { "kind": "letter", "fee": null, "tracked": true, "label_hu": "Magyar Posta, ajánlott levél", "label_en": "Magyar Posta, registered letter" },
+  "pickup": { "kind": "pickup", "fee": 0, "label_hu": "Személyes átvétel – Budapest XI. kerület", "label_en": "Pickup – Budapest, 11th district" }
  },
+ "pickup_address": "",
+ "letter": { "types": ["MINIFIG"], "max_pcs": 4 },
+ "free_shipping_from": null,
  "cod_fee": 0,
+ "card_minutes": 60,
+ "transfer_days": 3,
  "payment": {
   "card": { "label_hu": "Bankkártya, Apple Pay, Google Pay (Stripe)", "label_en": "Card, Apple Pay, Google Pay (Stripe)" },
   "transfer": { "label_hu": "Banki átutalás", "label_en": "Bank transfer" },
-  "cod": { "label_hu": "Utánvét (csak törzsvásárlóknak, Foxpost-automatánál)", "label_en": "Cash on delivery (regular customers only, Foxpost locker)" },
+  "cod": { "label_hu": "Utánvét (csak törzsvásárlóknak)", "label_en": "Cash on delivery (regular customers only)" },
   "onsite": { "label_hu": "Készpénz vagy kártya átvételkor", "label_en": "Cash or card on pickup" }
  },
  "manufacturer": {

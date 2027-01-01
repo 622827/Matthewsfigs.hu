@@ -210,3 +210,8 @@ details.om-card:not([open]){gap:0}
 }
 @media (max-width:440px){ .om-2{grid-template-columns:1fr} .om-find{grid-template-columns:1fr 118px} }
 @media (prefers-reduced-motion:reduce){ .om-skel{animation:none} }
+
+/* fizetési gond, cím másolása, számla */
+.om-ban--bad{background:#fdecea;border-color:#a3261b;color:#7a1c14}.om-ban--bad p{margin:4px 0}
+.om-adr{font-style:normal;background:var(--cream);border-radius:10px;padding:10px 14px;margin:10px 0 8px}
+.om-inv .om-2{align-items:end}.om-inv .om-b{min-height:44px;justify-self:start}

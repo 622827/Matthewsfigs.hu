@@ -138,14 +138,15 @@
   function drawHit() {
     const { d, n } = hit, s = d.stage, h = d.history || [], order = d.kind === "order";
     const sent = isSent(d);
-    const k = sent ? "sent" : s === "back" ? "back_" : s;
+    const hd = h.some(x => /^HD/.test(x.s));   // házhozszállítás: nem automatába megy
+    const k = sent ? "sent" : s === "back" ? "back_" : s === "tolocker" && hd ? "transit" : s;
     const cur = sent ? 2 : { order: 0, packed: 1, label: 1, drop: 2, todepot: 3, depot: 3, tolocker: 3, transit: 3, locker: 4, done: 5 }[s] ?? (h.some(x => LOCKER.has(x.s)) ? 4 : 3), bad = s === "back" || s === "problem";
     // egymás utáni azonos lépésekből egy elég
     const hist = h.map(x => ({ g: hGroup(x.s), o: /^OVERTIME/.test(x.s), d: x.d })).filter((x, i, a) => !i || x.g !== a[i - 1].g);
     $("rkRes").innerHTML = `<p class="rk__no">${esc(T(order ? "trk.kOrder" : "trk.kParcel", { n }))}${order && d.parcel ? ` · ${esc(T("trk.tail", { n: d.parcel }))}` : ""}</p>`
       + `<h2>${T(s === "problem" && over(h) ? "trk.over" : "trk." + k)}</h2><p>${T(`trk.${k}D`)}</p>`
       + (h[0] ? `<p class="rk__when">${esc(fmt(h[0].d))} · ${esc(ago(h[0].d))}</p>` : "")
-      + (hist.length ? `<h3>${T("trk.hist")}</h3><ol class="rk__hist">${hist.map(x => `<li><time>${esc(fmt(x.d))}</time><span>${T(x.o ? "trk.over" : "trk.h." + x.g)}</span></li>`).join("")}</ol>` : "")
+      + (hist.length ? `<h3>${T("trk.hist")}</h3><ol class="rk__hist">${hist.map(x => `<li><time>${esc(fmt(x.d))}</time><span>${T(x.o ? "trk.over" : "trk.h." + (x.g === "tolocker" && hd ? "transit" : x.g))}</span></li>`).join("")}</ol>` : "")
       + `<div class="rk__links">${!order ? `<a class="btn btn--line" href="https://foxpost.hu/csomagkovetes?code=${encodeURIComponent(hit.no)}" target="_blank" rel="noopener noreferrer">${T("trk.fox")}</a>` : ""}<button class="btn btn--line" type="button" id="rkBack">${T("trk.back")}</button></div>`
       + (d.updated ? `<p class="rk__small">${esc(T("trk.upd", { t: ago(d.updated) }))}.${sent ? "" : " " + T("trk.updHint")}</p>` : "");
     $("rkLine").innerHTML = `<ol class="wh__steps" aria-label="${esc(T("trk.tl"))}"><s style="width:${Math.min(cur, 4) * 20}%"></s>${[0, 1, 2, 3, 4].map(j => `<li class="${j < cur ? "is-done" : j === cur ? "is-cur" + (bad ? " is-bad" : "") : ""}"${j === cur ? ` aria-current="step"` : ""}><i>${j < cur ? "✓" : bad && j === cur ? "!" : j + 1}</i>${T("trk.t" + j)}</li>`).join("")}</ol>`;

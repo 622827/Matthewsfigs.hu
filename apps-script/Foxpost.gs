@@ -36,7 +36,7 @@ function fxSzakasz_(s) {
   for (var k in FX_CSOPORT) if ((' ' + FX_CSOPORT[k] + ' ').indexOf(' ' + s + ' ') > -1) return k;
   return s === 'SHIPPED' ? 'transit' : s === 'DELIVERED' ? 'done' : 'transit';
 }
-function fxSzoveg_(s, en) { var t = FX_SZOVEG[s] || FX_SZOVEG[/^OVERTIME/.test(s) ? 'over' : fxSzakasz_(s)]; return t[en ? 1 : 0]; }
+function fxSzoveg_(s, en) { var t = /^HD(SENT|INTRANSIT|COURIER)$/.test(s) ? ['Úton a címzetthez', 'On its way to the address'] : FX_SZOVEG[s] || FX_SZOVEG[/^OVERTIME/.test(s) ? 'over' : fxSzakasz_(s)]; return t[en ? 1 : 0]; }
 /** A Foxpost időzóna nélküli ideje magyar idő. */
 function fxIdo_(d) {
   d = String(d || ''); var m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)(?::(\d\d))?/.exec(d); if (!m) return null;
@@ -119,7 +119,7 @@ function mobil_(v) {
 }
 /** A Foxpost hibaüzenetei emberi formában. */
 function fxHiba_(res) {
-  var out = [], hu = { recipientName: 'név', recipientPhone: 'telefonszám', recipientEmail: 'e-mail', destination: 'automata', size: 'méret', cod: 'utánvét', INVALID_FORMAT: 'hibás formátum', INVALID_APM_ID: 'ismeretlen', REQUIRED: 'hiányzik', TOO_LONG: 'túl hosszú' };
+  var out = [], hu = { recipientName: 'név', recipientPhone: 'telefonszám', recipientEmail: 'e-mail', destination: 'automata', recipientZip: 'irányítószám', recipientCity: 'település', recipientAddress: 'utca, házszám', deliveryNote: 'üzenet a futárnak', size: 'méret', cod: 'utánvét', INVALID_FORMAT: 'hibás formátum', INVALID_APM_ID: 'ismeretlen', REQUIRED: 'hiányzik', TOO_LONG: 'túl hosszú' };
   (function walk(x) {
     if (Array.isArray(x)) return x.forEach(walk); if (!x || typeof x !== 'object') return;
     if (x.message || x.field) out.push([x.field, x.message].filter(Boolean).join(' '));
@@ -137,12 +137,18 @@ function cimke_(o) {
     if (!d.name) throw new Kerdes_('Hiányzik a név.');
     if (!tel) throw new Kerdes_('A telefonszám legyen magyar mobilszám (+36 20/30/31/50/51/70 …).', 'phone');
     if (!d.email) throw new Kerdes_('A Foxposthoz e-mail-cím is kell.', 'email');
-    if (!automata_(d.apt, true)) throw new Kerdes_('Válassz csomagautomatát.', 'apt');
+    if (d.kind === 'home') { if (!/^[1-9]\d{3}$/.test(d.dzip) || !d.dcity || !d.dstreet) throw new Kerdes_('A házhozszállításhoz kell az irányítószám, a település és az utca, házszám.', 'dzip'); }
+    else if (!automata_(d.apt, true)) throw new Kerdes_('Válassz csomagautomatát.', 'apt');
+    if (d.src === 'Webshop' && !d.paidAt && d.payKind !== 'cod') throw new Kerdes_('Ez a rendelés még nincs kifizetve.');
+    if (d.payKind === 'cod' && !d.paidAt && darab9_(o.cod) !== Math.round(d.total)) throw new Kerdes_('Utánvétes rendelés: a beszedendő összeg ' + ft_(d.total) + ' legyen.', 'cod');
+    if (d.paidAt && darab9_(o.cod)) throw new Kerdes_('Ezt a rendelést már kifizették, ne kérj utánvétet.', 'cod');
     if (d.labelRid && !o.force) throw new Kerdes_('Az előző címkekérésre nem jött válasz. Nézd meg a Foxpost oldalán, létrejött-e a csomag. Ha nem, készítsd el újra.', 'stuck');
     if (!prop_('FOXPOST_USER')) throw new Kerdes_('A Foxpost-kulcsok még hiányoznak.');
     var rid = sha_(Utilities.getUuid()).slice(0, 24); rendIr_(x.L, x.r, d, { labelRid: rid }); return { o: d, tel: tel, rid: rid };
   });
-  var body = { recipientName: x.o.name.slice(0, 150), recipientPhone: x.tel, recipientEmail: x.o.email, destination: x.o.apt, size: /^(xs|s|m|l|xl)$/i.test(o.size || '') ? String(o.size).toLowerCase() : 's', refCode: x.rid }, cod = darab9_(o.cod);
+  var body = { recipientName: x.o.name.slice(0, 150), recipientPhone: x.tel, recipientEmail: x.o.email, size: /^(xs|s|m|l|xl)$/i.test(o.size || '') ? String(o.size).toLowerCase() : 's', refCode: x.rid }, cod = darab9_(o.cod);
+  if (x.o.kind === 'home') { body.recipientZip = x.o.dzip; body.recipientCity = x.o.dcity; body.recipientAddress = x.o.dstreet; if (o.deliveryNote) body.deliveryNote = str_(o.deliveryNote, 50); }   // cím: házhozszállítás, destination: automata
+  else body.destination = x.o.apt;
   if (cod > 1000000) { zarban_(function () { var y = rend_(no); rendIr_(y.L, y.r, y.o, { labelRid: '' }); }); throw new Kerdes_('Az utánvét legfeljebb 1 000 000 Ft lehet.'); }
   if (cod) body.cod = cod;
   var r = fox_('POST', '/parcel?isWeb=true', [body]), pc = r.data && (r.data.parcels || [])[0] || {}, code = norm_(pc.clFoxId || pc.barcode || pc.newBarcode);

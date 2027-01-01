@@ -17,7 +17,7 @@
     "vinted.t":"You'll find us on Vinted too",
     "vinted.p":"There we list every set a little higher on purpose, because a lot of people haggle. A tip 😉: offer the price you see in our web shop and mention you came from the web shop – we'll accept it automatically. If buying on Vinted feels safer to you, you're welcome there too.",
     "vinted.cta":"Our Vinted shop →",
-    "about.strip":"<b>Máté Csikós</b> (owner) · <a href=\"tel:+36203133292\">+36&nbsp;20&nbsp;313&nbsp;3292</a> · Budapest, Bartók Béla út 10–12. (pickup) · <a href=\"https://m.me/100091130775442\" target=\"_blank\" rel=\"noopener\">Messenger</a> · Our main theme is Star Wars; anything else we source on request.",
+    "about.strip":"<b>Máté Csikós</b> (owner) · <a href=\"tel:+36203133292\">+36&nbsp;20&nbsp;313&nbsp;3292</a> · Budapest, 11th district (pickup) · <a href=\"https://m.me/100091130775442\" target=\"_blank\" rel=\"noopener\">Messenger</a> · Our main theme is Star Wars; anything else we source on request.",
     "about.p1":"Matthew's Fig Supply Co. is a LEGO® set and minifigure shop based in Budapest. We buy sealed sets in bulk, so we can sell them below retail. We only sell sets sealed (MISB), and every figure is checked one by one.",
     "about.p2":"If something isn't in stock, we'll source it: a rare figure, a long-retired set or a whole wanted list. We ship within Hungary and abroad, and you can pick up your order in person in Budapest.",
     "about.f1t":"What we sell","about.f1":"Sealed sets, minifigures, parts",
@@ -928,8 +928,8 @@
         <div class="pd-more">
           <h2>${hu ? "Szállítás és fizetés" : "Delivery and payment"}</h2>
           <ul class="pd-list">
-            <li>${hu ? "Foxpost csomagautomatába vagy személyes átvétellel Budapesten (1111 Budapest, Bartók Béla út 10–12.)." : "To a Foxpost parcel locker or pickup in Budapest (1111 Budapest, Bartók Béla út 10–12)."}</li>
-            <li>${hu ? "Fizetés bankkártyával, átutalással, törzsvásárlóknak utánvéttel, személyes átvételnél készpénzzel vagy kártyával." : "Pay by card, bank transfer, cash on delivery for regular customers, or cash/card on pickup."}</li>
+            <li>${hu ? "Szállítás Foxposttal Magyarországra, vagy személyes átvétel a XI. kerületben, előre egyeztetett időpontban. A választható módokat és a díjukat a pénztár mutatja." : "Delivery within Hungary with Foxpost, or pickup in Budapest (11th district) by appointment. The checkout shows the available options and their prices."}</li>
+            <li>${hu ? "Fizetés bankkártyával, átutalással, törzsvásárlóknak Foxpost-szállításnál utánvéttel, személyes átvételnél készpénzzel vagy kártyával." : "Pay by card, bank transfer, cash on delivery for regular customers (Foxpost only), or cash/card on pickup."}</li>
             <li>${hu ? "Gondos csomagolás, a doboz védelmére figyelve; feladás általában 1–3 munkanapon belül." : "Careful packing to protect the box; usually shipped within 1–3 working days."}</li>
             <li>${hu ? 'Fogyasztóként 14 napon belül indoklás nélkül elállhatsz a vásárlástól. Részletek az <a href="aszf.html">ÁSZF</a>-ben.' : 'As a consumer you may withdraw within 14 days without giving a reason. Details in our <a href="aszf.html">Terms</a> (HU).'}</li>
           </ul>

@@ -1,6 +1,7 @@
 /* Rendeléskezelő az Admin oldalon (befektetoknek.html). Csak belépés után töltődik be; adat csak a Google Apps Scriptből jön
    (apps-script/Rendeleskezelo.gs), a böngészőben semmi nem marad meg belőle.
-   MFRendelesek.mount(elem, { endpoint, token, session }) – a token a jelszóból számolt kulcs, csak a memóriában él. */
+   MFRendelesek.mount(elem, { endpoint, token | idToken, session }) – a token a jelszóból számolt kulcs; Google-belépésnél az idToken()
+   ad friss igazolást, amelyet a szerver a Google-lel ellenőriztet. Mindkettő csak a memóriában él. */
 (() => {
   const HU = ["Új", "Fizetésre vár", "Fizetve", "Csomagolva", "Feladva", "Úton", "Átvehető", "Átvéve", "Lemondva"];
   const SRC = ["Facebook", "Személyes", "Vinted", "Egyéb"], ALLSRC = ["BrickLink", "Webshop", ...SRC];
@@ -26,7 +27,7 @@
   // ---------- kapcsolat ----------
   const send = async b => { const r = await fetch(C.endpoint, { method: "POST", body: JSON.stringify({ type: "admin", ...b }) }); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };   // text/plain: nincs CORS-előkérés
   let logging = null;
-  const login = () => logging ||= send({ action: "login", token: C.token }).then(r => { if (r.ok) C.session = r.session; return r; }).finally(() => logging = null);
+  const login = () => logging ||= (async () => C.idToken ? { idToken: await C.idToken() } : { token: C.token })().then(k => send({ action: "login", ...k })).then(r => { if (r.ok) C.session = r.session; return r; }).finally(() => logging = null);
   async function api(action, data = {}) {
     let r;
     try {
@@ -75,6 +76,7 @@
     let t; $("#omS").oninput = e => { clearTimeout(t); t = setTimeout(() => { Q.q = e.target.value; Q.page = 0; load(); }, 350); };
     $("#omSrc").onchange = e => { Q.src = e.target.value; Q.page = 0; load(); };
     R.onclick = click;
+    R.onsubmit = e => { if (e.target.id !== "omInv") return; e.preventDefault(); run(e.target.querySelector("button"), "invoice", { invoice: e.target.elements.invoice.value.trim() }, "Elmentve."); };
     // első hibánál az anim.js még megpróbál másik képet; addig a törött kép rejtve van
     R.addEventListener("error", e => { const i = e.target; if (i.tagName !== "IMG") return; if (i.dataset.om) return i.replaceWith(Object.assign(document.createElement("i"), { className: "om-noimg" })); i.dataset.om = 1; i.classList.add("is-err"); }, true);
     R.addEventListener("load", e => { if (e.target.tagName === "IMG") e.target.classList.remove("is-err"); }, true);
@@ -90,7 +92,7 @@
       const r = await api("list", { ...Q, size: 50, meta: !!meta || !META });
       if (my !== seq) return; LIST = r; if (r.meta) { META = r.meta; WARN = r.warnings; banner(); warn(); } draw();
     } catch (e) {
-      if (my !== seq) return; if (e.code === "setup" || e.code === "bad") return setup(e);
+      if (my !== seq) return; if (e.code === "setup" || e.code === "bad") return setup(e); if (e.code === "google") { R.innerHTML = `<div class="om-empty"><p>${esc(e.message)}</p></div>`; return; }
       box.innerHTML = `<div class="om-empty"><p>${esc(e.message)}</p><button class="btn btn--line" type="button" data-reload>Újra</button></div>`;
     } finally { if (my === seq) box.setAttribute("aria-busy", "false"); }
   }
@@ -107,10 +109,10 @@
   }
   const row = o => `<li><button class="om-row" type="button" data-open="${esc(o.no)}">
       <span class="om-row__st">${pill(o.status)}</span>
-      <span class="om-row__who"><b>${esc(o.name || "Név nélkül")}</b><small>${esc(o.src)} · ${esc(o.src === "BrickLink" ? o.ext : o.no)}</small></span>
+      <span class="om-row__who"><b>${esc(o.name || "Név nélkül")}</b><small>${o.test ? "PRÓBA · " : ""}${esc(o.src)} · ${esc(o.src === "BrickLink" ? o.ext : o.no)}</small></span>
       <span class="om-row__it">${esc(o.items || "Nincs tétel")}${o.more ? ` <em>+${o.more}</em>` : ""}</span>
       <span class="om-row__d">${esc(day(o.date))}</span>
-      <span class="om-row__p"><b>${esc(money(o.total, o.cur))}</b>${o.paid || o.status === "Lemondva" ? "" : `<small>nincs kifizetve</small>`}</span></button></li>`;
+      <span class="om-row__p"><b>${esc(money(o.total, o.cur))}</b>${o.paid || o.status === "Lemondva" ? "" : `<small>nincs kifizetve</small>`}${o.inv ? `<small>számla kell</small>` : ""}</span></button></li>`;
   function banner() {
     const m = META, b = [];
     if (m.dry) b.push(`<b>Próbaüzem.</b> A készletlevonás és a vevőnek menő feladási levél csak naplózódik. A csomagcímke éles. <button type="button" data-set>Beállítások</button>`);
@@ -120,7 +122,7 @@
     if (m.expired) b.push(`<b>${m.expired} rendelésnél</b> lejárt az adatmegőrzési idő. <button type="button" data-ret>Megnézem</button>`);
     $("#omBan").innerHTML = b.map(x => `<p class="om-ban">${x}</p>`).join("");
   }
-  const ACT = { paid: "Fizetve", label: "Címke készítése", drop: "Beraktam", handed: "Átadtam", call: "Megnyitás", follow: "Átveszem", open: "Megnyitás" };
+  const ACT = { paid: "Fizetve", label: "Címke készítése", drop: "Beraktam", handed: "Átadtam", call: "Megnyitás", follow: "Átveszem", accept: "Elfogadom", open: "Megnyitás" };
   function warn() {
     const el = $("#omWarn"), l = WARN.list; el.hidden = !l.length; if (!l.length) return;
     el.innerHTML = `<h2 id="omWarnH">Teendők <b>${WARN.n}</b></h2><ul>${l.slice(0, wAll ? 100 : 4).map(w => `<li><button type="button" class="om-warn__t" data-open="${esc(w.no)}"><b>${esc(w.text)}</b><small>${esc([w.name, w.src === "BrickLink" ? "BrickLink " + w.no.slice(3) : w.no, w.total ? money(w.total, w.cur) : ""].filter(Boolean).join(" · "))}</small></button>
@@ -150,8 +152,10 @@
   function nextStep(o) {
     if (o.status === "Lemondva" || o.status === "Átvéve") return null;
     if (HU.indexOf(o.status) >= 4) return o.carrier === "foxpost" && o.track ? null : ["handed", "Átvette"];   // a Foxpost-csomag magától lép
+    if (o.payKind === "card" && !o.paidAt) return null;   // a Stripe jelzi, nem kézzel
     if (!o.paidAt && !/utánvét|átvételkor/i.test(o.pay)) return ["paid", "Fizetve"];
     if (personal(o)) return ["handed", "Átadtam"];
+    if (o.kind === "letter") return ["drop", "Feladtam"];
     if (o.track) return ["drop", o.carrier === "foxpost" ? "Beraktam az automatába" : "Feladtam"];
     return !o.carrier || o.carrier === "foxpost" ? ["label", "Címke készítése"] : ["drop", "Feladtam"];
   }
@@ -159,23 +163,30 @@
   function show(o) {
     O = o; const n = nextStep(o), st = { "Csomagolva": 1, "Feladva": 2, "Úton": 3, "Átvehető": 4, "Átvéve": 5 }[o.status] || 0, off = o.status === "Lemondva", b = (a, t, c = "") => `<button type="button" class="om-b ${c}" data-act="${a}">${t}</button>`, hand = k => o.hand.includes(k) ? `<button type="button" class="om-hand" data-follow="${k}" title="Kézzel átírtad, ezért a BrickLink nem frissíti. Koppints rá, ha mégis kövesse.">kézi ✕</button>` : "";
     const f = (l, v, k) => v ? `<div><dt>${l}${k ? hand(k) : ""}</dt><dd>${v}</dd></div>` : "", mv = o.moves.filter(m => m.state !== "törölve");
-    const acts = [];
-    if (!off && o.status !== "Átvéve") { if (!o.paidAt && (!n || n[0] !== "paid")) acts.push(b("paid", "Fizetve")); if (HU.indexOf(o.status) >= 4 && !n) acts.push(b("handed", "Átvette")); if (HU.indexOf(o.status) < 3) acts.push(b("packed", "Csomagolva")); if (HU.indexOf(o.status) < 4 && !personal(o) && !o.track && (!n || n[0] !== "label")) acts.push(b("label", "Címke készítése")); if (HU.indexOf(o.status) < 4 && !personal(o) && (!n || n[0] !== "drop")) acts.push(b("drop", o.carrier && o.carrier !== "foxpost" ? "Feladtam" : "Beraktam az automatába")); }
+    const acts = [], letter = o.kind === "letter";
+    if (o.acceptNeed) acts.push(b("accept", "Elfogadom (levél a vevőnek)", "om-b--g"));
+    if (!off && o.status !== "Átvéve") { if (!o.paidAt && o.payKind !== "card" && (!n || n[0] !== "paid")) acts.push(b("paid", "Fizetve")); if (HU.indexOf(o.status) >= 4 && !n) acts.push(b("handed", "Átvette")); if (HU.indexOf(o.status) < 3) acts.push(b("packed", "Csomagolva")); if (HU.indexOf(o.status) < 4 && !personal(o) && !letter && !o.track && (!n || n[0] !== "label")) acts.push(b("label", "Címke készítése")); if (HU.indexOf(o.status) < 4 && !personal(o) && (!n || n[0] !== "drop")) acts.push(b("drop", o.carrier && o.carrier !== "foxpost" ? "Feladtam" : "Beraktam az automatába")); }
+    const where = !letter && o.kind !== "home" ? "" : [o.name, o.dstreet || o.addr, o.dstreet ? `${o.dzip} ${o.dcity}` : ""].filter(Boolean).join("\n");
     if (o.carrier === "foxpost" && o.track && HU.indexOf(o.status) < 4) acts.push(b("pdf", "Címke letöltése"), b("labeldel", "Csomag törlése"));
     if (o.src === "BrickLink") acts.push(`<a class="om-b" href="https://www.bricklink.com/orderDetail.asp?ID=${encodeURIComponent(o.ext)}" target="_blank" rel="noopener">BrickLink ↗</a>`);
     if (!off) acts.push(b("cancel", "Lemondva", "om-b--r"));
     dlg("#omOrder", head("omOrderH", esc(o.name || "Név nélkül"), `<p>${pill(o.status)} <span>${esc(o.no)}</span> <span>${esc(o.src)} · ${esc(day(o.date))}</span></p>`) + `<div class="om-body">
       ${o.blNow ? `<p class="om-ban">A BrickLinken közben: <b>${esc(o.blNow)}</b>. Itt kézzel állítottad be az állapotot. <button type="button" data-follow="status">Átveszem</button></p>` : ""}
       ${o.anon ? `<p class="om-ban">Ennek a rendelésnek a személyes adatait töröltük (${esc(day(o.anon))}).</p>` : ""}
-      ${off || personal(o) ? "" : `<ol class="om-steps">${STEPS.map((s, i) => `<li class="${i < st ? "is-done" : i === st ? "is-cur" : ""}"${i === st ? ` aria-current="step"` : ""}><i>${i < st ? "✓" : i + 1}</i>${s}</li>`).join("")}</ol>`}
+      ${o.test ? `<p class="om-ban"><b>Próbarendelés.</b> Nem valódi vásárlás, ne add fel.</p>` : ""}
+      ${o.payIssue ? `<div class="om-ban om-ban--bad"><b>Fizetési gond</b>${o.payIssue.split("\n").map(x => `<p>${esc(x)}</p>`).join("")}<button type="button" data-act="issue">Elintéztem</button></div>` : ""}
+      ${off || personal(o) ? "" : `<ol class="om-steps">${(letter ? STEPS.slice(0, 3) : STEPS).map((s, i) => `<li class="${i < st ? "is-done" : i === st ? "is-cur" : ""}"${i === st ? ` aria-current="step"` : ""}><i>${i < st ? "✓" : i + 1}</i>${s}</li>`).join("")}</ol>`}
       ${n ? `<button type="button" class="btn btn--gold om-next" data-act="${n[0]}">${n[1]}</button>` : ""}
       <div class="om-acts">${b("edit", "Szerkesztés")}${acts.join("")}</div>
       <div class="om-cols"><section class="om-card"><h3>Vevő</h3><dl>${f("Telefon", o.phone && `<a href="tel:${esc(o.phone.replace(/[^\d+]/g, ""))}">${esc(o.phone)}</a>`, "phone")}${f("E-mail", o.email && `<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`, "email")}${f("Cím", esc(o.addr), "addr")}${f("Ország", esc(o.country && o.country !== "HU" ? o.country : ""), "country")}${f("Számlázás", esc([o.company, o.billing, o.tax].filter(Boolean).join(", ")))}</dl>${o.phone || o.email || o.addr || o.billing ? "" : `<p class="om-mut">Nincs megadva elérhetőség.</p>`}</section>
-      <section class="om-card"><h3>Szállítás</h3><dl>${f("Mód", esc(o.ship), "ship")}${f("Csomagszám", o.track && `${link(o.trackUrl) ? `<a href="${link(o.trackUrl)}" target="_blank" rel="noopener">${esc(o.track)} ↗</a>` : esc(o.track)} <small>${esc(CAR[o.carrier] || "")}</small>`, "track")}${f("Célautomata", esc(o.aptName || o.apt))}${f("Feladva", esc(dt(o.shippedAt)))}${f("Levél a vevőnek", o.mailState === "elküldve" ? "Elküldve: " + esc(dt(o.mailAt)) : o.mailState === "próba" ? "Próbaüzem, nem ment ki" : o.mailState ? "Nem biztos, hogy elment" : !o.email ? "Nincs e-mail-cím" : o.mailOn ? "Feladáskor megy" : "Kikapcsolva")}</dl>
-        <div class="om-acts">${o.track ? b("refresh", "Állapot frissítése") : ""}${b("mail", o.mailState && o.mailState !== "próba" ? "Levél újraküldése" : "Levél előnézete")}${b("copy", "Követőlink másolása")}</div></section></div>
+      <section class="om-card"><h3>Szállítás</h3><dl>${f("Mód", esc(o.ship), "ship")}${f("Átvétel helye", esc(o.pickup))}${f("Csomagszám", o.track && `${link(o.trackUrl) ? `<a href="${link(o.trackUrl)}" target="_blank" rel="noopener">${esc(o.track)} ↗</a>` : esc(o.track)} <small>${esc(CAR[o.carrier] || "")}</small>`, "track")}${f("Célautomata", esc(o.aptName || o.apt))}${f("Feladva", esc(dt(o.shippedAt)))}${f("Levél a vevőnek", o.mailState === "elküldve" ? "Elküldve: " + esc(dt(o.mailAt)) : o.mailState === "próba" ? "Próbaüzem, nem ment ki" : o.mailState ? "Nem biztos, hogy elment" : !o.email ? "Nincs e-mail-cím" : o.mailOn ? "Feladáskor megy" : "Kikapcsolva")}</dl>
+        ${where ? `<address class="om-adr om-pre">${esc(where)}</address><button type="button" class="om-b" data-copy="${esc(where)}">Cím másolása</button>` : ""}
+        <div class="om-acts">${o.track && !letter ? b("refresh", "Állapot frissítése") : ""}${b("mail", o.mailState && o.mailState !== "próba" ? "Levél újraküldése" : "Levél előnézete")}${b("copy", "Követőlink másolása")}</div></section></div>
       ${o.history.length ? `<section class="om-card"><h3>Csomag útja</h3><ol class="om-tl">${o.history.map(h => `<li><time>${esc(dt(h.d))}</time><span>${esc(h.t)}</span></li>`).join("")}</ol></section>` : ""}
       <section class="om-card"><h3>Tételek <small>${o.pcs || 0} db</small>${hand("items")}</h3>${o.items.length ? `<ul class="om-items">${o.items.map(x => `<li>${img(x)}<span><b>${esc(x.name)}</b><small>${esc([short(x.item), x.cond === "U" ? "használt" : x.cond === "N" ? "új" : ""].filter(Boolean).join(" · "))}</small></span><span class="om-q">${x.qty} ×</span><span class="om-pr">${esc(money(x.price, o.cur))}</span></li>`).join("")}</ul>` : `<p class="om-mut">${o.src === "BrickLink" && !o.blDetail ? "A tételek még töltődnek a BrickLinkről." : "Nincs tétel."}</p>`}
-        <dl class="om-sum">${f("Szállítás", o.shipFee ? esc(money(o.shipFee, o.cur)) : "")}${f("Egyéb díj", o.codFee ? esc(money(o.codFee, o.cur)) : "")}${f("Összesen", `<b>${esc(money(o.total, o.cur))}</b>`, "total")}${f("Fizetés", esc([o.pay, o.paidAt ? "kifizetve: " + day(o.paidAt) : "nincs kifizetve"].filter(Boolean).join(", ")), "paidAt")}</dl></section>
+        <dl class="om-sum">${f("Szállítás", o.shipFee ? esc(money(o.shipFee, o.cur)) : "")}${f("Egyéb díj", o.codFee ? esc(money(o.codFee, o.cur)) : "")}${f("Összesen", `<b>${esc(money(o.total, o.cur))}</b>`, "total")}${f("Fizetés", esc([o.pay, o.paidAt ? "kifizetve: " + day(o.paidAt) : "nincs kifizetve"].filter(Boolean).join(", ")), "paidAt")}${f("Határidő", !o.paidAt && o.payBy && !off ? esc(dt(o.payBy)) : "")}${f("Visszatérítve", o.refund ? esc(money(o.refund, o.cur)) : "")}</dl>
+        ${o.payKind === "card" ? `<div class="om-acts">${b("stripe", "Fizetés ellenőrzése a Stripe-ban")}</div><p class="om-mut" id="omPay"></p>` : ""}</section>
+      ${o.invNeed || o.invoice ? `<form class="om-card om-inv" id="omInv"><h3>${o.invoice ? "Számla kiállítva" : "Számla kiállítandó"}</h3><div class="om-2"><label class="om-f">Számlaszám<input name="invoice" value="${esc(o.invoice)}" maxlength="40" autocomplete="off"${o.invoice ? "" : " required"}></label><button type="submit" class="om-b ${o.invoice ? "" : "om-b--g"}">${o.invoice ? "Javítás" : "Kiállítottam"}</button></div>${o.invAt ? `<p class="om-mut">${esc(day(o.invAt))}</p>` : ""}</form>` : ""}
       ${mv.length ? `<section class="om-card"><h3>BrickLink-készlet</h3><ul class="om-mv">${mv.map(m => `<li class="${m.state === "ellenőrizni" || m.state === "hiány" ? "is-bad" : ""}"><span><b>${esc(short(m.item))}</b> ${m.delta < 0 ? "−" : "+"}${Math.abs(m.delta)} db ${m.lot ? `<small>tétel: ${esc(m.lot)}${m.after != null ? `, maradt ${m.after}` : ""}</small>` : ""}</span><em>${esc({ terv: "sorban áll", folyamatban: "folyamatban", "kész": m.delta < 0 ? "levonva" : "visszaadva", "próba": "próbaüzem", "hiány": "nem volt elég", "ellenőrizni": "nézd meg" }[m.state] || m.state)}</em>${m.err ? `<p>${esc(m.err)}</p>` : ""}${m.state === "ellenőrizni" || m.state === "hiány" && !m.err ? `<div class="om-acts"><button type="button" class="om-b" data-fix="retry" data-id="${esc(m.id)}">Próbálja újra</button><button type="button" class="om-b" data-fix="done" data-id="${esc(m.id)}">Kézzel rendeztem</button></div>` : ""}</li>`).join("")}</ul></section>` : ""}
       ${o.note ? `<section class="om-card"><h3>Megjegyzés${hand("note")}</h3><p class="om-pre">${esc(o.note)}</p></section>` : ""}
       ${o.src === "BrickLink" ? `<section class="om-card" id="omMsgs"><h3>A vevő üzenetei</h3><button type="button" class="om-b" data-act="msgs">Betöltés a BrickLinkről</button></section>` : ""}
@@ -183,6 +194,9 @@
       ${o.anon ? "" : `<details class="om-card"><summary>Adatkezelés</summary><p class="om-mut">Ha a vevő kéri az adatait vagy a törlésüket. Ugyanennek a vevőnek az összes rendelésére vonatkozik.</p><div class="om-acts">${b("gdprout", "Vevő adatainak kiadása")}${b("gdprdel", "Vevő adatainak törlése", "om-b--r")}</div></details>`}</div>`);
   }
   const act = {
+    accept: b => run(b, "accept", {}, "Elfogadva, a levél elment."),
+    issue: () => ask("Elintézted?", `<p>A figyelmeztetés eltűnik a rendelésről. A naplóban megmarad, hogy mi volt.</p>`, "Elintéztem", b => run(b, "issueDone")),
+    stripe: b => busy(b, "Megnézem…", async () => { const r = await api("payment", { no: O.no }), p = r.payment; show(r.order); $("#omPay").innerHTML = p ? `Befizetve: ${esc(money(p.paid, "HUF"))}. ${p.refunded ? `Visszatérítve: ${esc(money(p.refunded, "HUF"))}. ` : ""}${p.disputed ? "<b>A vevő vitatja a fizetést.</b> " : ""}<a href="${link(p.url)}" target="_blank" rel="noopener">Megnyitás a Stripe-ban ↗</a> Visszatéríteni csak ott lehet.` : "Még nem érkezett bankkártyás fizetés."; reload(); }),
     edit: () => form(O), copy: () => navigator.clipboard.writeText(O.link).then(() => toast("A követőlink a vágólapon van."), () => toast(O.link)),
     paid: b => run(b, "paid"), packed: b => run(b, "status", { to: "Csomagolva" }), handed: b => run(b, "status", { to: "Átvéve" }), refresh: b => run(b, "refresh", {}, "Állapot frissítve."),
     cancel: () => ask("Lemondod ezt a rendelést?", `<p>${O.moves.some(m => m.state === "kész" && m.delta < 0) ? "A levont darabok visszakerülnek a BrickLink-készletbe." : "Később bármikor visszaállíthatod."}${O.carrier === "foxpost" && O.track && HU.indexOf(O.status) < 4 ? " A Foxpost-csomagot külön kell törölni." : ""}</p>`, "Lemondva", async b => run(b, "status", { to: "Lemondva" }), "r"),
@@ -221,15 +235,18 @@
 
   // ---------- címke, feladás, levél ----------
   const F = (l, n, v, a = "") => `<label class="om-f">${l}<input name="${n}" value="${esc(v)}" ${a}></label>`;
+  const addrF = o => `${F("Utca, házszám", "dstreet", o.dstreet, `required maxlength="150" autocomplete="off"`)}<div class="om-2">${F("Irányítószám", "dzip", o.dzip, `required maxlength="4" inputmode="numeric" autocomplete="off"`)}${F("Település", "dcity", o.dcity, `required maxlength="50" autocomplete="off"`)}</div>`;
   function label(o, force) {
+    const home = o.kind === "home";
     const cod = /utánvét/i.test(o.pay) && !o.paidAt && (o.cur || "HUF") === "HUF" ? Math.round(o.total || 0) : "";
-    const f = ask("Foxpost-címke", `${force ? `<p class="om-ban">Az előző kérésre nem jött válasz. Előbb nézd meg a Foxpost oldalán, hogy létrejött-e a csomag. Ha igen, a csomagszámot a Szerkesztésnél írd be.</p>` : ""}${F("Címzett neve", "name", o.name, "required autocomplete=off")}${F("Mobilszám", "phone", o.phone, `type="tel" required placeholder="+36 20 123 4567" autocomplete="off"`)}${F("E-mail", "email", o.email, `type="email" required autocomplete="off"`)}${picker(o.apt, o.aptName || o.apt)}
+    const f = ask(home ? "Foxpost-címke, házhozszállítás" : "Foxpost-címke", `${force ? `<p class="om-ban">Az előző kérésre nem jött válasz. Előbb nézd meg a Foxpost oldalán, hogy létrejött-e a csomag. Ha igen, a csomagszámot a Szerkesztésnél írd be.</p>` : ""}${F("Címzett neve", "name", o.name, "required autocomplete=off")}${F("Mobilszám", "phone", o.phone, `type="tel" required placeholder="+36 20 123 4567" autocomplete="off"`)}${F("E-mail", "email", o.email, `type="email" required autocomplete="off"`)}${home ? addrF(o) + F("Üzenet a futárnak (nem kötelező)", "deliveryNote", "", `maxlength="50" autocomplete="off"`) : picker(o.apt, o.aptName || o.apt)}
       <div class="om-2"><label class="om-f">Méret<select name="size">${[["xs", "XS"], ["s", "S"], ["m", "M"], ["l", "L"], ["xl", "XL"]].map(([v, t]) => `<option value="${v}"${v === "s" ? " selected" : ""}>${t}</option>`).join("")}</select></label>${F("Utánvét (Ft)", "cod", cod, `inputmode="numeric" placeholder="nincs"`)}</div><p class="om-mut">Ez valódi csomagot hoz létre a Foxpostnál.</p>`, force ? "Nem jött létre, készítsd el" : "Címke készítése", (b, f) => busy(b, "Készül…", async () => {
         const v = Object.fromEntries(new FormData(f)), ch = {};
-        if (!v.apt) { f.aptQ.focus(); throw new Error("Válassz automatát a listából."); }
-        for (const k of ["name", "phone", "email"]) if (v[k].trim() !== o[k]) ch[k] = v[k].trim(); if (v.apt !== o.apt) { ch.apt = v.apt; ch.aptName = v.aptQ; } if (o.carrier !== "foxpost") ch.carrier = "foxpost";
+        if (!home && !v.apt) { f.aptQ.focus(); throw new Error("Válassz automatát a listából."); }
+        for (const k of home ? ["name", "phone", "email", "dzip", "dcity", "dstreet"] : ["name", "phone", "email"]) if (v[k].trim() !== o[k]) ch[k] = v[k].trim(); if (!home && v.apt !== o.apt) { ch.apt = v.apt; ch.aptName = v.aptQ; } if (o.carrier !== "foxpost") ch.carrier = "foxpost";
+        if (ch.dzip || ch.dcity || ch.dstreet) for (const k of ["dzip", "dcity", "dstreet"]) ch[k] = v[k].trim();
         if (Object.keys(ch).length) o = O = (await api("save", { no: o.no, order: ch })).order;
-        try { const r = await api("label", { no: o.no, size: v.size, cod: num(v.cod) || 0, force: !!force }); show(r.order); if (r.pdf) save64(r.pdf, r.code); toast(r.pdf ? "Kész, a címke letöltődött." : "A csomag létrejött, de a címkét külön kell letölteni."); reload(); return r; }
+        try { const r = await api("label", { no: o.no, size: v.size, deliveryNote: v.deliveryNote || "", cod: num(v.cod) || 0, force: !!force }); show(r.order); if (r.pdf) save64(r.pdf, r.code); toast(r.pdf ? "Kész, a címke letöltődött." : "A csomag létrejött, de a címkét külön kell letölteni."); reload(); return r; }
         catch (e) { if (e.code === "stuck") { setTimeout(() => label(O, true), 0); } throw e; }
       }));
     wirePick(f);
@@ -237,12 +254,12 @@
   function drop(o) {
     let d = DROP; try { d = JSON.parse(localStorage.getItem("mf.om.drop")) || DROP; } catch {}
     const fx = !o.carrier || o.carrier === "foxpost", can = !!o.email && !o.mailState;
-    const f = ask(fx ? "Beraktam az automatába" : "Feladtam", `${fx ? picker(d.id, d.name, "Melyik automatába?") : ""}<label class="om-f">Mikor?<input type="datetime-local" name="at" value="${local(Date.now())}" max="${local(Date.now() + 3e5)}"></label>
+    const f = ask(fx ? "Beraktam az automatába" : "Feladtam", `${fx ? picker(d.id, d.name, "Melyik automatába?") : o.kind === "letter" && !o.track ? F(o.tracked ? "Ajánlott levél száma (a feladóvevényen)" : "Küldemény száma (sima levélnél nincs)", "track", "", `autocapitalize="characters" autocomplete="off"${o.tracked ? " required" : ""}`) : ""}<label class="om-f">Mikor?<input type="datetime-local" name="at" value="${local(Date.now())}" max="${local(Date.now() + 3e5)}"></label>
       <label class="om-chk"><input type="checkbox" name="mail"${can && o.mailOn ? " checked" : ""}${can ? "" : " disabled"}><span>Levél a vevőnek a követőlinkkel<small>${!o.email ? "Nincs e-mail-cím megadva." : o.mailState ? "Ez a levél már sorra került. Újraküldeni a rendelésnél lehet." : esc(o.email)}</small></span></label>
       ${can ? `<details class="om-prev"><summary>Levél előnézete</summary><div>Betöltés…</div></details>` : ""}`, fx ? "Beraktam" : "Feladtam", (b, f) => busy(b, "Mentés…", async () => {
         const at = new Date(f.at.value), now = Math.abs(at - Date.now()) < 9e4;
         if (fx && !f.apt.value) { f.aptQ.focus(); throw new Error("Válassz automatát a listából."); }
-        const r = await api("drop", { no: o.no, apt: fx ? f.apt.value : "", at: now ? new Date().toISOString() : at.toISOString(), mail: f.mail.checked });
+        const r = await api("drop", { no: o.no, apt: fx ? f.apt.value : "", track: f.track ? f.track.value.trim() : "", at: now ? new Date().toISOString() : at.toISOString(), mail: f.mail.checked });
         if (fx) try { localStorage.setItem("mf.om.drop", JSON.stringify({ id: f.apt.value, name: f.aptQ.value })); } catch {}
         show(r.order); toast(r.mail ? r.mail.sent ? "Feladva, a levél elment." : "Feladva. " + r.mail.skip : "Feladva."); reload(); return r;
       }));
@@ -259,13 +276,14 @@
   const seg = (n, list, v, l) => `<fieldset class="om-seg"><legend>${l}</legend><div>${list.map(x => { const [k, t] = Array.isArray(x) ? x : [x, x]; return `<label><input type="radio" name="${n}" value="${esc(k)}"${k === v ? " checked" : ""}><span>${esc(t)}</span></label>`; }).join("")}</div></fieldset>`;
   function form(o) {
     const neu = !o, bl = o && o.src === "BrickLink", items = o ? o.items.map(x => ({ ...x })) : [], was = JSON.stringify(items), rid = crypto.randomUUID(); o = o || { src: "Facebook", pay: "Átutalás", ship: "Foxpost csomagautomata", carrier: "foxpost", cur: "HUF", mailOn: true, stock: "igen", status: "" };
-    const mode = personal(o) ? "sz" : !o.carrier || o.carrier === "foxpost" ? "fx" : "m", pays = PAY.includes(o.pay) || !o.pay ? PAY : [...PAY, [o.pay, o.pay]], auto = neu || Math.abs((o.total || 0) - ((o.sub || 0) + (o.shipFee || 0) + (o.codFee || 0))) < 0.01; DIRTY = false;
+    const mode = personal(o) ? "sz" : o.kind === "home" ? "hd" : !o.carrier || o.carrier === "foxpost" ? "fx" : "m", pays = PAY.includes(o.pay) || !o.pay ? PAY : [...PAY, [o.pay, o.pay]], auto = neu || Math.abs((o.total || 0) - ((o.sub || 0) + (o.shipFee || 0) + (o.codFee || 0))) < 0.01; DIRTY = false;
     const dg = dlg("#omForm", head("omFormH", neu ? "Új rendelés" : "Szerkesztés", neu ? "" : `<p>${esc(o.no)}</p>`) + `<form class="om-body om-form" novalidate autocomplete="off">
       ${neu ? seg("src", SRC, o.src, "Honnan jött?") : ""}
       <section><h3>Mit vett?</h3><div class="om-pick"><input type="search" id="omIt" placeholder="Keresés a készletben: név vagy cikkszám" aria-label="Termék keresése a készletben" autocomplete="off"><ul id="omItL" hidden></ul></div><ul class="om-items om-items--ed" id="omIts"></ul><button type="button" class="om-more" id="omFree">Más tétel hozzáadása kézzel</button></section>
       <section><h3>Vevő</h3>${F("Név", "name", o.name, `required autocapitalize="words"`)}<div class="om-2">${F("Telefon", "phone", o.phone, `type="tel"`)}${F("E-mail", "email", o.email, `type="email" autocapitalize="none"`)}</div>${F("Cím", "addr", o.addr)}</section>
-      ${seg("mode", [["fx", "Foxpost automata"], ["sz", "Személyes"], ["m", "Más futár"]], mode, "Hogyan kapja meg?")}
+      ${seg("mode", [["fx", "Foxpost automata"], ["hd", "Foxpost házhoz"], ["sz", "Személyes"], ["m", "Más futár"]], mode, "Hogyan kapja meg?")}
       <div data-on="fx">${picker(o.apt, o.aptName || o.apt)}</div>
+      <div data-on="hd">${addrF(o).replace(/ required/g, "")}</div>
       <div data-on="m" class="om-2"><label class="om-f">Futár<select name="carrier">${["packeta", "posta", "egyeb"].map(k => `<option value="${k}"${o.carrier === k ? " selected" : ""}>${CAR[k]}</option>`).join("")}</select></label></div>
       ${seg("pay", pays, o.pay, "Fizetés")}<label class="om-chk"><input type="checkbox" name="paid"${o.paidAt ? " checked" : ""}><span>Már kifizette</span></label>${neu ? `<label class="om-chk" data-on="sz"><input type="checkbox" name="done"><span>Már át is adtam<small>A rendelés rögtön lezárul.</small></span></label>` : ""}
       ${bl ? "" : `<div class="om-stock" id="omStock"><label class="om-chk"><input type="checkbox" name="stock"${o.stock !== "nem" ? " checked" : ""}><span>Levonás a BrickLink-készletből</span></label><div id="omPlan" aria-live="polite"></div></div>`}
@@ -315,8 +333,10 @@
       if (v.mode === "fx" && v.aptQ.trim() && !v.apt) return fail("aptQ", "Válaszd ki az automatát a listából.");
       const p = { name: v.name.trim(), phone: v.phone.trim(), email: v.email.trim(), addr: v.addr.trim(), pay: v.pay || "", track: v.track.trim(), shipFee: num(v.shipFee), note: v.note, lang: v.lang, mailOn: E.mailOn.checked, total: num(v.total), date: v.date ? new Date(v.date).toISOString() : undefined };
       if (!bl) { p.ext = v.ext.trim(); p.stock = E.stock.checked; } for (const k of ["cur", "country", "billing", "company", "tax"]) if (k in v) p[k] = v[k].trim(); if ("codFee" in v) p.codFee = num(v.codFee);
-      if (v.mode !== mode || neu) p.ship = { fx: "Foxpost csomagautomata", sz: "Személyes átvétel", m: CAR[v.carrier] }[v.mode]; else if ("ship" in v) p.ship = v.ship.trim();
-      p.carrier = v.mode === "fx" ? "foxpost" : v.mode === "m" ? v.carrier : ""; p.apt = v.mode === "fx" ? v.apt : ""; p.aptName = v.mode === "fx" ? v.aptQ.trim() : "";
+      if (v.mode !== mode || neu) p.ship = { fx: "Foxpost csomagautomata", hd: "Foxpost házhozszállítás", sz: "Személyes átvétel", m: CAR[v.carrier] }[v.mode]; else if ("ship" in v) p.ship = v.ship.trim();
+      if (v.mode === "hd") { for (const k of ["dzip", "dcity", "dstreet"]) p[k] = v[k].trim(); if (p.dzip && p.dcity && p.dstreet) delete p.addr; }
+      if (v.mode !== mode || neu) p.kind = { fx: "locker", hd: "home", sz: "pickup", m: "" }[v.mode];
+      p.carrier = v.mode === "fx" || v.mode === "hd" ? "foxpost" : v.mode === "m" ? v.carrier : ""; p.apt = v.mode === "fx" ? v.apt : ""; p.aptName = v.mode === "fx" ? v.aptQ.trim() : "";
       if (E.paid.checked !== !!o.paidAt) p.paidAt = E.paid.checked ? new Date().toISOString() : null; if (neu) { p.src = v.src; p.done = v.mode === "sz" && E.done.checked; }
       if (p.date && !neu && local(o.date) === v.date) delete p.date;
       if (!neu) for (const k of Object.keys(p)) { const a = p[k] ?? "", b = (k === "stock" ? o.stock !== "nem" : k === "lang" ? o.lang || (E.lang.value === "en" ? "en" : "hu") : o[k]) ?? ""; if (a === b) delete p[k]; }   // csak a valódi változás megy el, különben minden mező „kézi” lenne
@@ -339,6 +359,7 @@
     const m = META || { missing: [], dry: true, bl: {} };
     const d = dlg("#omAsk", head("omAskH", "Beállítások", m.user ? `<p>Belépve: ${esc(m.user)} (${esc(m.role)})</p>` : "") + `<div class="om-body">
       <section class="om-card"><h3>${m.dry ? "Próbaüzem" : "Éles mód"}</h3><p>${m.dry ? "A BrickLink-készlet nem változik, és a vevőnek nem megy feladási levél. Minden csak a naplóba kerül. A csomagcímke és a webshop visszaigazolása most is éles." : "A máshol eladott darabok lemennek a BrickLinkről, és a vevő feladáskor levelet kap."}</p><button type="button" class="om-b ${m.dry ? "om-b--g" : ""}" data-dry="${m.dry ? 0 : 1}">${m.dry ? "Éles mód bekapcsolása" : "Vissza próbaüzembe"}</button></section>
+      <section class="om-card"><h3>Indulási ellenőrzés</h3><p class="om-mut">Megnézi, mi hiányzik még a webshop nyitásához.</p><button type="button" class="om-b" data-check>Ellenőrzés</button><div id="omChk" aria-live="polite"></div></section>
       <section class="om-card"><h3>BrickLink</h3><p>${m.bl.from ? `A ${esc(day(m.bl.from))} óta leadott rendelések jönnek be magától.${m.bl.past ? "" : " A korábbiak nem."}` : "Még nem jönnek be a rendelések: hiányzik a kulcs vagy az induló nap (GO_LIVE)."}</p></section>
       ${m.missing.length ? `<section class="om-card"><h3>Hiányzó beállítások</h3><p class="om-mut">Az Apps Script szkripttulajdonságai között:</p><ul class="om-miss">${m.missing.map(x => `<li><code>${esc(x)}</code></li>`).join("")}</ul></section>` : ""}
       <form class="om-card" id="omNewU"><h3>Új hozzáférés</h3><p class="om-mut">Írja be ő a saját jelszavát. A jelszó nem hagyja el ezt az oldalt, csak egy ellenőrző kód készül belőle.</p>${F("Név", "name", "", "required")}${roleSel}${F("Jelszó (legalább 12 karakter)", "pw", "", `type="password" required minlength="12" autocomplete="new-password"`)}<button type="submit" class="om-b">Kód készítése</button><div id="omCode"></div></form></div>`);
@@ -363,7 +384,7 @@
     const t = e.target, b = t.closest("button,a"); if (t.tagName === "DIALOG") { if (t.id === "omForm" && DIRTY && !confirm("Elveted, amit beírtál?")) return; return t.close(); } if (!b || b.disabled) return; const d = b.dataset;
     if ("close" in d) { const g = b.closest("dialog"); if (g.id === "omForm" && DIRTY && !confirm("Elveted, amit beírtál?")) return; DIRTY = false; return g.close(); }
     if (d.wact) { const no = d.no; if (d.wact === "open" || d.wact === "call") return open(no);
-      return busy(b, "…", async () => { if (d.wact === "paid" || d.wact === "handed") { await api(d.wact === "paid" ? "paid" : "status", { no, to: "Átvéve" }); toast(d.wact === "paid" ? "Kifizetve." : "Átadva."); return reload(); } if (d.wact === "follow") { await api("follow", { no, field: "status" }); return reload(); } show((await api("order", { no })).order); d.wact === "label" ? label(O) : drop(O); }); }
+      return busy(b, "…", async () => { if (d.wact === "paid" || d.wact === "handed") { await api(d.wact === "paid" ? "paid" : "status", { no, to: "Átvéve" }); toast(d.wact === "paid" ? "Kifizetve." : "Átadva."); return reload(); } if (d.wact === "accept") { await api("accept", { no }); toast("Elfogadva, a levél elment."); return reload(); } if (d.wact === "follow") { await api("follow", { no, field: "status" }); return reload(); } show((await api("order", { no })).order); d.wact === "label" ? label(O) : drop(O); }); }
     if (d.open) return open(d.open); if ("new" in d) return form(); if (d.act) return act[d.act](b);
     if ("st" in d) { Q.status = d.st; Q.page = 0; return load(); } if (d.page) { Q.page = +d.page; await load(); return $(".om-find").scrollIntoView({ block: "start" }); }
     if ("wall" in d) { wAll = !wAll; return warn(); } if ("reload" in d) return reload(); if ("clear" in d) { Q = {}; $("#omS").value = ""; return load(); }
@@ -372,6 +393,8 @@
     if (d.fix) return busy(b, "…", async () => { const r = await api("stockFix", { id: d.id, how: d.fix }); show(r.order); reload(); });
     if ("sync" in d) return busy(b, "Frissítem…", async () => { const r = (await api("sync")).sync; toast({ hiba: r.error, fut: "Már fut egy frissítés, pár perc múlva nézd meg.", "nincs kulcs": "A BrickLink-kulcsok még hiányoznak.", "nincs induló nap": "Az induló nap (GO_LIVE) még hiányzik." }[r.state] || "Friss minden.", r.state === "hiba"); return reload(); });
     if ("csv" in d) return csv(b); if ("set" in d) return settings(); if ("ret" in d) return busy(b, "…", retention);
+    if ("check" in d) return busy(b, "Ellenőrzöm…", async () => { const c = (await api("selfcheck")).check, li = l => `<ul class="om-miss">${l.map(x => `<li>${esc(x.text)}</li>`).join("")}</ul>`, x = c.list.filter(i => i.block), y = c.list.filter(i => !i.block);
+      $("#omChk").innerHTML = `<p><b>${c.open ? "A webshop nyitva van." : c.ready ? "Minden készen áll. A nyitáshoz a shop.json fájlban „open”: true kell." : "A webshop még nem nyitható ki."}</b>${c.stripe === "test" ? " A bankkártyás fizetés teszt módban van." : ""}</p>${x.length ? `<h4>Emiatt marad zárva</h4>${li(x)}` : ""}${y.length ? `<h4>Ezekről tudj</h4>${li(y)}` : ""}`; });
     if (d.dry) return busy(b, "Mentés…", async () => { if (d.dry === "0" && !confirm("Éles mód: mostantól az új eladások valóban lemennek a BrickLink-készletből, és a vevők levelet kapnak. Bekapcsolod?")) return; META.dry = (await api("dry", { on: d.dry === "1" })).dry; banner(); settings(); });
     if ("copy" in d && d.copy) return navigator.clipboard.writeText(d.copy).then(() => toast("Kimásolva."), () => toast("Jelöld ki, és másold ki kézzel.", 1));
     if ("remount" in d) { C.session = null; shell(); LIST = META = null; load(true); }
