@@ -1,14 +1,18 @@
 # Rendeléskezelő és webshop: beállítás
 
-Minden rendelés egy Google-táblázatban van. A táblázathoz tartozó program (Apps Script) fogadja a webshop rendeléseit, behúzza a BrickLinket, követi a Foxpost-csomagokat, és kiszolgálja az Admin oldalt (`befektetoknek.html`).
+Minden rendelés egy Google-táblázatban van. A táblázathoz tartozó program (Apps Script) fogadja a webshop rendeléseit, kezeli a fizetést, behúzza a BrickLinket, követi a Foxpost-csomagokat, és kiszolgálja az Admin oldalt (`befektetoknek.html`).
+
+**Ki kicsoda?** Az eladó, a számlakiállító, a készlet tulajdonosa és az adatkezelő Csikós Máté egyéni vállalkozó, a webshopban és a BrickLinken is. A The Financial Company Kft. a lebonyolító: csomagol, felad, kezeli a domaint és a Foxpost-fiókot. Ő adatfeldolgozó.
+
+Kulcsot, bankszámlaszámot, vevői adatot és a raktár címét soha ne írd fájlba vagy csevegésbe: ez a tárhely nyilvános. Ezek helye csak a szkripttulajdonságok között van.
 
 ## 1. Táblázat és program (egyszer)
 
-1. Az **eladó** Google-fiókjában hozz létre egy új táblázatot, például „MF rendelések” néven. A táblázatot ne oszd meg mással: vevői adat lesz benne.
-2. **Bővítmények → Apps Script**. Hozz létre négy szkriptfájlt, és másold beléjük az `apps-script/` mappa tartalmát: `Code`, `Rendeleskezelo`, `BrickLink`, `Foxpost`.
+1. Az eladó Google-fiókjában hozz létre egy új táblázatot, például „MF rendelések” néven. Ne oszd meg: vevői adat lesz benne.
+2. **Bővítmények → Apps Script**. Hozz létre öt szkriptfájlt, és másold beléjük az `apps-script/` mappa tartalmát: `Code`, `Rendeleskezelo`, `Fizetes`, `BrickLink`, `Foxpost`.
 3. **Projektbeállítások**: kapcsold be az „appsscript.json megjelenítése” beállítást, és másold be az `appsscript.json` tartalmát is.
 4. **Projektbeállítások → Szkripttulajdonságok**: vedd fel az alábbiakat.
-5. Válaszd ki felül a `beallitas` függvényt, és nyomd meg a **Futtatás** gombot. Engedélyezd a hozzáférést. A napló kiírja, mi van kész, és mi hiányzik. Bármikor újra futtatható.
+5. Válaszd ki a `beallitas` függvényt, és nyomd meg a **Futtatás** gombot. Engedélyezd a hozzáférést. A napló kiírja, mi van kész, és mi hiányzik. Bármikor újra futtatható.
 6. **Telepítés → Új telepítés → Webalkalmazás**. Végrehajtás: **saját magamként**. Hozzáférés: **bárki**. Másold ki az `/exec` végű címet.
 7. A `data/shop.json` fájlban az `"endpoint"` legyen ez a cím.
 
@@ -16,52 +20,89 @@ Ha később változik a kód: **Telepítések kezelése → Szerkesztés → Új
 
 ### Szkripttulajdonságok
 
-| Név | Mi ez? |
-|---|---|
-| `ELADO_NEV`, `ELADO_CIM`, `ELADO_NYILV`, `ELADO_ADOSZAM`, `ELADO_EMAIL`, `ELADO_TEL` | Az eladó hivatalos adatai. Ő szerződik a vevővel, az ő neve van a leveleken. |
-| `LEBONYOLITO_NEV` | Aki a csomagokat feladja, és akié a Foxpost-fiók. Ha ugyanaz, írd be újra az eladó nevét. |
-| `BANK_ACCOUNT`, `BANK_NAME` | Az eladó bankszámlája, ez kerül az átutalási útmutatóba. |
-| `OWNER_EMAIL` | Ide jön az értesítés az új rendelésekről. |
-| `GO_LIVE` | Az induló nap, például `2027-01-05`. Az ettől leadott BrickLink-rendelések jönnek be. |
-| `BL_CONSUMER_KEY`, `BL_CONSUMER_SECRET`, `BL_TOKEN`, `BL_TOKEN_SECRET` | A négy BrickLink-kulcs, ugyanaz, mint a GitHubon. |
-| `FOXPOST_USER`, `FOXPOST_PASS`, `FOXPOST_APIKEY` | A Foxpost API-hozzáférés. |
-| `ADMIN_USER_1`, `ADMIN_USER_2` … | Aki beléphet. Az értéket az Admin oldal készíti el, lásd lent. |
-
-Amíg az eladó, a lebonyolító vagy a bankszámla adata hiányzik, a vevőnek nem megy levél, és a pénztár nem fogad rendelést.
+| Név | Mi ez? | Kell a nyitáshoz? |
+|---|---|---|
+| `ELADO_NEV`, `ELADO_CIM`, `ELADO_NYILV`, `ELADO_ADOSZAM`, `ELADO_EMAIL`, `ELADO_TEL` | Az eladó hivatalos adatai, ugyanúgy, ahogy az impresszumban vannak. | igen |
+| `LEBONYOLITO_NEV` | The Financial Company Kft. | igen |
+| `BL_CONSUMER_KEY`, `BL_CONSUMER_SECRET`, `BL_TOKEN`, `BL_TOKEN_SECRET` | A négy BrickLink-kulcs. Ezekkel foglaljuk le a készletet. | igen |
+| `ATVETEL_CIM` | A személyes átvétel pontos címe. Csak a vevő levelében és az Admin oldalon jelenik meg. | igen, ha van személyes átvétel |
+| `BANK_ACCOUNT`, `BANK_NAME` | Az eladó bankszámlája. Csak levélben jut el a vevőhöz. | átutaláshoz és utánvéthez |
+| `STRIPE_KEY` | Korlátozott Stripe-kulcs, `rk_live_` kezdettel. | bankkártyához |
+| `OWNER_EMAIL` | Ide jönnek az értesítések és a riasztások. | ajánlott |
+| `GO_LIVE` | Az induló nap, például `2027-01-05`. Az ettől leadott BrickLink-rendelések jönnek be, és ezekhez kér számlát a rendszer. | ajánlott |
+| `FOXPOST_USER`, `FOXPOST_PASS`, `FOXPOST_APIKEY` | A Foxpost API-hozzáférés. | címkéhez |
+| `PROBA_KOD` | Legalább 16 jelű, kitalált kód a próbarendeléshez. Indulás után töröld. | nem |
+| `ADMIN_USER_1` … | Jelszavas belépés, lásd lent. | nem |
+| `ADMIN_GOOGLE` | Csak akkor kell, ha nem a tulajdonos megszokott Google-címe lép be. A `nem` érték kikapcsolja a Google-belépést. | nem |
 
 ## 2. Belépés
 
-1. Lépj be az Admin oldalon az admin jelszóval. Az első alkalommal a **Rendelések** fül kiír egy sort.
-2. Ezt másold be az `ADMIN_USER_1` tulajdonságba, majd nyomd meg a **Kész, belépek** gombot.
-3. A második ember kódját a **Beállítások → Új hozzáférés** résznél készítsétek el. A saját jelszavát ő írja be. Az ő sora az `ADMIN_USER_2`.
+- **Google-fiókkal**: a tulajdonosnak nincs teendője. A program a Google-lel ellenőrizteti, hogy tényleg ő lépett be.
+- **Jelszóval**: lépj be az Admin oldalon. A **Rendelések** fül kiír egy sort, ezt másold az `ADMIN_USER_1` tulajdonságba.
+- **Más embernek**: **Beállítások → Új hozzáférés**. A jelszavát ő írja be, az ő sora az `ADMIN_USER_2`.
 
-A jelszó nem megy el sehova, a sorban csak egy ellenőrző kód van. Ha valakit ki kell zárni, töröld a sorát: azonnal kiesik.
+A jelszó nem megy el sehova. Ha valakit ki kell zárni, töröld a sorát: azonnal kiesik.
 
-## 3. Próbaüzem, aztán élesítés
+## 3. Stripe
 
-Induláskor próbaüzem van (`DRY_RUN` = `true`). A készletlevonás és a feladási levél ilyenkor csak naplózódik. **A csomagcímke és a webshop visszaigazolása próbaüzemben is valódi.**
+1. A Stripe-fiók az eladóé legyen (egyéni vállalkozó), és a kifizetés az ő bankszámlájára menjen.
+2. **Settings → Payment methods**: a kártya, az Apple Pay és a Google Pay legyen bekapcsolva.
+3. **Developers → API keys → Create secret key → egyéni jogosultságok**. Csak ezek kellenek, minden más **None**:
+   - **Checkout Sessions: Write**
+   - **PaymentIntents: Read**
+   - **Charges: Read**
+   - **Events: Read** (csak ha webhook is lesz)
+4. A kulcsot a `STRIPE_KEY` tulajdonságba másold. A teljes jogú `sk_live_` kulcsot a program nem fogadja el.
+5. **Webhook (nem kötelező)**. Nélküle is minden fizetés beérkezik: amikor a vevő visszaér az oldalra, és tízpercenként az időzítővel. Ha szeretnéd: **Developers → Webhooks**, a cím az `/exec` végű webcím, az események: `checkout.session.completed`, `checkout.session.expired`, `charge.refunded`, `charge.dispute.created`. Ha a Stripe sikertelen kézbesítést jelez, töröld a webhookot.
 
-1. Vegyél fel egy próbarendelést, és nézd meg a Naplót.
-2. **Beállítások → Éles mód bekapcsolása**. Ami a próbaüzemben történt, az utólag nem hajtódik végre.
-3. A webshop a `data/shop.json` szerint nyit: `"open": true`, vagy magától a `launch` napon, ha az `endpoint` ki van töltve. Előtte ellenőrizd a díjakat.
+A program visszatérítést soha nem indít. Visszatéríteni a Stripe oldalán lehet, az Admin csak mutatja.
 
-Az ÁSZF-ben, az adatkezelési tájékoztatóban és az impresszumban indulás előtt az eladó neve legyen. A `beallitas` ezt is ellenőrzi.
+## 4. Szállítás és árak (`data/shop.json`)
 
-## 4. Korábbi BrickLink-rendelések
+- `fee`: a díj forintban. **Ahol `null`, az a mód sehol nem választható.** Az ár nélküli módokat az indulási ellenőrzés felsorolja.
+- `letter`: mi mehet postai levélként. Most csak minifigura (`MINIFIG`), legfeljebb 4 darab. A levél a postaládához legfeljebb 324 × 229 × 24 mm és 2 kg lehet, ezért a vastagságra figyelj.
+- `free_shipping_from`: ekkora részösszegtől ingyenes a szállítás. `null` = kikapcsolva.
+- `cod_fee`: az utánvét díja. `card_minutes`: ennyi percig tartjuk a darabokat kártyás fizetésnél. `transfer_days`: ennyi nap van utalni.
+- `pickup_address`: ha ide beírod az átvétel címét, a pénztárban nyilvános lesz. Üresen csak a vevő levelében szerepel.
 
-Maguktól nem jönnek be. Ha jogilag rendben van, add meg az `IMPORT_FROM` tulajdonságot (például `2022-01-01`). A megőrzési időnél (5 év) régebbi rendelés ekkor sem kerül be. A behúzás részletekben, magától halad.
+Feladáskor a postai levélhez az Admin a másolható címet adja. Ajánlott levélnél a szám a **Feladtam** gombnál írható be.
 
-## 5. Adatmegőrzés
+## 5. Próba, aztán nyitás
+
+1. Tegyél be **tesztkulcsot** (`rk_test_…`) a `STRIPE_KEY` helyére, és adj meg egy `PROBA_KOD` értéket. Maradjon próbaüzem (`DRY_RUN` = `true`) és `"open": false`.
+2. Nyisd meg: `kosar.html#proba=A-KÓDOD`. Az oldal kiírja, hogy teszt. Rendelj, és fizess a Stripe tesztkártyájával (4242 4242 4242 4242). **A levelek valódiak, ezért a saját címedet add meg.**
+3. Nézd meg az Admin oldalon, hogy **Fizetve** lett-e. Próbálj ki egy átutalást és egy lejárt fizetést is.
+4. Cseréld a kulcsot az élesre, töröld a `PROBA_KOD` értékét, és az Admin **Beállítások** részében kapcsold be az éles módot.
+5. **Beállítások → Indulási ellenőrzés**: itt látod, mi hiányzik még.
+6. Ha minden kész, a `data/shop.json` fájlban `"open": true`. **Dátumra magától semmi nem nyílik ki.** Ha egy szükséges adat hiányzik, a bolt nyitott állapotban sem fogad rendelést.
+7. Bezárás bármikor: `"open": false`.
+
+## 6. Így működik
+
+- **Foglalás**: a megrendeléskor a darab azonnal lemegy a BrickLinkről, és csak utána lehet fizetni. Így ugyanaz a figura nem kelhet el kétszer. Ha a BrickLink nem elérhető, a bolt nem vesz fel rendelést.
+- **Bankkártya**: a vevőnek kb. egy órája van fizetni. Ha nem fizet, a rendelés törlődik, és a darab visszakerül.
+- **Átutalás**: a határidő előtti napon te is és a vevő is kap levelet. **Ha megjött a pénz, nyomd meg a „Fizetve” gombot**, különben a rendelés a határidő után törlődik.
+- **Utánvét**: csak annak, akinek már volt átvett rendelése ugyanazzal az e-mail-címmel és telefonszámmal. Aki nem ilyen, annak a levele átutalást kér. Az oldal ezt nem árulja el, hogy idegen ne tudja kideríteni, ki a vevőd.
+- **Elfogadás**: a szerződés az elfogadó levéllel jön létre (ÁSZF 4. pont). Az **Elfogadom** gomb küldi el, 48 órán belül.
+- **Fizetési gond**: piros jelzés és levél, ha eltérő összeg jött, kétszer fizettek, lemondott rendelésre fizettek, vagy közben elfogyott a termék.
+- **Számla**: a program nem állít ki számlát, csak jelzi, hogy **Számla kiállítandó**, amíg be nem írod a számlaszámot.
+- **Védelem a hamis rendelések ellen**: vevőnként 3, egy nap alatt összesen 30 kifizetetlen rendelés lehet nyitva. Ha betelik, levelet kapsz.
+
+## 7. Korábbi BrickLink-rendelések
+
+Maguktól nem jönnek be. Ha jogilag rendben van, add meg az `IMPORT_FROM` tulajdonságot (például `2022-01-01`). A megőrzési időnél (5 év) régebbi rendelés ekkor sem kerül be.
+
+## 8. Adatmegőrzés
 
 - `RETENTION_YEARS` (5): ennyi évvel a lezárás után törlődnek a személyes adatok. Az összeg és a tételek megmaradnak.
 - `TRACK_RETENTION_YEARS` (1): ennyi év után törlődik a csomagszám és a csomag útja.
 - `RETENTION_AUTO`: `false` mellett a napi futás csak listát készít a **Törlésre vár** lapra, és az Admin oldal szól. `true` mellett magától töröl.
 - A vevő adatainak kiadása és törlése a rendelés alján, az **Adatkezelés** résznél van.
 - A **Hozzáférési napló** lap mutatja, ki, mikor nyitott meg, töltött le vagy módosított vevői adatot.
-- A Gmailben maradt leveleket ez nem törli, azokat kézzel kell.
+- A Gmailben maradt leveleket és a Stripe adatait ez nem törli.
 
 ## Jó tudni
 
 - A táblázatban kézzel is javíthatsz, és saját oszlopot is felvehetsz. A fejléceket és a „(gépi)” oszlopokat ne írd át.
-- Webshop előnézete a saját böngésződben: `szettek.html?shop=preview`, kikapcsolás: `?shop=off`.
-- Hátravan: a Stripe bekötése a kártyás fizetéshez.
+- Előnézet a saját böngésződben, rendelés nélkül: `szettek.html?shop=preview`, kikapcsolás: `?shop=off`.
+- Próbák a fejlesztőnek: `tests/bolt/` (`node test.js`, `node bolt.test.js`, `node bolt.e2e.js`, `node ui.js`, `node ui2.js`). Csak hamis szolgáltatásokkal futnak.

@@ -750,3 +750,6 @@ a.pd-fig:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 
 .lock .gask .btn{margin-top:4px;text-align:center}
 #gInfo:focus{outline:none}
 .gno a{font-weight:700;color:var(--green);text-underline-offset:3px}
+.mkt[hidden]{display:none}   /* csak akkor jelenik meg, ha már van érvényes e-mail-cím */
+.co-form .co-opt+.co-muted{margin:10px 0 14px}.co-apt .co-f{margin-top:10px}
+@media (max-width:350px){.top__in:has(.cart-btn){gap:7px}.top .wrap{padding-inline:10px}.top__in:has(.cart-btn) .nav{gap:6px}.top__in:has(.cart-btn) .nav a{font-size:12px}.top__in:has(.cart-btn) .brand img{width:34px;height:34px}.cart-btn{padding:5px}.top__in:has(.cart-btn) .lang{padding:5px 6px}}

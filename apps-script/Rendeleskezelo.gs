@@ -54,6 +54,10 @@ function zarban_(fn) {
 function lap_(k) {
   if (LAP_[k]) return LAP_[k];
   var def = LAPOK[k], ss = ss_(), sh = ss.getSheetByName(def.nev), heads = def.cols.map(function (c) { return c[1]; });
+  if (!ZAR_) {   // hiányzó lapot vagy oszlopot csak zárban hozunk létre, hogy két egyszerre induló futás ne duplázza meg
+    var fej = sh && sh.getLastRow() > 0 ? sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String) : [];
+    if (heads.some(function (h) { return fej.indexOf(h) < 0; })) return zarban_(function () { return lap_(k); });
+  }
   if (sh && k === 'rend' && sh.getLastRow() > 0 && String(sh.getRange(1, 1).getValue()) === 'Időpont') {   // a webshop első változatának fejléce
     if (sh.getLastRow() > 1) sh.setName('Rendelések (régi)'); else sh.setName('Rendelések (régi, üres)');
     sh = null;
