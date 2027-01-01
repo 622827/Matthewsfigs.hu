@@ -4,7 +4,7 @@ const WS = [], T = [], t = (n, f) => T.push([n, f]), okr = r => { assert(r.ok, J
 function mk(p = {}, o = {}) {
   const F = new Fake(), W = new World({ fetch: F.handler(), ...o }); W.props = props(p); W.requireLock = true; WS.push(W); F.stripe.offset = () => W.offset;
   W.login = () => (W.s = W.post({ type: 'admin', action: 'login', token: TOKEN }).session); W.adm = (a, x = {}) => W.post({ type: 'admin', action: a, session: W.s, ...x });
-  F.inv.items = []; W.add = (no, lots, q, price = 1000, type = 'MINIFIG', x = {}) => { F.inv.items.push({ id: lots[0], type, no, name: 'Próba ' + no, cond: 'U', qty: q, price, lots, ...x }); const each = Math.ceil(q / lots.length); lots.forEach(l => F.lots.set(String(l), { inventory_id: l, item: { no, type }, quantity: each, is_retain: false, is_stock_room: false })); };
+  W.run('beallitas'); W.logs = []; F.calls = []; W.cache.clear(); F.inv.items = []; W.add = (no, lots, q, price = 1000, type = 'MINIFIG', x = {}) => { F.inv.items.push({ id: lots[0], type, no, name: 'Próba ' + no, cond: 'U', qty: q, price, lots, ...x }); const each = Math.ceil(q / lots.length); lots.forEach(l => F.lots.set(String(l), { inventory_id: l, item: { no, type }, quantity: each, is_retain: false, is_stock_room: false })); };
   W.wipe = () => { for (const k of [...W.cache.keys()]) if (/^(rl|k|fz|inv|dup):/.test(k)) W.cache.delete(k); }; W.tick = ms => { W.offset += ms; W.wipe(); }; W.ord = no => W.sheet('Rendelések').find(r => r.Rendelésszám === no); W.q = l => (F.lots.get(String(l)) || {}).quantity;
   return { F, W };
 }

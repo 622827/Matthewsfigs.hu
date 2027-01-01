@@ -28,7 +28,7 @@ class World {
     };
     const wrapSheet = S => {
       const pad = (r, c) => { while (S.rows.length < r) S.rows.push([]); const row = S.rows[r - 1]; while (row.length < c) row.push(''); };
-      const guard = () => { if (W.requireLock && W.lock !== self.exec) W.unlocked = (W.unlocked || 0) + 1; };
+      const guard = () => { if (W.requireLock && W.lock !== self.exec) { W.unlocked = (W.unlocked || 0) + 1; if (process.env.TRACE) console.log(new Error().stack.split('\n').filter(x => /\.gs/.test(x)).join('|')); } };
       const last = () => { for (let i = S.rows.length; i > 0; i--) if (S.rows[i - 1].some(x => x !== '')) return i; return 0; };
       const lastC = () => Math.max(0, ...S.rows.map(r => { for (let i = r.length; i > 0; i--) if (r[i - 1] !== '') return i; return 0; }));
       const write = (r, c, v) => { pad(r, c); S.rows[r - 1][c - 1] = parse(v); W.writes = (W.writes || 0) + 1; if (W.kill && W.kill(S, r, c, S.rows[r - 1][c - 1])) { W.kill = null; W.dead = true; } alive(); };

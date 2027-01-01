@@ -1,5 +1,5 @@
 const { chromium } = require('playwright'), assert = require('assert'), { start } = require('./server');
-(async () => { const S = start(8110), b = await chromium.launch(), p = await (await b.newContext({ locale: 'hu-HU' })).newPage(); S.F.shop.open = true; const it = S.F.inv.items.find(i => i.qty > 1 && !i.preorder);
+(async () => { const S = start(8110), b = await chromium.launch(), p = await (await b.newContext({ locale: 'hu-HU' })).newPage(); S.F.shop.open = true; S.W.props.DRY_RUN = 'false'; const it = S.F.inv.items.find(i => i.qty > 1 && !i.preorder);
   await p.addInitScript(([no]) => { localStorage.setItem('mfs-cart', JSON.stringify({ [no]: 1 })); }, [it.no]); await p.goto('http://localhost:8110/kosar.html'); await p.waitForSelector('#coForm');
   await p.click('input[name=ship][value=pickup]'); await p.click('input[name=pay][value=transfer]'); for (const [k, v] of Object.entries({ name: 'Bolt Vevő', email: 'bolt@pelda.hu', phone: '+36201112233', zip: '1111', city: 'Budapest', addr: 'Példa u. 1.' })) await p.fill(`#coForm [name=${k}]`, v);
   await p.click('#coNext'); await p.check('#accAszf'); await p.check('#accPriv'); let k = 0; await p.route('**/exec', async r => { if (k++ === 0) { await r.fetch(); return r.abort(); } return r.continue(); });

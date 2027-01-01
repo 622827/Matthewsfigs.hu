@@ -7,8 +7,9 @@ function start(port, o = {}) {
   const F = new Fake(), W = new World({ fetch: F.handler() }), t = [tok(PW), tok(PW2)];
   W.props = props({ DRY_RUN: 'true', ADMIN_USER_1: 'Teszt Eladó; elado; ' + sha(t[0]), ADMIN_USER_2: 'Teszt Lebonyolító; lebonyolito; ' + sha(t[1]), ...(o.props || {}) });
   if (!o.empty) seed(F, W);
-  const inv = b => { const s = crypto.pbkdf2Sync(b, 'matthewsfigs.hu/investors/v1', 600000, 48, 'sha256'); return { key: s.subarray(0, 32), id: s.subarray(32).toString('hex') }; };
+  const inv = b => { const s = crypto.pbkdf2Sync(b, 'matthewsfigs.hu/investors/v1', 600000, 48, 'sha256'); return { raw: s.toString('base64'), key: s.subarray(0, 32), id: s.subarray(32).toString('hex') }; };
   const enc = (key, d) => { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv), x = Buffer.concat([c.update(JSON.stringify(d)), c.final(), c.getAuthTag()]); return JSON.stringify({ v: 1, iv: iv.toString('base64'), ct: x.toString('base64') }); };
+  const inv2 = b => { const s = crypto.pbkdf2Sync(b, 'matthewsfigs.hu/packages/v1', 600000, 48, 'sha256'); return { raw: s.toString('base64') }; };
   const m = inv(PW), i1 = inv('befekteto-1'), blobs = { [m.id]: enc(m.key, { master: true, investors: [{ name: 'Próba Befektető', password: 'befekteto-1' }] }), [i1.id]: enc(i1.key, { investor: 'Próba Befektető', share: 0.7, deals: [] }) };
   const S = http.createServer((q, r) => {
     const u = new URL(q.url, 'http://x'), type = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml' };
@@ -18,7 +19,8 @@ function start(port, o = {}) {
     const f = path.join(ROOT, u.pathname === '/' ? 'index.html' : u.pathname); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
     r.writeHead(200, { 'content-type': type[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
   }).listen(port);
-  return { F, W, S, PW, PW2 };
+  F.stripe.offset = () => W.offset;
+  return { F, W, S, PW, PW2, keys: { master: m, kp: inv2(PW), investor: i1 } };
 }
 function seed(F, W) {
   const N = ['Kovács Bence', 'Tóth Eszter', 'Szabó Márk', 'Horváth Lilla', 'Varga Dániel', 'Kiss Réka', 'Molnár Ádám', 'Németh Zsófia', 'Farkas Gergő', 'Balogh Hanna', 'Lukas Schneider', 'Anna Nowak', 'Papp Zoltán', 'Juhász Petra'];
