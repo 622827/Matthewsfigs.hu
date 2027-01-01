@@ -198,7 +198,7 @@ function elfogyott_(msg, no, name, van) { var r = van > 0 ? msg('„' + name + '
 /** Zárban, közvetlenül a mentés előtt: az élő darabszám óta nem vitte-e el más? t0: az élő lekérdezés kezdete. */
 function megSzabad_(lines, sid, t0) {
   var R = rendFoglal_(), T = tartMasok_(tartOlvas_(), sid), M = lap_('mozg'), ment = {};
-  mind_(M).forEach(function (r) { var m = obj_(M, r); if (m.state === 'kész' && m.at && +m.at >= t0 - 1000) ment[m.item] = (ment[m.item] || 0) - m.delta; });
+  mind_(M).forEach(function (r) { var m = obj_(M, r); if (m.state === 'kész' && m.at && +m.at > t0) ment[m.item] = (ment[m.item] || 0) - m.delta; });
   for (var i = 0; i < lines.length; i++) { var l = lines[i]; if (l.elo - (R[l.no] || 0) - (T[l.no] || 0) - (ment[l.no] || 0) < l.qty) return l; }
   return null;
 }

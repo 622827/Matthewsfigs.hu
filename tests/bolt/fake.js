@@ -51,6 +51,7 @@ class Fake {
       if (p.startsWith('/label/')) return { body: Buffer.from('%PDF-1.4 fake') };
       if (m === 'DELETE') { const c = p.split('/').pop(); return this.parcels.delete(c) ? { code: 204, body: '' } : { code: 404, body: {} }; }
     }
+    if (url.startsWith('https://img.bricklink.com/')) return this.noImg ? { code: 404, body: '' } : { type: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') };
     if (url.startsWith('https://api.stripe.com/v1/')) { this.calls.push('ST ' + m + ' ' + url.slice(25)); return this.stripe.handle(m, url, opt); }
     if (url.startsWith('https://identitytoolkit.googleapis.com/v1/accounts:lookup')) { this.calls.push('GOOGLE'); const u = this.google[JSON.parse(opt.payload).idToken]; return u ? { body: { users: [u] } } : { code: 400, body: { error: { message: 'INVALID_ID_TOKEN' } } }; }
     throw new Error('Váratlan hívás: ' + m + ' ' + url);
@@ -82,7 +83,7 @@ class Stripe {
   event(type, object) { const id = 'evt_' + (++this.n) + 'proba'; this.events.set(id, { id, type, data: { object } }); return { id, object: 'event', type: 'hamis.tartalom', data: { object: { id: 'cs_live_hamis', payment_status: 'paid' } } }; }
 }
 const LIVE = 'rk_live_' + 'x'.repeat(16), TEST = 'rk_test_' + 'x'.repeat(16);
-const jwt = (o = {}) => 'e30.' + Buffer.from(JSON.stringify({ aud: 'matthewsfigs', exp: Math.floor(Date.now() / 1000) + 3000, n: Math.random(), ...o })).toString('base64url') + '.x';
+const jwt = (o = {}) => 'e30.' + Buffer.from(JSON.stringify({ aud: 'matthewsfigs', exp: Math.floor(Date.now() / 1000) + 3000, auth_time: Math.floor(Date.now() / 1000), email: 'csikos.mate.ovb@gmail.com', firebase: { sign_in_provider: 'google.com' }, n: Math.random(), ...o })).toString('base64url') + '.x';
 const iso = (days, base = Date.now()) => new Date(base - days * 864e5).toISOString();
 function blOrder(id, o = {}) {
   const date = o.date || iso(1), st = o.status || 'PAID';
@@ -95,5 +96,5 @@ function blOrder(id, o = {}) {
 }
 const TOKEN = 'a'.repeat(64), TOKEN2 = 'b'.repeat(64), sha = s => crypto.createHash('sha256').update(s).digest('hex');
 function props(o = {}) { return { SHEET_ID: 'SHEET1', DRY_RUN: 'false', BL_CONSUMER_KEY: KEYS.ck, BL_CONSUMER_SECRET: KEYS.cs, BL_TOKEN: KEYS.tk, BL_TOKEN_SECRET: KEYS.ts, FOXPOST_USER: 'fu', FOXPOST_PASS: 'fp', FOXPOST_APIKEY: 'FK', OWNER_EMAIL: 'tulaj@pelda.hu', BANK_ACCOUNT: '11111111-22222222', BANK_NAME: 'Bank',
-  ELADO_NEV: 'Próba Eladó egyéni vállalkozó', ELADO_CIM: '1000 Budapest, Próba u. 1.', ELADO_NYILV: '123', ELADO_ADOSZAM: '456', ELADO_EMAIL: 'elado@pelda.hu', ELADO_TEL: '+36 1 111 1111', LEBONYOLITO_NEV: 'Próba Lebonyolító Kft.', GO_LIVE: '2020-01-01', ATVETEL_CIM: 'Próba utca 9. (kitalált cím)', STRIPE_KEY: LIVE, ADMIN_USER_1: 'Teszt Eladó; elado; ' + sha(TOKEN), ADMIN_USER_2: 'Teszt Lebonyolító; lebonyolito; ' + sha(TOKEN2), ...o }; }
+  ELADO_NEV: 'Próba Eladó egyéni vállalkozó', ELADO_CIM: '1000 Budapest, Próba u. 1.', ELADO_NYILV: '123', ELADO_ADOSZAM: '456', ELADO_EMAIL: 'elado@pelda.hu', ELADO_TEL: '+36 1 111 1111', LEBONYOLITO_NEV: 'Próba Lebonyolító Kft.', GO_LIVE: '2020-01-01', STRIPE_KEY: LIVE, ADMIN_USER_1: 'Teszt Eladó; elado; ' + sha(TOKEN), ADMIN_USER_2: 'Teszt Lebonyolító; lebonyolito; ' + sha(TOKEN2), ...o }; }
 module.exports = { LIVE, TEST, jwt, Fake, blOrder, iso, props, TOKEN, TOKEN2, sha, KEYS };

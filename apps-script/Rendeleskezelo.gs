@@ -293,7 +293,7 @@ const ADMIN_ = {
   save: ment_,
   status: allapotot_,
   paid: function (o) { muvelet_(o.no, function (x) { fizetve_(x, KI_); }); stripeLezar_(String(o.no)); if (levonHaKell_(String(o.no)) && rend_(o.no).o.src === 'Webshop') levelKi_(String(o.no), 'fizetes'); return { order: reszlet_(rend_(o.no)) }; },
-  accept: elfogad_, invoice: szamlaz_, regular: torzsJelol_, wants: function () { return { wants: kivansagok_() }; },
+  accept: elfogad_, invoice: szamlaz_, regular: function (o) { return torzsJelol_(o); }, wants: function () { return { wants: kivansagok_() }; },
   payment: function (o) { var no = String(o.no); if (rend_(no).o.stripeState === 'nyitva') stripeEgyeztet_(no); var p = rend_(no).o.stripePi ? stripeReszlet_(no) : null; return { payment: p, order: reszlet_(rend_(no)) }; },
   issueDone: function (o) { return muvelet_(o.no, function (x) { rendIr_(x.L, x.r, x.o, { payIssue: '' }); naplo_(x.o.no, KI_, 'Fizetési gond lezárva'); }); },
   selfcheck: function () { return { check: onellenorzes_() }; },
