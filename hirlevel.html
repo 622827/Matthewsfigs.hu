@@ -64,6 +64,7 @@
 <script src="app.js?v=202701020900"></script>
 <script src="anim.js?v=202611091850" defer></script>
 <script>
+addEventListener("hashchange", () => location.reload());
 MFShop.ready.then(() => {
   // gombnyomás kell hozzá: a levelezők biztonsági ellenőrzése megnyitja a hivatkozásokat, de nem nyom gombot
   const m = /^#(igen|le)=([\w.-]{20,400})$/.exec(location.hash), el = document.getElementById("hir"), T = (h, e) => MFShop.hu() ? h : e;

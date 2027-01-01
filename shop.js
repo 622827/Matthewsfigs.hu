@@ -149,7 +149,8 @@
   function tick() {
     const el = document.getElementById("holdClock"), left = Math.max(0, HOLD.until - Date.now());
     if (el) el.textContent = `${Math.floor(left / 6e4)}:${String(Math.floor(left / 1e3) % 60).padStart(2, "0")}`;
-    if (live && !left && onCart() && step === "cart" && !payRef()) renderCart(); live = left > 0;
+    const was = live; live = left > 0;   // előbb a jel, mert a kirajzolás is meghívja ezt
+    if (was && !live && onCart() && step === "cart" && !payRef()) renderCart();
   }
   setInterval(tick, 1000);
   function setQty(no, n) {
@@ -168,6 +169,8 @@
       a = document.createElement("a"); a.id = "cartBtn"; a.className = "cart-btn"; a.href = "kosar.html";
       const lb = document.getElementById("langBtn"); top.insertBefore(a, lb || null);
     }
+    if (isOpen() && !document.getElementById("footAcc")) { const o = document.querySelector('.foot a[data-i18n="foot.order"]'); if (o) { const f = document.createElement("a"); f.id = "footAcc"; f.href = "fiok.html"; o.after(" · ", f); } }
+    const fa = document.getElementById("footAcc"); if (fa) fa.textContent = hu() ? "Fiókom" : "My account";
     const n = count();
     a.innerHTML = `<span class="cart-btn__ic" aria-hidden="true"></span><span class="cart-btn__t">${hu() ? "Kosár" : "Cart"}</span>${n ? `<b>${n}</b>` : ""}`;
     a.setAttribute("aria-label", (hu() ? "Kosár" : "Cart") + (n ? ` (${n})` : ""));
