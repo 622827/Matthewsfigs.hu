@@ -1,12 +1,8 @@
 /* Figura-igénylés („Mi kell a seregedbe?”)
-   Bármelyik [data-request] gomb megnyitja. Két út:
-   1) Messengeren írok – egyből a Messenger nyílik;
-   2) Összeállítom a listát – ELŐSZÖR név, e-mail, telefon (kötelező), utána kereső: a figura száma vagy neve
-      alapján legördülő listából választ, darabszámot ad, több figurát is felvehet; végül e-mailben vagy
-      Messengeren küldi el. E-mailnél a rendelésfogadó (data/shop.json endpoint, type: "request") kapja,
-      ha nincs még beállítva, előre kitöltött levél nyílik. */
+   Bármelyik [data-request] gomb megnyitja. ELŐSZÖR név, e-mail, telefon, utána kereső: a figura száma vagy neve alapján legördülő
+   listából választ, darabszámot ad, több figurát is felvehet. A listát a rendelésfogadó kapja (data/shop.json endpoint, type: "request");
+   ha nincs még beállítva, előre kitöltött levél nyílik. */
 (() => {
-  const MSG = "https://m.me/100091130775442";
   const MAIL = "csikos.mate.ovb@gmail.com";
   const hu = () => (document.documentElement.lang || "hu") !== "en";
   const T = (h, e) => (hu() ? h : e);
@@ -41,7 +37,7 @@
 
   let dlg, st;
   function open() {
-    st = { step: "choose", name: "", email: "", phone: "", lines: [], note: "", sent: null };
+    st = { step: "contact", name: "", email: "", phone: "", lines: [], note: "", sent: null };
     if (!dlg) {
       dlg = document.createElement("dialog"); dlg.className = "notify rq"; dlg.id = "rqDlg";
       document.body.appendChild(dlg);
@@ -61,26 +57,16 @@
   function render() {
     const head = `<button type="button" class="rq__x" data-x aria-label="${T("Bezárás", "Close")}">×</button>
       <p class="kicker">${T("Figura-rendelés", "Minifigure order")}</p>`;
-    if (st.step === "choose") {
-      dlg.innerHTML = `<div class="notify__in rq__in">${head}
-        <h3>${T("Mi kell a seregedbe?", "What does your army need?")}</h3>
-        <p>${T("Írj nekünk Messengeren, vagy állítsd össze itt a listát: írd be a figura számát vagy nevét, válaszd ki, és add meg a darabszámot.",
-               "Message us on Messenger, or build your list here: type the minifigure's number or name, pick it and set the quantity.")}</p>
-        <div class="rq__choose">
-          <a class="rq__tile" href="${MSG}?text=${encodeURIComponent(T("Szia! Figurákat szeretnék rendelni: ", "Hi! I'd like to order minifigures: "))}" target="_blank" rel="noopener" data-x>
-            <b>💬 ${T("Messengeren írok", "Message on Messenger")}</b><span>${T("Gyors kérdés, egyedi kérés", "A quick question or special request")}</span></a>
-          <button type="button" class="rq__tile is-main" data-go="contact"><b>📝 ${T("Összeállítom a listát", "Build my list")}</b><span>${T("Keresés szám vagy név alapján, darabszámmal", "Search by number or name, with quantities")}</span></button>
-        </div></div>`;
-    } else if (st.step === "contact") {
+    if (st.step === "contact") {
       dlg.innerHTML = `<form class="notify__in rq__in" novalidate>${head}
-        <h3>${T("Először az elérhetőséged", "First, your contact details")}</h3>
-        <p>${T("Ezen keresünk meg az ajánlattal és a visszaigazolással. Mindhárom kötelező.", "We'll contact you here with the quote and confirmation. All three are required.")}</p>
+        <h3>${T("Mi kell a seregedbe?", "What does your army need?")}</h3>
+        <p>${T("Összeállítod a listát, mi pedig megírjuk, mi elérhető, és mennyiért. Előbb add meg, hol érünk el.", "You build the list, and we write back with availability and a quote. First, tell us how to reach you.")}</p>
         <label>${T("Név", "Name")}<input name="name" autocomplete="name" required value="${esc(st.name)}"></label>
         <label>E-mail<input name="email" type="email" autocomplete="email" required value="${esc(st.email)}"></label>
         <label>${T("Telefonszám", "Phone")}<input name="phone" type="tel" autocomplete="tel" required placeholder="+36 30 123 4567" value="${esc(st.phone)}"></label>
         <p class="rq__err" role="alert"></p>
         <p class="rq__small">${T('Az adataidat csak a rendelésed intézéséhez használjuk, lásd az <a href="adatkezeles.html" target="_blank">adatkezelési tájékoztatót</a>.', 'We only use your details to handle your order – see our <a href="adatkezeles.html" target="_blank">privacy notice</a> (HU).')}</p>
-        <div class="notify__btns"><button type="button" class="btn btn--line" data-go="choose">${T("Vissza", "Back")}</button><button class="btn btn--gold" type="submit">${T("Tovább a figurákhoz", "Next: minifigures")}</button></div>
+        <div class="notify__btns"><button type="button" class="btn btn--line" data-x>${T("Mégsem", "Cancel")}</button><button class="btn btn--gold" type="submit">${T("Tovább a figurákhoz", "Next: minifigures")}</button></div>
       </form>`;
       const f = dlg.querySelector("form");
       f.onsubmit = e => {
@@ -117,11 +103,10 @@
       dlg.querySelectorAll("[data-qi]").forEach(i => i.onchange = () => { st.lines[+i.dataset.qi].qty = Math.max(1, Math.min(999, parseInt(i.value, 10) || 1)); render(); });
     } else if (st.step === "send") {
       dlg.innerHTML = `<div class="notify__in rq__in">${head}
-        <h3>${T("Hogyan küldjük el?", "How should we send it?")}</h3>
+        <h3>${T("Így küldjük el", "This is what we send")}</h3>
         <pre class="rq__pre">${esc(msgText())}</pre>
         <div class="rq__choose">
           <button type="button" class="rq__tile is-main" data-send="email"><b>✉️ ${T("Küldés e-mailben", "Send by e-mail")}</b><span>${T("Visszaigazolást kapsz e-mailben", "You'll get a confirmation by e-mail")}</span></button>
-          <button type="button" class="rq__tile" data-send="messenger"><b>💬 ${T("Küldés Messengeren", "Send on Messenger")}</b><span>${T("Előre kitöltött üzenet nyílik", "Opens a pre-filled message")}</span></button>
         </div>
         <p class="rq__err" role="alert"></p>
         <div class="notify__btns"><button type="button" class="btn btn--line" data-go="list">${T("Vissza", "Back")}</button></div>
@@ -129,8 +114,7 @@
     } else if (st.step === "done") {
       dlg.innerHTML = `<div class="notify__in rq__in">${head}
         <h3>${T("Köszönjük, megkaptuk!", "Thanks, we've got it!")}</h3>
-        <p>${st.sent === "messenger" ? T("Küldd el a Messengerben megnyílt üzenetet, és hamarosan válaszolunk.", "Send the message that opened in Messenger and we'll reply soon.")
-          : st.sent === "mailto" ? T("Küldd el a levelezőprogramodban megnyílt levelet, és hamarosan válaszolunk.", "Send the e-mail that opened in your mail app and we'll reply soon.")
+        <p>${st.sent === "mailto" ? T("Küldd el a levelezőprogramodban megnyílt levelet, és hamarosan válaszolunk.", "Send the e-mail that opened in your mail app and we'll reply soon.")
           : T("A kérésed beérkezett. Hamarosan jelentkezünk az ajánlattal a megadott e-mail címen vagy telefonon.", "Your request has arrived. We'll get back to you with a quote soon by e-mail or phone.")}</p>
         <div class="notify__btns"><button type="button" class="btn btn--gold" data-x>${T("Bezárás", "Close")}</button></div></div>`;
     }
@@ -176,11 +160,6 @@
 
   async function send(how, btn) {
     const err = dlg.querySelector(".rq__err");
-    if (how === "messenger") {
-      window.open(MSG + "?text=" + encodeURIComponent(msgText()), "_blank", "noopener");
-      post().catch(() => {});                      // also logged by the order handler when it is live
-      st.sent = "messenger"; st.step = "done"; render(); return;
-    }
     btn.disabled = true;
     try {
       const ok = await post();

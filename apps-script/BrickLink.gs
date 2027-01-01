@@ -249,7 +249,7 @@ function lotTerv_(type, item, cond, qty) {
 /** A mozgások összehangolása a rendeléssel. Ugyanaz a hívás többször is ugyanazt az eredményt adja. Csak zárban hívható. */
 function keszletEgyeztet_(o, items) {
   if (o.src === 'BrickLink') return;
-  var M = lap_('mozg'), mv = sorai_('mozg', o.no), on = o.stock !== 'nem' && o.status !== 'Lemondva', want = {}, lines = {}, uj = [], seq = mv.length, now = new Date();
+  var M = lap_('mozg'), mv = sorai_('mozg', o.no), on = o.stock !== 'nem' && o.stock !== 'később' && o.status !== 'Lemondva', want = {}, lines = {}, uj = [], seq = mv.length, now = new Date();
   items.forEach(function (x) { if (x.item && x.type) { want[x.line] = on ? x.qty : 0; lines[x.line] = x; } });
   mv.forEach(function (m) { if (!(m.line in want)) want[m.line] = 0; });
   var add = function (m) { m.id = o.no + '/' + (++seq); m.no = o.no; m.state = 'terv'; m.at = now; m.tries = 0; uj.push(m); };

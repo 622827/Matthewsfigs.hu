@@ -68,7 +68,7 @@
         <select id="omSrc" aria-label="Forrás"><option value="">Minden forrás</option></select></div>
       <div class="om-chips" id="omChips" role="group" aria-label="Szűrés állapot szerint"></div>
       <div id="omList" aria-live="polite" aria-busy="true"></div>
-      <div class="om-tools"><button type="button" data-sync>Frissítés most</button><button type="button" data-csv>Táblázat letöltése</button><button type="button" data-set>Beállítások</button><span id="omAt"></span></div>
+      <div class="om-tools"><button type="button" data-sync>Frissítés most</button><button type="button" data-wants>Előrendelések</button><button type="button" data-csv>Táblázat letöltése</button><button type="button" data-set>Beállítások</button><span id="omAt"></span></div>
       <dialog class="om-dlg om-dlg--big" id="omOrder" aria-labelledby="omOrderH"></dialog>
       <dialog class="om-dlg om-dlg--big" id="omForm" aria-labelledby="omFormH"></dialog>
       <dialog class="om-dlg" id="omAsk" aria-labelledby="omAskH"></dialog>`; TOAST.hidden = true; R.append(TOAST);
@@ -154,7 +154,7 @@
     if (HU.indexOf(o.status) >= 4) return o.carrier === "foxpost" && o.track ? null : ["handed", "Átvette"];   // a Foxpost-csomag magától lép
     if (o.payKind === "card" && !o.paidAt) return null;   // a Stripe jelzi, nem kézzel
     if (!o.paidAt && !/utánvét|átvételkor/i.test(o.pay)) return ["paid", "Fizetve"];
-    if (personal(o)) return ["handed", "Átadtam"];
+    if (personal(o)) return HU.indexOf(o.status) < 3 ? ["ready", "Összekészítve, jöhet érte"] : ["handed", "Átadtam"];
     if (o.kind === "letter") return ["drop", "Feladtam"];
     if (o.track) return ["drop", o.carrier === "foxpost" ? "Beraktam az automatába" : "Feladtam"];
     return !o.carrier || o.carrier === "foxpost" ? ["label", "Címke készítése"] : ["drop", "Feladtam"];
@@ -178,7 +178,7 @@
       ${off || personal(o) ? "" : `<ol class="om-steps">${(letter ? STEPS.slice(0, 3) : STEPS).map((s, i) => `<li class="${i < st ? "is-done" : i === st ? "is-cur" : ""}"${i === st ? ` aria-current="step"` : ""}><i>${i < st ? "✓" : i + 1}</i>${s}</li>`).join("")}</ol>`}
       ${n ? `<button type="button" class="btn btn--gold om-next" data-act="${n[0]}">${n[1]}</button>` : ""}
       <div class="om-acts">${b("edit", "Szerkesztés")}${acts.join("")}</div>
-      <div class="om-cols"><section class="om-card"><h3>Vevő</h3><dl>${f("Telefon", o.phone && `<a href="tel:${esc(o.phone.replace(/[^\d+]/g, ""))}">${esc(o.phone)}</a>`, "phone")}${f("E-mail", o.email && `<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`, "email")}${f("Cím", esc(o.addr), "addr")}${f("Ország", esc(o.country && o.country !== "HU" ? o.country : ""), "country")}${f("Számlázás", esc([o.company, o.billing, o.tax].filter(Boolean).join(", ")))}</dl>${o.phone || o.email || o.addr || o.billing ? "" : `<p class="om-mut">Nincs megadva elérhetőség.</p>`}</section>
+      <div class="om-cols"><section class="om-card"><h3>Vevő</h3><dl>${f("Telefon", o.phone && `<a href="tel:${esc(o.phone.replace(/[^\d+]/g, ""))}">${esc(o.phone)}</a>`, "phone")}${f("E-mail", o.email && `<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`, "email")}${f("Cím", esc(o.addr), "addr")}${f("Ország", esc(o.country && o.country !== "HU" ? o.country : ""), "country")}${f("Számlázás", esc([o.company, o.billing, o.tax].filter(Boolean).join(", ")))}</dl>${o.phone || o.email || o.addr || o.billing ? "" : `<p class="om-mut">Nincs megadva elérhetőség.</p>`}${o.email && !o.anon ? `<div class="om-acts">${b("reg", o.regular || o.regularManual === "igen" ? "★ Törzsvásárló" : "Törzsvásárló?")}</div>` : ""}</section>
       <section class="om-card"><h3>Szállítás</h3><dl>${f("Mód", esc(o.ship), "ship")}${f("Átvétel helye", esc(o.pickup))}${f("Csomagszám", o.track && `${link(o.trackUrl) ? `<a href="${link(o.trackUrl)}" target="_blank" rel="noopener">${esc(o.track)} ↗</a>` : esc(o.track)} <small>${esc(CAR[o.carrier] || "")}</small>`, "track")}${f("Célautomata", esc(o.aptName || o.apt))}${f("Feladva", esc(dt(o.shippedAt)))}${f("Levél a vevőnek", o.mailState === "elküldve" ? "Elküldve: " + esc(dt(o.mailAt)) : o.mailState === "próba" ? "Próbaüzem, nem ment ki" : o.mailState ? "Nem biztos, hogy elment" : !o.email ? "Nincs e-mail-cím" : o.mailOn ? "Feladáskor megy" : "Kikapcsolva")}</dl>
         ${where ? `<address class="om-adr om-pre">${esc(where)}</address><button type="button" class="om-b" data-copy="${esc(where)}">Cím másolása</button>` : ""}
         <div class="om-acts">${o.track && !letter ? b("refresh", "Állapot frissítése") : ""}${b("mail", o.mailState && o.mailState !== "próba" ? "Levél újraküldése" : "Levél előnézete")}${b("copy", "Követőlink másolása")}</div></section></div>
@@ -194,6 +194,8 @@
       ${o.anon ? "" : `<details class="om-card"><summary>Adatkezelés</summary><p class="om-mut">Ha a vevő kéri az adatait vagy a törlésüket. Ugyanennek a vevőnek az összes rendelésére vonatkozik.</p><div class="om-acts">${b("gdprout", "Vevő adatainak kiadása")}${b("gdprdel", "Vevő adatainak törlése", "om-b--r")}</div></details>`}</div>`);
   }
   const act = {
+    ready: b => run(b, "status", { to: "Átvehető" }, "Szóltunk a vevőnek, hogy átveheti."),
+    reg: () => ask("Törzsvásárló", `<p>Törzsvásárló az, akinek már volt kifizetett és átvett rendelése. Ezt itt kézzel felülírhatod. Csak ő kérhet utánvétet.</p>${seg("reg", [["auto", "Automatikus"], ["igen", "Törzsvásárló"], ["nem", "Nem az"]], O.regularManual || "auto", "Ez a vevő")}`, "Mentés", (b, f) => run(b, "regular", { on: { auto: null, igen: true, nem: false }[f.reg.value] }, "Elmentve.")),
     accept: b => run(b, "accept", {}, "Elfogadva, a levél elment."),
     issue: () => ask("Elintézted?", `<p>A figyelmeztetés eltűnik a rendelésről. A naplóban megmarad, hogy mi volt.</p>`, "Elintéztem", b => run(b, "issueDone")),
     stripe: b => busy(b, "Megnézem…", async () => { const r = await api("payment", { no: O.no }), p = r.payment; show(r.order); $("#omPay").innerHTML = p ? `Befizetve: ${esc(money(p.paid, "HUF"))}. ${p.refunded ? `Visszatérítve: ${esc(money(p.refunded, "HUF"))}. ` : ""}${p.disputed ? "<b>A vevő vitatja a fizetést.</b> " : ""}<a href="${link(p.url)}" target="_blank" rel="noopener">Megnyitás a Stripe-ban ↗</a> Visszatéríteni csak ott lehet.` : "Még nem érkezett bankkártyás fizetés."; reload(); }),
@@ -371,6 +373,10 @@
     R.onclick = click; R.querySelector("form").onsubmit = async ev => { ev.preventDefault(); const f = ev.target, h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(C.token))); $("#omCode").innerHTML = codeBox("ADMIN_USER_1", `${f.elements.name.value.replace(/;/g, " ").trim()}; ${f.role.value}; ${[...h].map(b => b.toString(16).padStart(2, "0")).join("")}`); };
   }
   function noEndpoint() { R.className = "om"; R.innerHTML = `<div class="om-card om-setup"><h2>A rendeléskezelő még nincs bekötve</h2><p>Előbb a Google-táblázatot és a hozzá tartozó programot kell beállítani. A lépések a <code>docs/webshop-beallitas.md</code> leírásban vannak.</p></div>`; }
+  async function wants() {
+    const l = (await api("wants")).wants, by = {}; l.forEach(x => { const k = x.kind === "figuralista" ? "" : x.no; if (k) by[k] = (by[k] || 0) + x.qty; }); const K = { "előrendelés": "Előrendelés", "értesítés": "Szólj, ha megérkezik", figuralista: "Figuralista" };
+    dlg("#omAsk", head("omAskH", "Amit a vevők kérnek") + `<div class="om-body">${l.length ? `<p class="om-mut">Ha a termék újra készleten van, a rendszer magától ír nekik egyszer.</p>${l.map(x => `<section class="om-card"><h3>${esc(K[x.kind] || x.kind)}${x.qty > 1 ? ` · ${x.qty} db` : ""}</h3><p class="om-pre"><b>${esc((x.no ? short(x.no) + " " : "") + x.item)}</b>${x.no && by[x.no] > x.qty ? ` <small>(összesen ${by[x.no]} db kell)</small>` : ""}</p><p>${esc(x.name)} · <a href="mailto:${esc(x.email)}">${esc(x.email)}</a>${x.phone ? ` · ${esc(x.phone)}` : ""}</p>${x.note ? `<p class="om-pre">${esc(x.note)}</p>` : ""}<p class="om-mut">${esc(dt(x.at))}</p></section>`).join("")}` : `<p>Most nincs várakozó kérés.</p>`}</div>`);
+  }
   async function retention() {
     const r = (await api("retention")).retention;
     ask("Lejárt adatmegőrzési idő", r.waiting ? `<p>${r.waiting} rendelésnél járt le a megőrzési idő. A törlés végleges, az összegek és a tételek megmaradnak.</p><ul class="om-miss">${r.list.map(x => `<li>${esc(x.no)}: ${esc(x.what)} <small>(${esc(day(x.due))})</small></li>`).join("")}</ul>` : `<p>Nincs törölni való.</p>`, r.waiting ? "Végleges törlés" : "Rendben", b => r.waiting ? busy(b, "Törlöm…", async () => { const x = (await api("retentionRun")).retention; toast(x.done + " rendelés rendezve."); reload(); return x; }) : true, r.waiting ? "r" : "");
@@ -392,7 +398,7 @@
     if (d.follow) return busy(b, "", async () => { const r = await api("follow", { no: O.no, field: d.follow }); show(r.order); toast("Mostantól a BrickLink frissíti."); reload(); });
     if (d.fix) return busy(b, "…", async () => { const r = await api("stockFix", { id: d.id, how: d.fix }); show(r.order); reload(); });
     if ("sync" in d) return busy(b, "Frissítem…", async () => { const r = (await api("sync")).sync; toast({ hiba: r.error, fut: "Már fut egy frissítés, pár perc múlva nézd meg.", "nincs kulcs": "A BrickLink-kulcsok még hiányoznak.", "nincs induló nap": "Az induló nap (GO_LIVE) még hiányzik." }[r.state] || "Friss minden.", r.state === "hiba"); return reload(); });
-    if ("csv" in d) return csv(b); if ("set" in d) return settings(); if ("ret" in d) return busy(b, "…", retention);
+    if ("wants" in d) return busy(b, "Betöltés…", wants); if ("csv" in d) return csv(b); if ("set" in d) return settings(); if ("ret" in d) return busy(b, "…", retention);
     if ("check" in d) return busy(b, "Ellenőrzöm…", async () => { const c = (await api("selfcheck")).check, li = l => `<ul class="om-miss">${l.map(x => `<li>${esc(x.text)}</li>`).join("")}</ul>`, x = c.list.filter(i => i.block), y = c.list.filter(i => !i.block);
       $("#omChk").innerHTML = `<p><b>${c.open ? "A webshop nyitva van." : c.ready ? "Minden készen áll. A nyitáshoz a shop.json fájlban „open”: true kell." : "A webshop még nem nyitható ki."}</b>${c.stripe === "test" ? " A bankkártyás fizetés teszt módban van." : ""}</p>${x.length ? `<h4>Emiatt marad zárva</h4>${li(x)}` : ""}${y.length ? `<h4>Ezekről tudj</h4>${li(y)}` : ""}`; });
     if (d.dry) return busy(b, "Mentés…", async () => { if (d.dry === "0" && !confirm("Éles mód: mostantól az új eladások valóban lemennek a BrickLink-készletből, és a vevők levelet kapnak. Bekapcsolod?")) return; META.dry = (await api("dry", { on: d.dry === "1" })).dry; banner(); settings(); });

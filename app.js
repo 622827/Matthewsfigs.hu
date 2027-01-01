@@ -45,7 +45,7 @@
     "src.c4t":"Extra services","src.c4":"Part-outs, wanted list fulfilment and valuation.",
     "ord.title":"How to order",
     "ord.s1t":"Pick","ord.s1":"Browse our range here on the website.",
-    "ord.s2t":"Order","ord.s2":"Click a product and we'll reserve it for you on Messenger.",
+    "ord.s2t":"Order","ord.s2":"Put it in your cart and order it in a few steps.",
     "ord.s3t":"Receive","ord.s3":"Careful packing, shipping or pickup in Budapest.",
     "ord.bl":"Our range","co.kicker":"Webshop","co.title":"Cart & checkout",
     "news.tag":"Latest news","news.title":"Our webshop launches on 5 January!","news.lead":"Soon you can order directly here on the website – no need to message us on Facebook.",
@@ -378,27 +378,28 @@
       <h3>${esc(sn)} ${esc(i.name)}</h3>`;
     const choose = () => {
       dlg.innerHTML = `<div class="notify__in">${head}
-        <p>${want ? (hu ? "Szeretnél egyet ebből? Válaszd ki, hogyan jelezzük, amikor megérkezik:" : "Would you like one? Choose how we let you know when it arrives:")
-                  : (hu ? "Hogyan értesítsünk, amikor újra elérhető lesz?" : "How should we let you know when it's back in stock?")}</p>
+        <p>${want ? (hu ? "Szeretnél egyet ebből? Válassz:" : "Would you like one? Choose:")
+                  : (hu ? "Most elfogyott. Mit szeretnél?" : "It is sold out right now. What would you like?")}</p>
         <div class="notify__tiles">
-          <button type="button" class="ntile" id="nMail"><span class="ntile__ic" aria-hidden="true">✉️</span><b>${hu ? "E-mailes értesítést kérek" : "Notify me by e-mail"}</b><span>${hu ? "Add meg a neved és az e-mail címed, és amint megérkezik, automatikusan szólunk." : "Enter your name and e-mail, and we'll let you know automatically as soon as it arrives."}</span></button>
-          <a class="ntile" id="nMsg" href="${esc(href)}" target="_blank" rel="noopener"><span class="ntile__ic" aria-hidden="true">💬</span><b>${hu ? "Messengeren írjatok, ha megjött" : "Message me on Messenger when it arrives"}</b><span>${hu ? "Facebook Messengerre irányítunk egy előre megírt üzenettel – csak el kell küldened." : "We open Facebook Messenger with a ready-made message – just send it."}</span></a>
+          <button type="button" class="ntile" id="nMail"><span class="ntile__ic" aria-hidden="true">🔔</span><b>${hu ? "Szólj, ha megérkezik" : "Tell me when it arrives"}</b><span>${hu ? "Egy e-mailt küldünk, amint újra kapható." : "We send you one e-mail as soon as it is back in stock."}</span></button>
+          <button type="button" class="ntile" id="nPre"><span class="ntile__ic" aria-hidden="true">📦</span><b>${hu ? "Előrendelem" : "Pre-order it"}</b><span>${hu ? "Előleg nélkül, kötelezettség nélkül. Beszerezzük, és ha itt van, te döntesz." : "No deposit, no obligation. We source it, and you decide when it is here."}</span></button>
         </div>
         <button type="button" class="notify__close" id="nClose">${hu ? "Mégsem" : "No thanks"}</button></div>`;
-      dlg.querySelector("#nMsg").onclick = () => setTimeout(() => dlg.close(), 50);
+      dlg.querySelector("#nPre").onclick = () => mailForm(true);
       dlg.querySelector("#nClose").onclick = () => dlg.close();
-      dlg.querySelector("#nMail").onclick = mailForm;
+      dlg.querySelector("#nMail").onclick = () => mailForm(false);
     };
-    const mailForm = () => {
+    const mailForm = pre => {
       dlg.innerHTML = `<form class="notify__in" id="nForm" novalidate>${head}
-        <p>${hu ? "Add meg a neved és az e-mail címed, és értesítünk, amint újra raktáron lesz." : "Enter your name and e-mail and we'll let you know as soon as it's back in stock."}</p>
+        <p>${pre ? (hu ? "Most nem fizetsz, és ez még nem kötelez semmire. Ha megérkezett, írunk, és akkor döntöd el, hogy megrendeled-e." : "You pay nothing now, and this does not bind you. When it arrives, we write to you, and you decide whether to order it.") : (hu ? "Add meg a neved és az e-mail-címed, és írunk, amint újra kapható." : "Enter your name and e-mail, and we'll write as soon as it's back in stock.")}</p>
         <label class="co-f">${hu ? "Név" : "Name"}<input class="field" name="name" autocomplete="name" required></label>
         <label class="co-f">${hu ? "E-mail cím" : "E-mail"}<input class="field" name="email" type="email" autocomplete="email" required></label>
+        ${pre ? `<div class="notify__two"><label class="co-f">${hu ? "Hány darab?" : "How many?"}<input class="field" name="qty" type="number" min="1" max="99" value="1" inputmode="numeric"></label><label class="co-f">${hu ? "Telefon (nem kötelező)" : "Phone (optional)"}<input class="field" name="phone" type="tel" autocomplete="tel"></label></div>` : ""}
         <p class="co-muted co-small">${hu ? 'Csak erről a termékről írunk. <a href="adatkezeles.html" target="_blank">Adatkezelési tájékoztató</a>' : 'We only write to you about this product. <a href="adatkezeles.html" target="_blank">Privacy notice</a> (HU)'}</p>
         ${SHOP && SHOP.mktBox ? SHOP.mktBox(false) : ""}
         <input type="text" name="website" class="co-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p class="co-err" id="nErr" hidden></p>
-        <div class="notify__btns"><button class="btn btn--gold" id="nSend">${hu ? "Kérem az értesítést" : "Notify me"}</button>
+        <div class="notify__btns"><button class="btn btn--gold" id="nSend">${pre ? (hu ? "Előrendelem" : "Pre-order") : (hu ? "Kérem az értesítést" : "Notify me")}</button>
           <button type="button" class="btn btn--line" id="nBack">${hu ? "Vissza" : "Back"}</button></div></form>`;
       const fm = dlg.querySelector("#nForm"), err = dlg.querySelector("#nErr");
       dlg.querySelector("#nBack").onclick = choose;
@@ -414,21 +415,22 @@
         const endpoint = SHOP && SHOP.endpoint && SHOP.endpoint();
         try {
           if (endpoint) {
-            const r = await fetch(endpoint, { method: "POST", body: JSON.stringify({ type: "notify", lang, no: i.no, name: i.name, customer: { name, email }, website: fm.website.value, consent: true, marketing: mkt }) });
+            const r = await fetch(endpoint, { method: "POST", body: JSON.stringify({ type: "notify", kind: pre ? "pre" : "", qty: pre ? +fm.qty.value || 1 : 1, lang, no: i.no, name: i.name, customer: { name, email, phone: pre ? fm.phone.value : "" }, website: fm.website.value, consent: true, marketing: mkt }) });
             const j = await r.json(); if (!j.ok) throw new Error(j.error || "");
           } else {
             // amíg a rendelésfogadó nincs beállítva: a vásárló levelezője nyílik meg az előre kitöltött kéréssel
-            location.href = "mailto:csikos.mate.ovb@gmail.com?subject=" + encodeURIComponent((hu ? "Értesítést kérek: " : "Back-in-stock request: ") + sn + " " + i.name) +
+            location.href = "mailto:csikos.mate.ovb@gmail.com?subject=" + encodeURIComponent((pre ? (hu ? "Előrendelés: " : "Pre-order: ") : hu ? "Értesítést kérek: " : "Back-in-stock request: ") + sn + " " + i.name) +
               "&body=" + encodeURIComponent((hu ? `Kérek értesítést, ha újra elérhető: ${sn} ${i.name}\nNév: ${name}\nE-mail: ${email}` + (mkt ? `\nAjánlatokat is kérek e-mailben: igen („${mkt.text}”)` : "") : `Please notify me when this is back: ${sn} ${i.name}\nName: ${name}\nE-mail: ${email}` + (mkt ? `\nOffers by e-mail: yes ("${mkt.text}")` : "")));
           }
           dlg.innerHTML = `<div class="notify__in">${head}<p class="notify__ok">✓ ${endpoint
-            ? (hu ? `Köszönjük, ${esc(name)}! Feljegyeztük, és e-mailben értesítünk (${esc(email)}), amint megérkezik.` : `Thanks, ${esc(name)}! We'll e-mail you (${esc(email)}) as soon as it arrives.`)
+            ? (hu ? `Köszönjük, ${esc(name)}! Feljegyeztük, és írunk ide: ${esc(email)}, amint megérkezik.` : `Thanks, ${esc(name)}! We'll write to ${esc(email)} as soon as it arrives.`)
             : (hu ? "Megnyitottuk a levelezőprogramodat az előre kitöltött kéréssel – küldd el, és értesítünk." : "We opened your e-mail app with the request filled in – send it and we'll let you know.")}</p>
+            ${endpoint && shopOn() ? `<p class="co-muted co-small">${hu ? "Ha fiókot készítesz, legközelebb nem kell újra beírnod az adataidat, és egy helyen látod a rendeléseidet." : "With an account you don't have to type your details again, and you see your orders in one place."} <a href="fiok.html">${hu ? "Fiók készítése Google-fiókkal vagy jelszóval" : "Create one with Google or a password"}</a></p>` : ""}
             <div class="notify__btns"><button type="button" class="btn btn--gold" id="nOk">OK</button></div></div>`;
           dlg.querySelector("#nOk").onclick = () => dlg.close();
         } catch (ex) {
-          err.textContent = (ex.message ? ex.message + " – " : "") + (hu ? "Nem sikerült elküldeni, próbáld újra, vagy válaszd a Messengert." : "Couldn't send it – try again or use Messenger.");
-          err.hidden = false; btn.disabled = false; btn.textContent = hu ? "Kérem az értesítést" : "Notify me";
+          err.textContent = (ex.message ? ex.message + " – " : "") + (hu ? "Nem sikerült elküldeni. Próbáld újra." : "We couldn't send it. Please try again.");
+          err.hidden = false; btn.disabled = false; btn.textContent = pre ? (hu ? "Előrendelem" : "Pre-order") : hu ? "Kérem az értesítést" : "Notify me";
         }
       };
     };
@@ -444,6 +446,7 @@
   };
   const SHOP = window.MFShop;
   const shopOn = () => !!(SHOP && SHOP.enabled());
+  const eurOf = v => { const e = v && SHOP && SHOP.eur ? SHOP.eur(v) : ""; return e ? `<small class="eur">${e}</small>` : ""; };
   const productUrl = i => `termek.html?no=${encodeURIComponent(i.no)}`;
   // new / used label for minifigures in stock (BrickLink lot condition); none for pre-orders
   const condLabel = i => !i || i.preorder || i.type !== "MINIFIG" || !i.cond ? "" : lang === "hu"
@@ -459,7 +462,7 @@
           <span class="badges">${labelsOf(i).map(l => `<span class="badge badge--${(LABELS._colors || {})[l] || "red"}">${esc(l)}</span>`).join("")}${i.preorder ? `<span class="badge badge--pre">${t("badge.pre")}</span>` : i.type === "SET" ? `<span class="badge">${t("badge.sealed")}</span>` : condBadge(i)}</span>
           ${i.preorder ? `<span class="want" role="button" tabindex="0" data-href="${esc(wantLink(i))}">${lang === "hu" ? "Szeretnék egyet!" : "I want one!"}</span>` : ""}
           <div class="item__foot">
-            <span class="price">${i.from ? `<small>${lang === "hu" ? "" : "from "}</small>` : ""}${money(i.price)}${i.from && lang === "hu" ? "<small>-tól</small>" : ""}</span>
+            <span class="price">${i.from ? `<small>${lang === "hu" ? "" : "from "}</small>` : ""}${money(i.price)}${i.from && lang === "hu" ? "<small>-tól</small>" : ""}${eurOf(i.price)}</span>
             ${!i.preorder && shopOn() ? `<span class="add-btn" role="button" tabindex="0" data-add="${esc(i.no)}" data-name="${esc(shortNo(i) + " " + i.name)}">${lang === "hu" ? "Kosárba" : "Add to cart"}</span>` : ""}
           </div>
         </div>
@@ -664,15 +667,15 @@
     const note = (i.note || "").trim();
     const stock = i.sourced ? (hu ? "Nincs raktáron – egyedi rendelésre beszerezzük" : "Not in stock – we can source it for you")
       : i.preorder ? (hu ? "Jelenleg elfogyott – előrendelhető" : "Sold out – available to pre-order")
-      : (hu ? "Raktáron" : "In stock");
+      : (hu ? "Készleten" : "In stock");
     const cond = set
       ? (hu ? "Bontatlan, gyári állapotú (MISB – Mint In Sealed Box) szett. A doboz kisebb gyártási vagy szállítási nyomai előfordulhatnak." : "Brand new, factory sealed (MISB – Mint In Sealed Box). Minor factory or shipping marks on the box may occur.")
       : (hu ? "Eredeti LEGO® minifigura, egyenként átnézve. A kép tájékoztató jellegű." : "Genuine LEGO® minifigure, individually checked. The picture is for illustration.");
     const buy = i.preorder
-      ? `<button type="button" class="btn btn--gold" id="pdNotify">${hu ? "Értesítést kérek" : "Notify me"}</button>`
-      : (i.qty > 1 ? `<div class="pd-qty" role="group" aria-label="${hu ? "Mennyiség" : "Quantity"}">
+      ? `<button type="button" class="btn btn--gold" id="pdNotify">${hu ? "Előrendelés vagy értesítés" : "Pre-order or notify me"}</button>`
+      : (true ? `<div class="pd-qty" role="group" aria-label="${hu ? "Mennyiség" : "Quantity"}">
             <button type="button" data-step="-1" aria-label="−">−</button>
-            <input id="pdQty" type="number" inputmode="numeric" min="1" max="${i.qty}" value="1" aria-label="${hu ? "Mennyiség" : "Quantity"}">
+            <input id="pdQty" type="number" inputmode="numeric" min="1" max="99" value="1" aria-label="${hu ? "Mennyiség" : "Quantity"}">
             <button type="button" data-step="1" aria-label="+">+</button></div>` : "") +
         (shopOn()
         ? `<button type="button" class="btn btn--gold" data-add="${esc(i.no)}" data-qty-from="#pdQty" data-name="${esc(sn + " " + i.name)}">${hu ? "Kosárba" : "Add to cart"}</button>
@@ -896,7 +899,7 @@
           <p class="item__no">${esc(sn)} · ${set ? (hu ? "LEGO® szett" : "LEGO® set") : (hu ? "LEGO® minifigura" : "LEGO® minifigure")}</p>
           <h1>${esc(i.name)}</h1>
           <span class="badges">${labels.map(l => `<span class="badge badge--${(LABELS._colors || {})[l] || "red"}">${esc(l)}</span>`).join("")}${i.preorder ? `<span class="badge badge--pre">${t("badge.pre")}</span>` : set ? `<span class="badge">${t("badge.sealed")}</span>` : condBadge(i)}</span>
-          ${i.price ? `<p class="pd-price">${i.from ? `<small>${hu ? "" : "from "}</small>` : ""}${money(i.price)}${i.from && hu ? "<small>-tól</small>" : ""}</p>` : ""}
+          ${i.price ? `<p class="pd-price">${i.from ? `<small>${hu ? "" : "from "}</small>` : ""}${money(i.price)}${i.from && hu ? "<small>-tól</small>" : ""}${eurOf(i.price)}</p>${SHOP && SHOP.eurNote && SHOP.eurNote() ? `<p class="co-muted co-small">${esc(SHOP.eurNote())}</p>` : ""}` : ""}
           <p class="pd-stock${i.preorder ? " is-pre" : ""}">${stock}</p>
           ${i.preorder ? `<p class="pd-oos">${hu
             ? `${set ? "Ez a szett" : "Ez a figura"} most nincs raktáron, de ha leadod a jelzésed, 1–2 héten belül beszerezzük neked, és rögtön szólunk.`
@@ -982,11 +985,11 @@
       const it = { no: btn.dataset.source, name: btn.dataset.name, type: "SET", preorder: true };
       askNotify(it, wantLink(it), "want");
     });
-    // quantity stepper (max = stock); the Messenger link follows the chosen quantity
+    // quantity stepper (a készletet nem áruljuk el; ha nincs annyi, a kosár szól); the Messenger link follows the chosen quantity
     const qIn = $("pdQty");
     if (qIn) {
-      const clamp = () => { qIn.value = Math.max(1, Math.min(i.qty, parseInt(qIn.value, 10) || 1)); const b = $("pdBuy"); if (b) b.href = buyLink(i, +qIn.value);
-        root.querySelectorAll(".pd-qty [data-step]").forEach(s => s.disabled = (+s.dataset.step < 0 ? +qIn.value <= 1 : +qIn.value >= i.qty)); };
+      const clamp = () => { qIn.value = Math.max(1, Math.min(99, parseInt(qIn.value, 10) || 1)); const b = $("pdBuy"); if (b) b.href = buyLink(i, +qIn.value);
+        root.querySelectorAll(".pd-qty [data-step]").forEach(s => s.disabled = (+s.dataset.step < 0 ? +qIn.value <= 1 : +qIn.value >= 99)); };
       root.querySelectorAll(".pd-qty [data-step]").forEach(s => s.onclick = () => { qIn.value = (+qIn.value || 1) + +s.dataset.step; clamp(); });
       qIn.addEventListener("change", clamp); qIn.addEventListener("input", () => { if (qIn.value !== "") clamp(); });
       clamp();

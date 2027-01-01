@@ -113,7 +113,9 @@ window.MFGoogle = (() => {
   const signOut = () => fb ? fb.U.signOut(fb.auth).catch(() => {}) : Promise.resolve();
   // akinek nincs hozzáférése, annak a fiókadatát sem tartjuk meg a Firebase-ben
   // (ha nem sikerül, mert például 5 percnél régebben lépett be, a Firebase Console-ban törölhető)
-  const forget = () => { guest = null; return fb && fb.auth.currentUser ? slow(fb.U.deleteUser(fb.auth.currentUser), 6000).catch(() => {}).then(signOut) : Promise.resolve(); };
+  // (jelszavas vásárlói fiókot nem törlünk: az a webshopé, csak kiléptetjük)
+  const bolti = () => !!(fb && fb.auth.currentUser && (fb.auth.currentUser.providerData || []).some(p => p.providerId === "password"));
+  const forget = () => { guest = null; if (bolti()) return signOut(); return fb && fb.auth.currentUser ? slow(fb.U.deleteUser(fb.auth.currentUser), 6000).catch(() => {}).then(signOut) : Promise.resolve(); };
   // Akinek nincs hozzáférése, belépve marad, amíg elküldi a kérését. Ha helyette elmegy vagy mással lép be, a fiókadatát
   // a tokenjével töröljük: ez az oldal bezárásakor is elindul, és nem lépteti ki az időközben belépett másik fiókot.
   let guest = null;       // { uid, token }
@@ -129,8 +131,8 @@ window.MFGoogle = (() => {
   // A háttérben fut, a kérő nem vár rá, és egy közben belépett másik fiókot nem érint.
   async function wrapUp(u) {
     if (!MAIL_URL) return forget();
-    const token = await u.getIdToken(); guest = null;
-    post("request", token, {}, 12000).then(() => erase(token)).then(() => { if (fb.auth.currentUser && fb.auth.currentUser.uid === u.uid) signOut(); });
+    const token = await u.getIdToken(), marad = bolti(); guest = null;
+    post("request", token, {}, 12000).then(() => marad ? null : erase(token)).then(() => { if (fb.auth.currentUser && fb.auth.currentUser.uid === u.uid) signOut(); });
   }
   addEventListener("pagehide", () => { if (guest) erase(guest.token); });
 
@@ -157,7 +159,7 @@ window.MFGoogle = (() => {
     if (isOwner) { await signOut(); return "owner"; }
     if (pending) { await forget(); return "pending"; }
     if (!MAIL.test(mail().toLowerCase())) { await forget(); return "bad"; }
-    guest = { uid: u.uid, token };
+    guest = bolti() ? null : { uid: u.uid, token };
     return "ask";
   }
   // "sent" | "pending" már volt kérése | "open" közben megkapta a hozzáférést; hibánál a message kiírható

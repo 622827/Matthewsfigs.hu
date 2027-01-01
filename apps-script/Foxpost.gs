@@ -163,6 +163,7 @@ function cimke_(o) {
     kezJel_(y.o, p);   // a BrickLink-szinkron ezt a csomagszámot már ne írja felül
     rendIr_(y.L, y.r, y.o, p); naplo_(no, KI_, 'Csomagcímke elkészült');
   });
+  levonHaKell_(no);
   var pdf = ''; try { pdf = cimkePdf_(code); } catch (e) { hiba_('címke', e); }
   return { code: code, pdf: pdf, order: reszlet_(rend_(no)) };
 }

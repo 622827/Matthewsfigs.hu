@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hírlevél – Matthew's Fig Supply Co.</title>
+<meta name="description" content="Kosár és rendelés – Matthew's Fig Supply Co.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Matthew's Fig Supply Co.">
+<meta property="og:description" content="LEGO® szettek és minifigurák a legjobb áron – ha nincs meg, beszerezzük!">
+<meta property="og:image" content="https://matthewsfigs.hu/assets/hero.jpg">
+<link rel="icon" href="assets/logo-round.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=202701011500">
+</head>
+<body data-page="hirlevel">
+
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="index.html">
+      <img src="assets/logo-round.png" alt="" width="44" height="44">
+      <span>Matthew's <em>Fig Supply Co.</em></span>
+    </a>
+    <nav class="nav">
+      <a href="szettek.html" class="nav__main" data-i18n="nav.sets">Szettek</a>
+      <a href="figurak.html" class="nav__main" data-i18n="nav.figs">Figurák</a>
+      <a href="rendeles.html" class="nav__main" data-i18n="nav.order">Rendelés</a>
+    </nav>
+    <a class="inv-btn" href="befektetoknek.html" aria-label="Admin és befektetői belépés" title="Admin és befektetői belépés" data-i18n="nav.inv">Admin</a>
+    <button class="lang" id="langBtn" aria-label="Nyelv / Language">EN</button>
+  </div>
+</header>
+
+
+<main class="co">
+  <div class="wrap">
+    <p class="kicker kicker--dark">Matthew's Fig Supply Co.</p>
+    <h1>Hírlevél</h1>
+    <div id="hir" class="co-card co-done"></div>
+  </div>
+</main>
+
+<footer class="foot" id="kapcsolat">
+  <div class="wrap foot__in">
+    <div>
+      <img src="assets/logo-round.png" alt="Matthew's Fig Supply Co." width="88" height="88">
+    </div>
+    <div>
+      <h3 data-i18n="foot.contact">Kapcsolat</h3>
+      <p><b>Csikós Máté</b> (tulajdonos)<br><a href="tel:+36203133292">+36&nbsp;20&nbsp;313&nbsp;3292</a></p>
+      <p>Bartók Béla út 10–12.<br>1111 Budapest</p>
+      <p><a href="https://www.facebook.com/profile.php?id=100091130775442" target="_blank" rel="noopener">Facebook</a> · <a href="https://m.me/100091130775442" target="_blank" rel="noopener">Messenger</a></p>
+      <p><a href="rendeles.html" data-i18n="foot.order">Rendelés és csomagkövetés</a></p>
+      <p><a href="befektetoknek.html" class="foot__inv" data-i18n="foot.inv">Befektetőknek</a></p>
+      <p class="foot__legal"><a href="aszf.html" data-i18n="foot.aszf">ÁSZF</a> · <a href="adatkezeles.html" data-i18n="foot.privacy">Adatkezelés</a> · <a href="impresszum.html" data-i18n="foot.imprint">Impresszum</a></p>
+    </div>
+    <p class="legal" data-i18n="foot.legal">A LEGO® a LEGO Group védjegye, amely nem szponzorálja, nem engedélyezi és nem támogatja ezt az oldalt.</p>
+  </div>
+</footer>
+
+<script src="shop.js?v=202701011500"></script>
+<script src="app.js?v=202701011500"></script>
+<script src="anim.js?v=202611091850" defer></script>
+<script>
+MFShop.ready.then(() => {
+  // gombnyomás kell hozzá: a levelezők biztonsági ellenőrzése megnyitja a hivatkozásokat, de nem nyom gombot
+  const m = /^#(igen|le)=([\w.-]{20,400})$/.exec(location.hash), el = document.getElementById("hir"), T = (h, e) => MFShop.hu() ? h : e;
+  const draw = (t, b) => { el.innerHTML = `<p>${t}</p>` + (b ? `<button type="button" class="btn btn--gold">${b}</button>` : `<a class="btn btn--gold" href="index.html">${T("Kezdőlap", "Home")}</a>`); };
+  const bad = () => draw(T("Ez a hivatkozás hibás vagy már lejárt. Nyisd meg újra a levélből.", "This link is wrong or has expired. Open it again from the e-mail."));
+  if (!m || !MFShop.endpoint()) return bad();
+  const igen = m[1] === "igen"; draw(igen ? T("Kérsz tőlünk e-mailt az új figurákról, szettekről és akciókról?", "Would you like e-mails about new minifigures, sets and deals?") : T("Leiratkozol a hírlevelünkről?", "Unsubscribe from our newsletter?"), igen ? T("Igen, kérem", "Yes, please") : T("Leiratkozom", "Unsubscribe"));
+  el.querySelector("button").onclick = async e => { e.target.disabled = true; try { const r = await MFShop.post({ type: "newsletter", action: m[1], k: m[2] }); if (!r.ok) return bad(); draw(igen ? T("Kész, feliratkoztál. Bármikor leiratkozhatsz a levelek alján.", "Done, you are subscribed. You can unsubscribe at the bottom of any e-mail.") : T("Leiratkoztál. Hírlevelet már nem küldünk.", "You are unsubscribed. We won't send the newsletter any more.")); } catch (x) { e.target.disabled = false; } };
+});
+</script>
+</body>
+</html>

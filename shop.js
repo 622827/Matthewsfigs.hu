@@ -26,9 +26,12 @@
   if (qs === "preview") store.set(LS_PREVIEW, 1);
   if (qs === "off") store.del(LS_PREVIEW);
 
-  let CFG = null, LOTS = [];
-  const ready = fetch("data/shop.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({}))
-    .then(c => { CFG = c || {}; return CFG; });
+  let CFG = null, LOTS = [], FX = null;   // FX: az MNB napi középárfolyama (data/arfolyam.json); ha 6 napnál régebbi, nem mutatunk eurót
+  const getJ = u => fetch(u, { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
+  const ready = Promise.all([getJ("data/shop.json"), getJ("data/arfolyam.json")])
+    .then(([c, f]) => { CFG = c || {}; const age = f && Date.now() - new Date(f.date + "T12:00:00Z"); FX = f && f.eur > 200 && f.eur < 1000 && age < 6.5 * 864e5 ? f : null; return CFG; });
+  const eur = v => FX && v > 0 ? "≈ " + new Intl.NumberFormat(hu() ? "hu-HU" : "en-IE", { style: "currency", currency: "EUR" }).format(v / FX.eur) : "";
+  const eurNote = () => FX ? (hu() ? `Az euróár tájékoztató, a fizetés forintban történik. MNB-középárfolyam (${FX.date}): 1 € = ${String(FX.eur).replace(".", ",")} Ft.` : `The euro price is for information only; you pay in Hungarian forints. MNB mid rate (${FX.date}): €1 = HUF ${FX.eur}.`) : "";
 
   // próbarendelés nyitás előtt: kosar.html#proba=<kód>; a kód csak ennek a lapnak a tárhelyén marad, a szerver ellenőrzi
   const H = new URLSearchParams(location.hash.slice(1)), ses = { get(k) { try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
@@ -39,14 +42,18 @@
   const preview = () => !isOpen() && !!store.get(LS_PREVIEW, 0);
 
   // ---------- mi választható? (a szabályok párja: apps-script/Fizetes.gs) ----------
-  const KINDS = ["locker", "home", "letter", "pickup"];
+  const KINDS = ["locker", "home", "letter", "packeta", "pickup"];
   let ST = null;   // a szerver válasza: { open, test, pays }; null: még nem tudjuk, false: nem érhető el
-  const ships = () => Object.entries(CFG.shipping || {}).filter(([, v]) => v && Number.isInteger(v.fee) && v.fee >= 0 && KINDS.includes(v.kind));
+  const feeIn = (v, c) => { if (!v || !KINDS.includes(v.kind)) return null; const f = c === "HU" ? v.fee : v.kind === "packeta" || v.kind === "letter" && !v.tracked ? (v.countries || {})[c] : null; return Number.isInteger(f) && f >= 0 ? f : null; };
+  const land = () => form.country || "HU";
+  const ships = (c = land()) => Object.entries(CFG.shipping || {}).filter(([, v]) => feeIn(v, c) != null).map(([k, v]) => [k, { ...v, fee: feeIn(v, c) }]);
+  const lands = () => ["HU", ...Object.keys(CFG.countries || {}).filter(c => ships(c).length)];
+  const landName = c => c === "HU" ? (hu() ? "Magyarország" : "Hungary") : ((CFG.countries || {})[c] || [c, c])[hu() ? 0 : 1];
   const letterRule = () => { const L = CFG.letter || {}; return Array.isArray(L.types) && L.max_pcs > 0 ? L : null; };
   const letterOk = ls => { const L = letterRule(); return !!L && ls.length > 0 && ls.every(l => L.types.includes(l.item && l.item.type)) && ls.reduce((s, l) => s + l.qty, 0) <= L.max_pcs; };
   const kindOf = k => (CFG.shipping?.[k] || {}).kind || "";
-  const payFits = (p, kind) => p === "cod" ? kind === "locker" || kind === "home" : p === "onsite" ? kind === "pickup" : true;
-  const shipFee = (k, sub) => { const f = CFG.free_shipping_from; return Number.isInteger(f) && f > 0 && sub >= f ? 0 : CFG.shipping?.[k]?.fee || 0; };
+  const payFits = (p, kind) => p === "cod" ? land() === "HU" && (kind === "locker" || kind === "home") : p === "onsite" ? kind === "pickup" : true;
+  const shipFee = (k, sub) => { const f = CFG.free_shipping_from; return land() === "HU" && Number.isInteger(f) && f > 0 && sub >= f ? 0 : feeIn(CFG.shipping?.[k], land()) || 0; };
   const post = b => fetch(CFG.endpoint, { method: "POST", body: JSON.stringify(b) }).then(r => r.json());   // text/plain: nincs CORS-előkérés
   async function askShop() {
     if (!isOpen()) { ST = { open: false, pays: { card: true, transfer: true, cod: Number.isInteger(CFG.cod_fee), onsite: true } }; return; }   // előnézet
@@ -113,13 +120,43 @@
   const count = () => Object.values(cart()).reduce((s, n) => s + n, 0);
   function add(no, n = 1) {
     const c = cart(), max = LOTS.length ? stockOf(no) : 99, cur = c[no] || 0;
-    if (cur + n > max) { toast(hu() ? "Ebből ennyit tudunk raktárról adni. Ha több kell, írj nekünk, és beszerezzük." : "That's all we have in stock. Need more? Message us and we'll source it."); return false; }
-    c[no] = cur + n; saveCart(c); return true;
+    if (cur + n > max) { toast(t("noMore")); return false; }
+    c[no] = cur + n; saveCart(c); hold({ no, was: cur }); return true;
   }
+
+  // ---------- félretétel: 20 perc, csak a webshopban; a szerver tartja nyilván (apps-script/Fizetes.gs, kosar_) ----------
+  const LS_HOLD = "mfs-hold";
+  let HOLD = { sid: "", until: 0, items: {}, ...store.get(LS_HOLD, {}) }, holdT = null, holdSeq = 0;
+  if (!/^[\w-]{16,64}$/.test(HOLD.sid)) HOLD.sid = window.crypto?.randomUUID ? crypto.randomUUID() : Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+  const keepHold = () => store.set(LS_HOLD, HOLD);
+  /** chg: amit épp most változtatott { no, was }: ha annyi nincs, visszaáll az előzőre. Hálózati hibánál a kosár akkor is működik. */
+  function hold(chg) { if (!isOpen()) return Promise.resolve(); clearTimeout(holdT); return new Promise(ok => { holdT = setTimeout(() => sendHold(chg).then(ok), chg ? 150 : 0); }); }
+  async function sendHold(chg) {
+    const my = ++holdSeq, c = cart(); let r = null;
+    try { r = await post({ type: "cart", sid: HOLD.sid, items: Object.entries(c).map(([no, qty]) => ({ no, qty })) }); } catch (e) {}
+    if (my !== holdSeq || !r || !r.ok) return;
+    HOLD.items = r.items; HOLD.until = r.until ? Date.now() + (r.until - r.now) : 0; keepHold();   // a szerver órája számít, nem a gépé
+    if (chg && r.items[chg.no] === "nincs") { const k = cart(); if (chg.was) k[chg.no] = chg.was; else delete k[chg.no]; saveCart(k); toast(t(chg.was ? "noMore" : "justSold")); if (chg.was) sendHold(); }
+    onCart() && step === "cart" && !payRef() && renderCart(); tick();
+  }
+  const onCart = () => document.body.dataset.page === "cart";
+  const holdBar = () => {
+    const ids = Object.keys(cart()); if (!isOpen() || !ids.length) return "";
+    if (HOLD.until > Date.now()) return `<div class="co-hold" role="timer"><span aria-hidden="true">⏳</span><p>${t("holdOn")} <b id="holdClock"></b>${ids.some(no => HOLD.items[no] === "szabad") ? `<br><small>${t("holdPart")}</small>` : ""}</p></div>`;
+    return HOLD.until ? `<div class="co-hold is-over" role="status"><span aria-hidden="true">⌛</span><p>${t("holdOver")}</p><button type="button" class="btn btn--line" id="holdAgain">${t("holdAgain")}</button></div>` : "";
+  };
+  let live = false;
+  function tick() {
+    const el = document.getElementById("holdClock"), left = Math.max(0, HOLD.until - Date.now());
+    if (el) el.textContent = `${Math.floor(left / 6e4)}:${String(Math.floor(left / 1e3) % 60).padStart(2, "0")}`;
+    if (live && !left && onCart() && step === "cart" && !payRef()) renderCart(); live = left > 0;
+  }
+  setInterval(tick, 1000);
   function setQty(no, n) {
     const c = cart();
-    if (n <= 0) delete c[no]; else c[no] = Math.min(n, stockOf(no) || n);
-    saveCart(c);
+    const was = c[no] || 0; if (n > was && n > stockOf(no)) return toast(t("noMore"));
+    if (n <= 0) delete c[no]; else c[no] = n;
+    saveCart(c); hold(n > was ? { no, was } : null);
   }
 
   function badge() {
@@ -192,6 +229,9 @@
   // ---------- pénztár (kosar.html) ----------
   const T = {
     hu: {
+      holdOn: "Félretettük neked a kosarad tartalmát. Hátralévő idő:", holdPart: "Van, amit nem tudtunk félretenni. Megrendelheted, de más is megveheti előtted.", holdOver: "Lejárt a 20 perc, ezért a termékek újra szabadok. A kosaradban maradtak, de más is megveheti őket.", holdAgain: "Újra félreteszem",
+      noMore: "Ennyi most nincs belőle. Ha több kell, kérj előrendelést a termék oldalán.", justSold: "Ezt épp most vették meg, ezért nem került a kosárba.",
+      country: "Hova szállítsuk?", point: "Packeta-átvevőpont neve és címe", pointPh: "Például: Packeta Z-BOX, város, utca", badTel: "Adj meg egy telefonszámot, országkóddal együtt.", acc: "Van már fiókod?", accIn: "Belépek, és kitöltöm", accNew: "Készíts fiókot egy lépésben", 
       empty: "A kosarad üres.", browse: "Kínálat böngészése", cart: "Kosár", qty: "Mennyiség", remove: "Törlés",
       free: "ingyenes", sub: "Részösszeg", ship: "Szállítás", cod: "Utánvét díja", total: "Fizetendő összesen", gross: "A feltüntetett árak bruttó árak.",
       data: "Adataid", name: "Teljes név", email: "E-mail cím", phone: "Telefonszám", shipT: "Szállítási mód", apt: "Foxpost csomagautomata",
@@ -202,14 +242,14 @@
       back: "← Vissza, módosítom", items: "Termékek", deliv: "Szállítás", payT: "Fizetés", buyer: "Vevő", billT: "Számlázás",
       withdraw: "Elállási jog: fogyasztóként a termék átvételétől számított 14 napon belül indoklás nélkül elállhatsz a vásárlástól. A visszaküldés költségét te viseled. Részletek és nyilatkozatminta az ÁSZF 8. pontjában.",
       payInfo: { card: () => "A megrendelés után a Stripe biztonságos fizetőoldala nyílik meg. A kártyaadataid hozzánk nem jutnak el.",
-        transfer: () => `A számlaszámot és a közleményt e-mailben küldjük. ${CFG.transfer_days || 3} napod van utalni, addig félretesszük neked a termékeket. A jóváírás után adjuk fel őket.`,
-        cod: k => (k === "home" ? "A Foxpost futáránál fizetsz." : "A Foxpost-automatánál bankkártyával fizetsz.") + " Akkor választható, ha már volt nálunk teljesített rendelésed ezzel az e-mail-címmel és telefonszámmal. Ha nem volt, a visszaigazoló e-mailben átutalást kérünk helyette.",
+        transfer: () => `A számlaszámot és a közleményt e-mailben küldjük. ${CFG.transfer_workdays || 3} munkanapod van utalni, addig félretesszük neked a termékeket. A jóváírás után adjuk fel őket.`,
+        cod: k => (k === "home" ? "A Foxpost futáránál fizetsz." : "A Foxpost-automatánál bankkártyával fizetsz.") + " Törzsvásárlóknak: ha már volt nálunk kifizetett és átvett rendelésed ezzel az e-mail-címmel és telefonszámmal. Ha nem volt, a visszaigazoló e-mailben átutalást kérünk helyette.",
         onsite: () => "Személyes átvételkor készpénzzel vagy kártyával fizetsz." },
-      shipInfo: { pickup: () => CFG.pickup_address ? `Cím: ${CFG.pickup_address}. Az időpontot előre egyeztetjük.` : "Előre egyeztetett időpontban. A pontos címet a visszaigazolásban küldjük.",
+      shipInfo: { pickup: () => CFG.pickup_address ? `${CFG.pickup_address}, előre egyeztetett időpontban. Ez csak átvételi pont.` : "Előre egyeztetett időpontban. A pontos címet a visszaigazolásban küldjük.",
         tracked: () => "A postás a postaládádba teszi, és rögzíti a kézbesítést. Ha elvész, a Posta csak átalányt térít. A vevői jogaid velünk szemben ettől nem változnak.",
         untracked: () => "Nincs csomagszáma, ezért nem követhető, és ha elvész, a Posta nem fizet kártérítést. A vevői jogaid velünk szemben ettől nem változnak." },
       letterNo: n => `Levélben csak minifigura küldhető, legfeljebb ${n} darab.`,
-      dAddr: "Szállítási cím", same: "A számlázási cím ugyanez", badZip: "Magyarországi irányítószámot adj meg (4 számjegy).", badPhone: "A Foxposthoz magyar mobilszám kell, például +36 20 123 4567.",
+      dAddr: "Szállítási cím", same: "A számlázási cím ugyanez", badZip: "Hibás irányítószám.", badPhone: "A Foxposthoz magyar mobilszám kell, például +36 20 123 4567.",
       down: "A pénztár most nem érhető el. Próbáld újra, vagy írj nekünk Messengeren.", retry: "Újra", noPay: "Ehhez most nincs elérhető fizetési mód. Válassz másik szállítást.",
       test: "Teszt mód: ez próbarendelés, valódi vásárlás nem történik.",
       pay: { wait: "Ellenőrizzük a fizetést…", waitD: "Ez néhány másodperc.", okT: "Köszönjük, megérkezett a fizetés!", okD: "A rendelésed a miénk, kezdjük összekészíteni. A részleteket e-mailben elküldtük.",
@@ -227,6 +267,9 @@
       safety: "Termékbiztonsági információ", gone: "már nem kapható", sameBill: "A számla a fenti névre szóljon"
     },
     en: {
+      holdOn: "We have set these items aside for you. Time left:", holdPart: "We could not set everything aside. You can still order it, but someone else may buy it first.", holdOver: "The 20 minutes are over, so the items are free again. They are still in your cart, but someone else may buy them.", holdAgain: "Set aside again",
+      noMore: "We do not have that many right now. If you need more, pre-order on the product page.", justSold: "Someone has just bought this, so it was not added.",
+      country: "Where should we send it?", point: "Packeta pick-up point (name and address)", pointPh: "For example: Packeta Z-BOX, town, street", badTel: "Please enter a phone number with the country code.", acc: "Already have an account?", accIn: "Sign in and fill the form", accNew: "Create an account in one step", 
       empty: "Your cart is empty.", browse: "Browse products", cart: "Cart", qty: "Quantity", remove: "Remove",
       free: "free", sub: "Subtotal", ship: "Shipping", cod: "Cash on delivery fee", total: "Total to pay", gross: "All prices include VAT where applicable.",
       data: "Your details", name: "Full name", email: "E-mail", phone: "Phone", shipT: "Delivery", apt: "Foxpost parcel locker",
@@ -237,14 +280,14 @@
       back: "← Back to edit", items: "Items", deliv: "Delivery", payT: "Payment", buyer: "Buyer", billT: "Billing",
       withdraw: "Right of withdrawal: as a consumer you may withdraw within 14 days of receiving the goods without giving a reason. You bear the cost of returning the goods. Details and a model form are in section 8 of our Terms.",
       payInfo: { card: () => "After you place the order, Stripe's secure payment page opens. Your card details never reach us.",
-        transfer: () => `We e-mail you our bank account and the payment reference. You have ${CFG.transfer_days || 3} days to pay, and we keep the items for you until then. We ship once the payment arrives.`,
-        cod: k => (k === "home" ? "You pay the Foxpost courier." : "You pay by card at the Foxpost locker.") + " Available if you already have a completed order with this e-mail address and phone number. If not, our confirmation e-mail asks for a bank transfer instead.",
+        transfer: () => `We e-mail you our bank account and the payment reference. You have ${CFG.transfer_workdays || 3} working days to pay, and we keep the items for you until then. We ship once the payment arrives.`,
+        cod: k => (k === "home" ? "You pay the Foxpost courier." : "You pay by card at the Foxpost locker.") + " For regular customers: if you already have a paid and delivered order with this e-mail address and phone number. If not, our confirmation e-mail asks for a bank transfer instead.",
         onsite: () => "Pay in cash or by card when you pick up." },
-      shipInfo: { pickup: () => CFG.pickup_address ? `Address: ${CFG.pickup_address}. We agree on a time first.` : "By appointment. We send the exact address in the confirmation.",
+      shipInfo: { pickup: () => CFG.pickup_address ? `${CFG.pickup_address}, by appointment. This is a pick-up point only.` : "By appointment. We send the exact address in the confirmation.",
         tracked: () => "Delivered to your letterbox, and the delivery is recorded. If it is lost, Magyar Posta only pays a flat compensation. Your rights towards us as a buyer do not change.",
         untracked: () => "It has no tracking number, and Magyar Posta pays no compensation if it is lost. Your rights towards us as a buyer do not change." },
       letterNo: n => `Only minifigures can be sent as a letter, up to ${n} pieces.`,
-      dAddr: "Delivery address", same: "Billing address is the same", badZip: "Please enter a Hungarian postcode (4 digits).", badPhone: "Foxpost needs a Hungarian mobile number, e.g. +36 20 123 4567.",
+      dAddr: "Delivery address", same: "Billing address is the same", badZip: "Invalid postcode.", badPhone: "Foxpost needs a Hungarian mobile number, e.g. +36 20 123 4567.",
       down: "The checkout is not available right now. Please try again or message us on Messenger.", retry: "Try again", noPay: "No payment method is available for this delivery right now. Please choose another one.",
       test: "Test mode: this is a trial order, nothing is really sold.",
       pay: { wait: "Checking your payment…", waitD: "This takes a few seconds.", okT: "Thank you, your payment has arrived!", okD: "We are starting to prepare your order. We've e-mailed you the details.",
@@ -294,7 +337,7 @@
   const payOptions = () => ["card", "transfer", "cod", "onsite"].filter(p => ST && ST.pays[p] && CFG.payment?.[p] && payFits(p, kindOf(form.ship)));
   const payInfo = () => (t("payInfo")[form.pay] || (() => ""))(kindOf(form.ship));
   const shipInfo = v => { const I = t("shipInfo"); return v.kind === "pickup" ? I.pickup() : v.kind === "letter" ? (v.tracked ? I.tracked() : I.untracked()) : ""; };
-  const needsAddr = () => ["home", "letter"].includes(kindOf(form.ship));
+  const needsAddr = () => ["home", "letter", "packeta"].includes(kindOf(form.ship));
   const mobile = v => { let d = String(v || "").replace(/[^\d+]/g, ""); if (d.startsWith("+36")) d = d.slice(1); else if (d.startsWith("06")) d = "36" + d.slice(2); return /^36(20|30|31|70|50|51)\d{7}$/.test(d); };
 
   function renderCart() {
@@ -309,6 +352,7 @@
     if (ST === false) { root.innerHTML = `<div class="co-card co-empty"><p>${t("down")}</p><p><button type="button" class="btn btn--gold" id="coRetry">${t("retry")}</button> <a class="btn btn--line" href="https://m.me/100091130775442" target="_blank" rel="noopener">Messenger</a></p></div>`;
       document.getElementById("coRetry").onclick = async () => { ST = null; renderCart(); await askShop(); renderCart(); }; return; }
     if (isOpen() && !ST.open) { root.innerHTML = `<div class="co-card co-empty"><p>${t("notOpen")}</p><a class="btn btn--gold" href="https://m.me/100091130775442" target="_blank" rel="noopener">Messenger</a></div>`; return; }
+    if (!lands().includes(land())) form.country = "HU";
     const ls = lines(), okShip = k => ships().some(([x]) => x === k) && (kindOf(k) !== "letter" || letterOk(ls.filter(l => l.qty)));
     if (!okShip(form.ship)) { form.ship = (ships().find(([k]) => okShip(k)) || [""])[0]; if (step === "review") step = "cart"; }
     if (!payOptions().includes(form.pay)) { form.pay = payOptions()[0] || ""; if (step === "review") step = "cart"; }
@@ -326,7 +370,7 @@
         ${lk(`<img src="${esc(i.img || "")}" alt="" loading="lazy">`, "co-line__img")}
         <div class="co-line__t"><span class="item__no">${esc(shortNo(i))}</span>${lk(`<b>${esc(i.name)}</b>`, "co-line__name")}
           ${l.gone ? `<span class="co-warn">${t("gone")}</span>` : `<span class="co-muted">${ft(l.unit)} / ${hu() ? "db" : "pc"}</span>`}</div>
-        ${step === "cart" ? `<div class="co-qty"><button type="button" data-q="${esc(l.no)}" data-d="-1" aria-label="−">−</button><span>${l.qty}</span><button type="button" data-q="${esc(l.no)}" data-d="1" aria-label="+"${l.qty >= stockOf(l.no) ? " disabled" : ""}>+</button></div>
+        ${step === "cart" ? `<div class="co-qty"><button type="button" data-q="${esc(l.no)}" data-d="-1" aria-label="−">−</button><span>${l.qty}</span><button type="button" data-q="${esc(l.no)}" data-d="1" aria-label="+">+</button></div>
         <button type="button" class="co-rm" data-rm="${esc(l.no)}">${t("remove")}</button>` : `<span class="co-muted">${l.qty} ${hu() ? "db" : "pcs"}</span>`}
         <b class="co-line__p">${l.price != null ? ft(l.price) : "–"}</b></li>`;
     }).join("");
@@ -334,32 +378,35 @@
         <dt>${t("sub")}</dt><dd>${ft(tt.sub)}</dd>
         <dt>${t("ship")} – ${esc(lbl(CFG.shipping?.[form.ship]) || "")}</dt><dd>${tt.ship ? ft(tt.ship) : t("free")}</dd>
         ${tt.cod ? `<dt>${t("cod")}</dt><dd>${ft(tt.cod)}</dd>` : ""}
-        <dt class="co-total">${t("total")}</dt><dd class="co-total">${ft(tt.total)}</dd></dl>
-      <p class="co-muted co-small">${t("gross")}</p>`;
+        <dt class="co-total">${t("total")}</dt><dd class="co-total">${ft(tt.total)}${eur(tt.total) ? `<small class="eur">${eur(tt.total)}</small>` : ""}</dd></dl>
+      <p class="co-muted co-small">${t("gross")}${eurNote() ? " " + esc(eurNote()) : ""}</p>`;
 
     if (step === "cart") {
       const ship = ships().map(([k, v]) => { const ok = okShip(k), fee = shipFee(k, tt.sub), info = ok ? shipInfo(v) : t("letterNo")(letterRule() ? letterRule().max_pcs : 0);
         return `<label class="co-opt${ok ? "" : " is-off"}"><input type="radio" name="ship" value="${esc(k)}"${form.ship === k ? " checked" : ""}${ok ? "" : " disabled"}> <span>${esc(lbl(v))}${info ? `<small>${esc(info)}</small>` : ""}</span> <b>${fee ? ft(fee) : t("free")}</b></label>`; }).join("");
       const pay = payOptions().map(p => `<label class="co-opt"><input type="radio" name="pay" value="${p}"${form.pay === p ? " checked" : ""}> <span>${esc(lbl(CFG.payment[p]))}</span></label>`).join("");
-      root.innerHTML = banner + `
+      const ll = lands(), landSel = ll.length > 1 ? `<label class="co-f co-wide">${t("country")}<select class="field" name="country">${ll.map(c => `<option value="${esc(c)}"${c === land() ? " selected" : ""}>${esc(landName(c))}</option>`).join("")}</select></label>` : "";
+      root.innerHTML = banner + holdBar() + `
       <div class="co-grid">
         <div class="co-main">
           <section class="co-card"><h2>${t("cart")}</h2><ul class="co-lines">${itemRows}</ul></section>
           <form class="co-card co-form" id="coForm" novalidate>
             <h2>${t("data")}</h2>
+            ${isOpen() ? `<p class="co-acc">${t("acc")} <a href="fiok.html?vissza=kosar">${t("accIn")}</a></p>` : ""}
             <div class="co-fields">
               <label class="co-f co-wide">${t("name")} *<input class="field" name="name" autocomplete="name" required value="${esc(form.name)}"></label>
               <label class="co-f">${t("email")} *<input class="field" name="email" type="email" autocomplete="email" required value="${esc(form.email)}"></label>
               <label class="co-f">${t("phone")} *<input class="field" name="phone" type="tel" autocomplete="tel" required value="${esc(form.phone)}" placeholder="+36 …"></label>
               <div class="co-wide">${mktBox(form.mkt)}</div>
             </div>
-            <h3>${t("shipT")}</h3>${ship}
+            <h3>${t("shipT")}</h3>${landSel}${ship}
             <div class="co-apt"${kindOf(form.ship) === "locker" ? "" : " hidden"}>
               <label class="co-f co-wide">${t("apt")} *<input class="field" id="aptIn" autocomplete="off" placeholder="${esc(t("aptPh"))}" value="${esc(form.aptName || "")}"></label>
               <ul class="co-apts" id="aptList" hidden></ul>
             </div>
+            ${kindOf(form.ship) === "packeta" ? `<div class="co-apt"><label class="co-f co-wide">${t("point")} *<input class="field" name="point" required maxlength="200" placeholder="${esc(t("pointPh"))}" value="${esc(form.point)}"></label></div>` : ""}
             ${needsAddr() ? `<h3>${t("dAddr")}</h3><div class="co-fields">
-              <label class="co-f">${t("zip")} *<input class="field" name="dzip" autocomplete="shipping postal-code" required maxlength="4" value="${esc(form.dzip)}" inputmode="numeric"></label>
+              <label class="co-f">${t("zip")} *<input class="field" name="dzip" autocomplete="shipping postal-code" required maxlength="10" value="${esc(form.dzip)}"${land() === "HU" ? ` inputmode="numeric"` : ""}></label>
               <label class="co-f">${t("city")} *<input class="field" name="dcity" autocomplete="shipping address-level2" required maxlength="50" value="${esc(form.dcity)}"></label>
               <label class="co-f co-wide">${t("addr")} *<input class="field" name="daddr" autocomplete="shipping street-address" required maxlength="150" value="${esc(form.daddr)}"></label></div>` : ""}
             <h3>${t("bill")}</h3>
@@ -387,7 +434,7 @@
 
     // step === "review": a jogszabály szerinti összesítő a megrendelés előtt
     const f = form, sm = CFG.shipping[f.ship], b = bill(), si = shipInfo(sm);
-    const apt = sm.kind === "locker" ? `<br>${esc(f.aptName)}` : needsAddr() ? `<br>${esc(f.dzip)} ${esc(f.dcity)}, ${esc(f.daddr)}` : "";
+    const apt = sm.kind === "locker" ? `<br>${esc(f.aptName)}` : needsAddr() ? `${sm.kind === "packeta" ? "<br>" + esc(f.point) : ""}<br>${land() === "HU" ? "" : esc(landName(land())) + ", "}${esc(f.dzip)} ${esc(f.dcity)}, ${esc(f.daddr)}` : "";
     root.innerHTML = banner + `
       <div class="co-grid">
         <div class="co-main">
@@ -424,6 +471,7 @@
   const bill = () => needsAddr() && form.sameBill ? { zip: form.dzip, city: form.dcity, addr: form.daddr } : { zip: form.zip, city: form.city, addr: form.addr };
   function wireCart() {
     const root = document.getElementById("checkout");
+    const ha = document.getElementById("holdAgain"); if (ha) ha.onclick = () => { ha.disabled = true; hold(); }; tick();
     root.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { const no = b.dataset.q; setQty(no, (cart()[no] || 0) + +b.dataset.d); renderCart(); });
     root.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { setQty(b.dataset.rm, 0); renderCart(); });
     const fm = document.getElementById("coForm");
@@ -434,7 +482,7 @@
     });
     fm.addEventListener("change", e => {
       const el = e.target;
-      if (el.name === "sameBill") renderCart();
+      if (el.name === "sameBill" || el.name === "country") renderCart();
       if (el.name === "ship" || el.name === "pay") { form[el.name] = el.value; saveForm(); renderCart(); const r = document.querySelector(`#coForm [name="${el.name}"]:checked`); if (r) r.focus({ preventScroll: true }); }
     });
     // automata-kereső
@@ -464,7 +512,8 @@
       if (bad.length) { err.textContent = t("req"); err.hidden = false; bad[0].focus(); return; }
       const say = (n, m) => { const el = fm.querySelector(`[name="${n}"]`); err.textContent = m; err.hidden = false; el.classList.add("is-bad"); el.focus(); };
       if (["locker", "home"].includes(kindOf(form.ship)) && !mobile(form.phone)) return say("phone", t("badPhone"));
-      if (needsAddr() && !/^[1-9]\d{3}$/.test(String(form.dzip).trim())) return say("dzip", t("badZip"));
+      if (String(form.phone).replace(/\D/g, "").length < 8) return say("phone", t("badTel"));
+      if (needsAddr() && !(land() === "HU" ? /^[1-9]\d{3}$/ : /^[A-Z0-9][A-Z0-9 -]{2,9}$/i).test(String(form.dzip).trim())) return say("dzip", t("badZip"));
       if (kindOf(form.ship) === "locker" && !form.aptId) { err.textContent = t("aptReq"); err.hidden = false; inp.focus(); inp.classList.add("is-bad"); return; }
       if (lines().some(l => l.gone || l.qty < l.want)) { fixCart(); err.textContent = t("stock"); err.hidden = false; return; }
       step = "review"; renderCart(); scrollTo(0, 0);
@@ -481,45 +530,52 @@
     const payload = {
       v: 1, lang: lang(), website: document.querySelector(".co-hp")?.value || "",
       items: tt.ls.map(l => ({ no: l.no, qty: l.qty, price: l.price })),
-      ship: form.ship, pay: form.pay, proba: proba() || undefined,
+      ship: form.ship, country: land(), sid: HOLD.sid, pay: form.pay, proba: proba() || undefined,
       delivery: needsAddr() ? { zip: form.dzip, city: form.dcity, addr: form.daddr } : null,
-      apt: kindOf(form.ship) === "locker" ? { id: form.aptId, name: form.aptName } : null,
+      apt: kindOf(form.ship) === "locker" ? { id: form.aptId, name: form.aptName } : kindOf(form.ship) === "packeta" ? { name: form.point } : null,
       customer: { name: form.name, email: form.email, phone: form.phone },
       marketing: form.mkt ? { text: mktText(), at: new Date().toISOString() } : null,
       billing: { ...bill(), company: form.company || "", tax: form.tax || "" },
       note: form.note || "", totals: { sub: tt.sub, ship: tt.ship, cod: tt.cod, total: tt.total },
       accepted: { aszf: true, privacy: true, at: new Date().toISOString() }
     };
-    const { accepted, marketing, ...what } = payload; payload.rid = rid(JSON.stringify(what));
+    const { accepted, marketing, sid, ...what } = payload; payload.rid = rid(JSON.stringify(what));
     if (!CFG.endpoint || preview()) { done(null, true); return; }
     btn.disabled = true; btn.textContent = t("sending"); err.hidden = true;
     try {
       const j = await post(payload);
       if (!j.ok) {
-        if (j.avail) for (const [no, n] of Object.entries(j.avail)) { let left = +n || 0; for (const l of lotsOf(no)) { l.qty = Math.min(l.qty, left); left -= l.qty; } }   // a szerver élő darabszáma
-        throw Object.assign(new Error(j.error || t("err")), { told: true, stock: !!j.avail });
+        if (j.short) { const c = cart(); for (const [no, van] of Object.entries(j.short)) if (!van) { delete c[no]; LOTS.forEach(l => { if (l.no === no) l.qty = 0; }); } saveCart(c); }   // pontos darabszámot a szerver nem árul el
+        throw Object.assign(new Error(j.error || t("err")), { told: true, stock: !!j.short });
       }
       if (form.pay === "card") {
-        store.del(LS_CART);
+        store.del(LS_CART); HOLD.until = 0; keepHold();
         if (/^https:\/\/checkout\.stripe\.com\//.test(j.url || "")) { location.assign(j.url); return; }
         location.hash = new URLSearchParams({ rendeles: j.orderNo, k: j.k || "" }); payPage(); return;
       }
       done(j.orderNo, false);
     } catch (e) {
-      if (e.stock) { step = "cart"; fixCart(); const x = document.getElementById("coErr"); if (x) { x.textContent = e.message; x.hidden = false; x.scrollIntoView({ block: "center" }); } return; }
+      if (e.stock) { step = "cart"; renderCart(); hold(); const x = document.getElementById("coErr"); if (x) { x.textContent = e.message; x.hidden = false; x.scrollIntoView({ block: "center" }); } return; }
       err.textContent = e.told ? e.message : t("err"); err.hidden = false;
       btn.disabled = false; btn.textContent = t("order");
     }
   }
   function done(orderNo, isPreview) {
     step = "done";
-    if (!isPreview) { store.del(LS_CART); badge(); }
+    if (!isPreview) { store.del(LS_CART); HOLD.until = 0; keepHold(); badge(); }
     document.getElementById("checkout").innerHTML = `<div class="co-card co-done">
       <h2>${isPreview ? t("previewT") : t("okT")}</h2>
       <p>${isPreview ? t("previewL") : `${t("okL")} <b>${esc(orderNo)}</b>`}</p>
       ${isPreview ? "" : `<p>${t("okMail")}</p>`}
-      <a class="btn btn--gold" href="szettek.html">${t("browse")}</a></div>`;
+      <a class="btn btn--gold" href="${isPreview ? "szettek.html" : `rendeles.html#k=${encodeURIComponent(orderNo)}`}">${isPreview ? t("browse") : t("pay").track}</a></div>${isPreview ? "" : `<section class="co-card co-newacc" id="newAcc"></section>`}`;
+    if (!isPreview) offerAccount();
     scrollTo(0, 0);
+  }
+
+  // egy lépéses regisztráció a rendelés után; a rendelés csak az e-mail-cím igazolása után látszik a fiókban (fiok.js)
+  function offerAccount() {
+    const el = document.getElementById("newAcc"); if (!el || !form.email) { if (el) el.remove(); return; }
+    const s = document.createElement("script"); s.src = "fiok.js?v=202701020900"; s.onload = () => MFFiok.box(el, form.email); s.onerror = () => el.remove(); document.head.append(s);
   }
 
   // ---------- visszaérkezés a fizetésből, és a visszaigazoló levél fizetési hivatkozása ----------
@@ -546,11 +602,12 @@
     }
     if (!r || !r.ok) return drawPay("err"); if (!r.found) return drawPay("none");
     if (r.state === "fizetve") { store.del(LS_CART); badge(); } drawPay(r.state, r);
+    if (r.state === "fizetve" && ref.back === "kesz") { document.getElementById("checkout").insertAdjacentHTML("beforeend", `<section class="co-card co-newacc" id="newAcc"></section>`); offerAccount(); }
   }
   addEventListener("hashchange", () => { if (document.body.dataset.page === "cart" && payRef()) payPage(); });
 
   window.MFShop = {
-    ready, enabled, safetyLine, safetyBlock, add, badge, mktBox, mktText, wireMkt, endpoint: () => (CFG && CFG.endpoint) || "",
+    ready, enabled, eur, eurNote, post: b => post(b), hu, safetyLine, safetyBlock, add, badge, mktBox, mktText, wireMkt, endpoint: () => (CFG && CFG.endpoint) || "",
     setLots(items) { LOTS = items || []; badge(); if (document.body.dataset.page === "cart") renderCart(); },
     rerender() { badge(); if (document.body.dataset.page === "cart") { if (payRef() && payLast) drawPay(...payLast); else renderCart(); } }
   };
@@ -558,6 +615,9 @@
   ready.then(() => {
     badge();
     if (document.body.dataset.page !== "cart") return;
+    const m = /^#kosar=([\w.,%-]{3,1500})$/.exec(location.hash);   // a félbehagyott fizetés leveléből: a kosár újra összerakva
+    if (m) { const c = {}; decodeURIComponent(m[1]).split(",").slice(0, 60).forEach(x => { const y = /^([\w.-]{1,40})x(\d{1,3})$/.exec(x); if (y && +y[2]) c[y[1]] = +y[2]; }); if (Object.keys(c).length) saveCart(c); history.replaceState(null, "", location.pathname); }
+    if (Object.keys(cart()).length && HOLD.until > Date.now() || m) hold();
     if (payRef()) payPage(); else if (enabled()) askShop().then(renderCart);
   });
 })();
