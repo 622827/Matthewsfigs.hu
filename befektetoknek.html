@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202701011500">
+<link rel="stylesheet" href="style.css?v=202701020900">
 <style>
   [hidden]{display:none!important}
   body{min-height:100vh;display:flex;flex-direction:column}
@@ -255,7 +255,7 @@
   </div>
 </footer>
 
-<script src="google-belepes.js?v=202701011500"></script>
+<script src="google-belepes.js?v=202701020900"></script>
 <script>
 (() => {
   const SALT = "matthewsfigs.hu/investors/v1", PKG_SALT = "matthewsfigs.hu/packages/v1";
@@ -545,7 +545,7 @@
   }
   const orderLogout = o => orderSend(o.endpoint, { action: "logout", session: o.session }).catch(() => {});
   const loadOrders = () => ORD_JS ||= new Promise((ok, no) => {
-    const v = "202701011500", c = document.createElement("link"); c.rel = "stylesheet"; c.href = "rendeleskezelo.css?v=" + v; document.head.append(c);
+    const v = "202701020900", c = document.createElement("link"); c.rel = "stylesheet"; c.href = "rendeleskezelo.css?v=" + v; document.head.append(c);
     const s = document.createElement("script"); s.src = "rendeleskezelo.js?v=" + v; s.onload = ok; s.onerror = () => { ORD_JS = null; no(); }; document.head.append(s);
   });
   async function showOrders() {
