@@ -4,7 +4,7 @@
  "endpoint": "https://script.google.com/macros/s/AKfycbxT0YLPTz9dQIjJPt3KOx44207oLU00_0x6zIKonv092m0MV3fXIbpx_rWKzFSOu9DBtg/exec",
  "shipping": {
   "foxpost": {"kind": "locker", "fee": 1390, "label_hu": "Foxpost csomagautomata", "label_en": "Foxpost parcel locker", "eta_hu": "általában 1–3 munkanap", "eta_en": "usually 1–3 working days"},
-  "foxpost_hazhoz": {"kind": "home", "fee": null, "label_hu": "Foxpost házhozszállítás", "label_en": "Foxpost home delivery", "eta_hu": "általában 1–3 munkanap", "eta_en": "usually 1–3 working days"},
+  "foxpost_hazhoz": {"kind": "home", "fee": 3490, "label_hu": "Foxpost házhozszállítás", "label_en": "Foxpost home delivery", "eta_hu": "általában 1–3 munkanap", "eta_en": "usually 1–3 working days"},
   "posta_ajanlott": {"kind": "letter", "fee": 990, "tracked": true, "label_hu": "Magyar Posta, elsőbbségi ajánlott levél (buborékos borítékban)", "label_en": "Magyar Posta, registered priority letter (bubble envelope)"},
   "packeta": {"kind": "packeta", "fee": null, "countries_eur": {"CZ": 9.9, "SK": 8.9, "RO": 9.9, "SE": 23.9, "ES": 22.9, "DK": 22.9, "FR": 21.9, "IT": 21.9, "LU": 20.9, "BE": 20.9, "NL": 20.9, "EE": 18.9, "DE": 17.9, "AT": 17.9, "LT": 15.9, "GR": 16.9, "LV": 16.9, "BG": 15.9, "SI": 12.9, "HR": 12.9, "PL": 12.9}, "countries": {"CZ": 3600, "SK": 3240, "RO": 3600, "SE": 8690, "ES": 8330, "DK": 8330, "FR": 7960, "IT": 7960, "LU": 7600, "BE": 7600, "NL": 7600, "EE": 6870, "DE": 6510, "AT": 6510, "LT": 5780, "GR": 6140, "LV": 6140, "BG": 5780, "SI": 4690, "HR": 4690, "PL": 4690}, "label_hu": "Packeta átvevőpont", "label_en": "Packeta pick-up point"},
   "pickup": {"kind": "pickup", "fee": 490, "label_hu": "Személyes átvétel – Budapest XI. kerület", "label_en": "Pickup – Budapest, 11th district"}
