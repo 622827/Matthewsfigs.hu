@@ -82,9 +82,9 @@ A program visszatérítést soha nem indít. Visszatéríteni a Stripe oldalán 
 ## 5. Szállítás és árak (`data/shop.json`)
 
 - `fee`: a díj Magyarországra, forintban. **Ahol `null`, az a mód itthon nem választható.** Az ár nélküli módokat az indulási ellenőrzés felsorolja.
-- `letter`: mi mehet postai levélként. Most csak minifigura (`MINIFIG`), legfeljebb 4 darab. A levél a postaládához legfeljebb 324 × 229 × 24 mm és 2 kg lehet, ezért a vastagságra figyelj.
+- `letter`: mi mehet postai levélként. Most csak minifigura (`MINIFIG`), legfeljebb 6 darab. A levél a postaládához legfeljebb 324 × 229 × 24 mm és 2 kg lehet, ezért a vastagságra figyelj.
 - `free_shipping_from`: ekkora részösszegtől ingyenes a szállítás. `null` = kikapcsolva.
-- `countries` (a módon belül): a díj országonként, forintban, például `"countries": {"SK": 3490, "AT": 3990}`. Csak az az ország jelenik meg a pénztárban, amelyiknek van ára. Külföldre Packeta és sima levél mehet. Ajánlott levélben külföldre árut a Posta nem enged, utánvét és ingyenes szállítás pedig csak itthon van.
+- `countries` (a módon belül): a díj országonként, forintban, például `"countries": {"SK": 3490, "AT": 3990}`. Csak az az ország jelenik meg a pénztárban, amelyiknek van ára. Ha van `countries_eur` is, akkor az euróárat ott írd át: a forintdíjat a hétköznapi árfolyamfrissítés (`mnb-rate.yml`) számolja belőle. Külföldre most csak Packeta megy. Ajánlott levélben külföldre árut a Posta nem enged, utánvét és ingyenes szállítás pedig csak itthon van.
 - `cod_fee`: az utánvét díja. `card_minutes`: ennyi percig tartjuk a darabokat kártyás fizetésnél.
 - `transfer_workdays`: ennyi munkanap van utalni (3). A magyar ünnepnapokat a program tudja. Az áthelyezett napokat a `workdays` részbe írd: `off` a pihenőnap, `on` a ledolgozott szombat, például `"off": ["2027-12-24"]`. **Minden évben nézd meg a rendeletet.**
 - `hold`: a kosárba tett darab ennyi percig (20) van félretéve. `max_pcs`: egy látogató legfeljebb ennyi darabot foglalhat.
